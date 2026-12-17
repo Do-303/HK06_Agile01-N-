@@ -6,7 +6,7 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { Notice } from "@/components/ui";
 import { EventCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
 import { MonthPickerUrl } from "@/components/MonthPickerUrl";
-import { normalizeRange, parseMonthSelection, PERIOD_END, PERIOD_START, yearMonthLabel } from "@/lib/flow";
+import { normalizeRange, parseMonthSelection, selectionText, PERIOD_END, PERIOD_START, yearMonthLabel } from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
 import { getIndustry, getTimeline } from "@/services/repository";
@@ -47,10 +47,10 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
     <main className="flex flex-1 flex-col px-5 pb-12">
       <ScrollRestorer />
       <h1 className="py-2 t-heading-xs">{industry.name} 월별 주요 사건</h1>
-      <MonthPickerUrl year={selection?.year ?? null} months={selection?.months ?? []} />
+      <MonthPickerUrl years={selection?.years ?? []} months={selection?.months ?? []} />
       <p className="mt-3 t-body-sm text-ink-2">
         {selection
-          ? `${selection.year}년 ${selection.months.length ? selection.months.map((m) => `${Number(m)}월`).join(", ") : "전체"} 사건을 보여줘요`
+          ? `${selectionText(selection.years, selection.months)} 사건을 보여줘요`
           : `${yearMonthLabel(start)} – ${yearMonthLabel(end)} 사건을 보여줘요`}
       </p>
       <p className="mt-1 mb-5 t-body-sm text-ink-2">사건을 누르면 사건 흐름과 그달 기사를 볼 수 있어요.</p>

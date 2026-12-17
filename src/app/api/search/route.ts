@@ -7,7 +7,7 @@ const MAX_QUERY = 50;
 
 /**
  * 키워드 검색 (FR-10).
- * 기간: year=2026&m=01,03 (연도 + 여러 달, m 이 없으면 그 해 전체) 또는 from·to(YYYY-MM).
+ * 기간: year=2025,2026&m=01,03 (연도·달 여러 개, m 이 없으면 고른 해 전체) 또는 from·to(YYYY-MM).
  */
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
