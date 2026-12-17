@@ -8,7 +8,7 @@ import { BackLink } from "@/components/layout/BackLink";
 import { safeReturnPath } from "@/lib/http";
 import { AiBadge, LabelTag, buttonClass } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
-import { formatDate, monthLabel } from "@/lib/flow";
+import { formatDate, yearMonthLabel } from "@/lib/flow";
 import { getArticleDetail } from "@/services/repository";
 
 export const metadata: Metadata = { title: "기사" };
@@ -108,7 +108,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
                 <li key={e.id}>
                   <Link href={`/events/${e.id}`} className="flex items-center justify-between gap-3 bg-surface p-4 active:opacity-70">
                     <span className="flex flex-col">
-                      <span className="t-meta text-ink-3">2026년 {monthLabel(e.month)}</span>
+                      <span className="t-meta text-ink-3">{yearMonthLabel(e.month)}</span>
                       <span className="t-label-md">{e.title}</span>
                     </span>
                     {e.number && <span className="t-label-sm text-link">[{e.number}]</span>}

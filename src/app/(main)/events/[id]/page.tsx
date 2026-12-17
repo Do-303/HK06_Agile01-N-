@@ -9,7 +9,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { AiBadge, LabelTag, Notice, SectionTitle, SourceRefs } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { EventTabs, StepArticles } from "@/features/event/EventClient";
-import { formatDate, monthLabel, sourceNumbers } from "@/lib/flow";
+import { formatDate, monthLabel, sourceNumbers, yearMonthLabel } from "@/lib/flow";
 import { getEventDetail, type EventDetail } from "@/services/repository";
 import { aiSummaryEnabled, getAiSummary } from "@/services/aiSummary";
 import { SECTION_TEXT, STEP_TEXT, type Claim } from "@/types/domain";
@@ -42,7 +42,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="t-meta text-ink-3">{basis}</p>
             <p className="t-label-md text-ink-2">
-              2026년 {monthText} · {industryName}
+              {yearMonthLabel(month)} · {industryName}
               {event.datePrecision === "unknown" && ` · 발생일 미확인 · 보도일 ${formatDate(event.reportedAt)}`}
             </p>
             <h1 className="t-heading-sm">{event.title}</h1>
@@ -53,7 +53,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
               key: `event:${event.id}`,
               title: event.title,
               body: event.description,
-              meta: `2026년 ${monthText} · ${industryName}`,
+              meta: `${yearMonthLabel(month)} · ${industryName}`,
               eventId: event.id,
               articleId: null,
               url: null,
