@@ -62,6 +62,8 @@ export interface Claim {
   /** 근거 기사 id. 화면에는 사건 기사 목록에서의 번호로 보여준다 */
   sourceArticleIds: string[];
   aiSummary: boolean;
+  /** 팀이 확인했는지. AI 가 썼고 확인 전이면 화면에 '검토 전' */
+  reviewed?: boolean;
 }
 
 export type TimelineStepKind = "start" | "selected" | "change" | "now";

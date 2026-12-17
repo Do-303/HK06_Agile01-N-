@@ -59,8 +59,10 @@ create table if not exists claims (
   text text not null,
   label text not null check (label in ('fact', 'analysis', 'forecast')),
   source_article_ids text[] not null default '{}',
-  ai_summary boolean not null default true
+  ai_summary boolean not null default true,
+  reviewed boolean not null default false     -- 팀이 확인했는지 (AI 문장은 확인 전이면 '검토 전' 표시)
 );
+alter table claims add column if not exists reviewed boolean not null default false;
 
 create table if not exists timeline_steps (
   id bigint generated always as identity primary key,

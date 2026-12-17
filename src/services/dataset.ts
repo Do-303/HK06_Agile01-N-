@@ -148,6 +148,7 @@ async function supabaseDataset(): Promise<Dataset> {
             label: String(c.label) as ClaimLabel,
             sourceArticleIds: (c.source_article_ids as string[]) ?? [],
             aiSummary: Boolean(c.ai_summary),
+            reviewed: c.reviewed === true,
           }),
         ),
         timeline: byEvent(steps, r.id).map(
