@@ -4,36 +4,23 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button, Chip } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { PERIOD_END, PERIOD_START } from "@/lib/flow";
+import { PERIOD_YEARS, selectionText } from "@/lib/flow";
 
-export const PICKER_YEARS = Array.from(
-  { length: Number(PERIOD_END.slice(0, 4)) - Number(PERIOD_START.slice(0, 4)) + 1 },
-  (_, i) => String(Number(PERIOD_START.slice(0, 4)) + i),
-);
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
 
 export interface MonthSelection {
-  /** YYYY. null 이면 기간을 고르지 않음 */
-  year: string | null;
-  /** 고른 달(MM). 비어 있으면 그 해 전체 */
+  /** 고른 연도 YYYY (여러 개). 비어 있으면 기간을 고르지 않음 */
+  years: string[];
+  /** 고른 달 MM (여러 개). 비어 있으면 고른 해의 전체 달 */
   months: string[];
 }
 
-/** 선택을 YYYY-MM 목록으로. 기간을 안 골랐으면 null */
-export function selectionToMonths(sel: MonthSelection): string[] | null {
-  if (!sel.year) return null;
-  const ms = sel.months.length ? sel.months : MONTHS;
-  return ms.map((m) => `${sel.year}-${m}`).filter((ym) => ym >= PERIOD_START && ym <= PERIOD_END);
-}
-
 export function selectionLabel(sel: MonthSelection): string {
-  if (!sel.year) return "";
-  if (sel.months.length === 0) return `${sel.year}년 전체`;
-  return `${sel.year}년 · ${[...sel.months].sort().map((m) => `${Number(m)}월`).join(", ")}`;
+  return selectionText(sel.years, sel.months);
 }
 
 /**
- * 기간 선택 드롭다운: 연도 1개 + 월 여러 개 (디자인 시스템: 칩 46px·차콜 선택·✓, 기능성 패널 radius 12).
+ * 기간 선택 드롭다운: 연도 여러 개 + 월 여러 개 (디자인 시스템: 칩 46px·차콜 선택·✓, 기능성 패널 radius 12).
  * 누르면 아래로 패널이 열리고, '적용'을 눌러야 바뀐 선택이 반영된다.
  */
 export function MonthPicker({
@@ -101,20 +88,27 @@ export function MonthPicker({
             <h2 className="t-heading-section">보고 싶은 기간을 선택하세요</h2>
             <button
               type="button"
-              onClick={() => setDraft({ year: null, months: [] })}
+              onClick={() => setDraft({ years: [], months: [] })}
               className="touch-48 t-label-sm text-ink-2"
             >
               초기화
             </button>
           </div>
 
-          <p className="mb-2 t-label-md text-ink-2">연도</p>
+          <p className="mb-2 t-label-md text-ink-2">
+            연도 <span className="t-caption text-ink-3">여러 개 고를 수 있어요.</span>
+          </p>
           <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="연도">
-            {PICKER_YEARS.map((y) => (
+            {PERIOD_YEARS.map((y) => (
               <Chip
                 key={y}
-                selected={draft.year === y}
-                onClick={() => setDraft((d) => (d.year === y ? d : { year: y, months: d.months }))}
+                selected={draft.years.includes(y)}
+                onClick={() =>
+                  setDraft((d) => ({
+                    years: d.years.includes(y) ? d.years.filter((x) => x !== y) : [...d.years, y].sort(),
+                    months: d.months,
+                  }))
+                }
                 className="h-11 px-0"
               >
                 {y}년
@@ -123,17 +117,17 @@ export function MonthPicker({
           </div>
 
           <p className="mb-2 t-label-md text-ink-2">
-            월 <span className="t-caption text-ink-3">여러 개 고를 수 있어요. 고르지 않으면 그 해 전체예요.</span>
+            월 <span className="t-caption text-ink-3">여러 개 고를 수 있어요. 고르지 않으면 고른 해 전체예요.</span>
           </p>
           <div className="grid grid-cols-4 gap-2" role="group" aria-label="월">
             {MONTHS.map((m) => (
               <Chip
                 key={m}
                 selected={draft.months.includes(m)}
-                disabled={!draft.year}
+                disabled={draft.years.length === 0}
                 onClick={() =>
                   setDraft((d) => ({
-                    year: d.year,
+                    years: d.years,
                     months: d.months.includes(m) ? d.months.filter((x) => x !== m) : [...d.months, m].sort(),
                   }))
                 }
@@ -143,7 +137,7 @@ export function MonthPicker({
               </Chip>
             ))}
           </div>
-          {!draft.year && <p className="mt-2 t-caption text-ink-3">연도를 먼저 골라 주세요.</p>}
+          {draft.years.length === 0 && <p className="mt-2 t-caption text-ink-3">연도를 먼저 골라 주세요.</p>}
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button variant="secondary" size="md" onClick={() => setOpen(false)}>

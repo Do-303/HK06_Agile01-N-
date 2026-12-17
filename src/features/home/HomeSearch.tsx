@@ -8,7 +8,7 @@ import { Notice } from "@/components/ui";
 import type { Article } from "@/types/domain";
 
 const PAGE = 20;
-const EMPTY: MonthSelection = { year: null, months: [] };
+const EMPTY: MonthSelection = { years: [], months: [] };
 
 /**
  * 홈 검색 (FR-10). 키워드 + 기간(연도 1개, 월 여러 개)을 함께 쓰고,
@@ -37,7 +37,7 @@ export function HomeSearch({
 
   async function run(keyword: string, sel: MonthSelection) {
     // 기간을 고르지 않으면 검색하지 않는다
-    if (!sel.year) {
+    if (sel.years.length === 0) {
       setNeedPeriod(true);
       return;
     }
@@ -51,7 +51,7 @@ export function HomeSearch({
     if (trimmed) params.set("q", trimmed);
     if (industryId) params.set("industryId", industryId);
     else params.set("scope", "all");
-    params.set("year", sel.year);
+    params.set("year", sel.years.join(","));
     if (sel.months.length) params.set("m", sel.months.join(","));
     try {
       const res = await fetch(`/api/search?${params.toString()}`);
@@ -109,7 +109,7 @@ export function HomeSearch({
           onApply={(next) => {
             setPeriod(next);
             // 이미 검색 중이면 바뀐 기간으로 다시 찾는다
-            if (active || next.year) void run(q, next);
+            if (active || next.years.length) void run(q, next);
           }}
         />
         {needPeriod && (

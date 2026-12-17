@@ -34,21 +34,52 @@ export function periodMonths(start = PERIOD_START, end = PERIOD_END): string[] {
   }
 }
 
+/** 서비스 기간에 들어 있는 연도 (YYYY) */
+export const PERIOD_YEARS = Array.from(
+  { length: Number(PERIOD_END.slice(0, 4)) - Number(PERIOD_START.slice(0, 4)) + 1 },
+  (_, i) => String(Number(PERIOD_START.slice(0, 4)) + i),
+);
+
+export interface MonthSelectionResult {
+  /** 고른 연도 (여러 개) */
+  years: string[];
+  /** 고른 달 MM (여러 개). 비어 있으면 고른 연도의 전체 달 */
+  months: string[];
+  /** 실제로 보여줄 달 YYYY-MM 목록 */
+  list: string[];
+}
+
 /**
- * 주소의 year·m 을 고른 달 목록으로 (예: year=2026&m=01,03 → ["2026-01","2026-03"]).
- * m 이 없으면 그 해 전체, year 가 없거나 잘못되면 null(기간 제한 없음). 서비스 기간 밖 달은 뺀다.
+ * 주소의 year·m 을 고른 달 목록으로.
+ * 예: year=2025,2026&m=01,03 → 두 해의 1월·3월 4개. m 이 없으면 고른 해 전체.
+ * year 가 없거나 모두 잘못되면 null(기간 제한 없음). 서비스 기간 밖 달은 뺀다.
  */
-export function parseMonthSelection(year?: string | null, m?: string | null): { year: string; months: string[]; list: string[] } | null {
-  if (!year || !/^\d{4}$/.test(year)) return null;
+export function parseMonthSelection(year?: string | null, m?: string | null): MonthSelectionResult | null {
+  const years = (year ?? "")
+    .split(",")
+    .map((y) => y.trim())
+    .filter((y, i, a) => /^\d{4}$/.test(y) && PERIOD_YEARS.includes(y) && a.indexOf(y) === i)
+    .sort();
+  if (years.length === 0) return null;
   const months = (m ?? "")
     .split(",")
     .map((x) => x.trim().padStart(2, "0"))
     .filter((x, i, a) => /^(0[1-9]|1[0-2])$/.test(x) && a.indexOf(x) === i)
     .sort();
   const all = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
-  const list = (months.length ? months : all).map((x) => `${year}-${x}`).filter((ym) => ym >= PERIOD_START && ym <= PERIOD_END);
+  const list = years
+    .flatMap((y) => (months.length ? months : all).map((x) => `${y}-${x}`))
+    .filter((ym) => ym >= PERIOD_START && ym <= PERIOD_END);
   if (list.length === 0) return null;
-  return { year, months, list };
+  return { years, months, list };
+}
+
+/** 고른 기간을 글로: "2025년, 2026년 · 1월, 3월" / "2026년 전체" */
+export function selectionText(years: string[], months: string[]): string {
+  if (years.length === 0) return "";
+  const y = [...years].sort().map((x) => `${x}년`).join(", ");
+  if (months.length === 0) return `${y} 전체`;
+  return `${y} · ${[...months].sort().map((x) => `${Number(x)}월`).join(", ")}`;
 }
 
 /** 기간 선택값 정리: 서비스 기간 안으로 맞추고, 시작이 끝보다 늦으면 바꾼다 */

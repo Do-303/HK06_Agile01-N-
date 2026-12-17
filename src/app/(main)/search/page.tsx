@@ -7,7 +7,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { Notice } from "@/components/ui";
 import { ScopeToggle } from "@/features/search/ScopeToggle";
 import { MonthPickerUrl } from "@/components/MonthPickerUrl";
-import { normalizeRange, parseMonthSelection, yearMonthLabel } from "@/lib/flow";
+import { normalizeRange, parseMonthSelection, selectionText, yearMonthLabel } from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getIndustry, search } from "@/services/repository";
 
@@ -43,21 +43,21 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
     ? await search(q, all ? null : (industry?.id ?? null), { from, to, months: selection?.list ?? null })
     : [];
   const periodText = selection
-    ? `${selection.year}년 ${selection.months.length ? selection.months.map((m) => `${Number(m)}월`).join(", ") : "전체"}`
+    ? `${selectionText(selection.years, selection.months)}`
     : `${yearMonthLabel(from ?? "2025-01")} – ${yearMonthLabel(to ?? "2026-12")}`;
   const backHref = `/search?${new URLSearchParams({
     ...(q ? { q } : {}),
     industry: industry?.id ?? "",
     ...(all ? { scope: "all" } : {}),
-    ...(selection ? { year: selection.year, ...(selection.months.length ? { m: selection.months.join(",") } : {}) } : {}),
+    ...(selection ? { year: selection.years.join(","), ...(selection.months.length ? { m: selection.months.join(",") } : {}) } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
   }).toString()}`;
 
   return (
     <main className="flex flex-1 flex-col gap-4 px-5 pb-12">
-      <SearchBox industryId={industry?.id ?? null} defaultValue={q} allIndustries={all} from={from} to={to} year={selection?.year ?? null} months={selection?.months ?? []} />
-      <MonthPickerUrl year={selection?.year ?? null} months={selection?.months ?? []} />
+      <SearchBox industryId={industry?.id ?? null} defaultValue={q} allIndustries={all} from={from} to={to} year={selection ? selection.years.join(",") : null} months={selection?.months ?? []} />
+      <MonthPickerUrl years={selection?.years ?? []} months={selection?.months ?? []} />
       <ScopeToggle all={all} industryName={industryName} />
       {!hasPeriod ? (
         <Notice>검색하려면 기간(연도)을 먼저 골라 주세요. 키워드는 함께 써도 되고 비워도 돼요.</Notice>

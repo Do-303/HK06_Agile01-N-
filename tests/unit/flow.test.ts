@@ -146,3 +146,12 @@ test("떨어진 달만 골라도 그 달만 (흐름·검색)", () => {
   const found = searchArticles("", articles, events, "semiconductor", { months: ["2026-01", "2026-11"] });
   assert.ok(found.length > 0 && found.every((a) => a.publishedAt.startsWith("2026-01") || a.publishedAt.startsWith("2026-11")));
 });
+
+test("연도도 여러 개: 두 해의 같은 달, 서비스 기간 밖 연도는 무시", async () => {
+  const { parseMonthSelection, selectionText } = await import("../../src/lib/flow.ts");
+  assert.deepEqual(parseMonthSelection("2026,2025", "03,01")?.list, ["2025-01", "2025-03", "2026-01", "2026-03"]);
+  assert.deepEqual(parseMonthSelection("2024,2026", "05")?.list, ["2026-05"]);
+  assert.equal(parseMonthSelection("2025,2026", null)?.list.length, 24);
+  assert.equal(selectionText(["2026", "2025"], ["03", "01"]), "2025년, 2026년 · 1월, 3월");
+  assert.equal(selectionText(["2026"], []), "2026년 전체");
+});
