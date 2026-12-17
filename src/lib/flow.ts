@@ -34,6 +34,23 @@ export function periodMonths(start = PERIOD_START, end = PERIOD_END): string[] {
   }
 }
 
+/**
+ * 주소의 year·m 을 고른 달 목록으로 (예: year=2026&m=01,03 → ["2026-01","2026-03"]).
+ * m 이 없으면 그 해 전체, year 가 없거나 잘못되면 null(기간 제한 없음). 서비스 기간 밖 달은 뺀다.
+ */
+export function parseMonthSelection(year?: string | null, m?: string | null): { year: string; months: string[]; list: string[] } | null {
+  if (!year || !/^\d{4}$/.test(year)) return null;
+  const months = (m ?? "")
+    .split(",")
+    .map((x) => x.trim().padStart(2, "0"))
+    .filter((x, i, a) => /^(0[1-9]|1[0-2])$/.test(x) && a.indexOf(x) === i)
+    .sort();
+  const all = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
+  const list = (months.length ? months : all).map((x) => `${year}-${x}`).filter((ym) => ym >= PERIOD_START && ym <= PERIOD_END);
+  if (list.length === 0) return null;
+  return { year, months, list };
+}
+
 /** 기간 선택값 정리: 서비스 기간 안으로 맞추고, 시작이 끝보다 늦으면 바꾼다 */
 export function normalizeRange(from?: string | null, to?: string | null): { from: string | null; to: string | null } {
   const clamp = (v?: string | null) =>
@@ -64,7 +81,7 @@ export function inRange(month: string, from?: string | null, to?: string | null)
  */
 export function groupByMonth(
   events: IssueEvent[],
-  opts: { from?: string | null; to?: string | null; perMonth?: number } = {},
+  opts: { from?: string | null; to?: string | null; perMonth?: number; months?: string[] | null } = {},
 ): TimelineMonth[] {
   const perMonth = opts.perMonth ?? EVENTS_PER_MONTH;
   // 기간을 고르지 않아도 서비스 기간(2025.01–2026.12) 안의 사건만
@@ -75,6 +92,7 @@ export function groupByMonth(
     if (e.status === "withdrawn") continue;
     const m = eventMonth(e);
     if (!inRange(m, from, to)) continue;
+    if (opts.months && !opts.months.includes(m)) continue;
     const list = byMonth.get(m) ?? [];
     list.push(e);
     byMonth.set(m, list);
@@ -148,11 +166,11 @@ export function searchArticles(
   articles: Article[],
   events: IssueEvent[],
   industryId: string | null,
-  range: { from?: string | null; to?: string | null } = {},
+  range: { from?: string | null; to?: string | null; months?: string[] | null } = {},
 ): Article[] {
   const q = normalizeQuery(query);
   // 키워드도 기간도 없으면 찾지 않는다. 기간만 고르면 그 기간의 기사를 보여준다
-  if (!q && !range.from && !range.to) return [];
+  if (!q && !range.from && !range.to && !range.months?.length) return [];
   const terms = q ? q.split(" ") : [];
   const eventTitlesByArticle = new Map<string, string[]>();
   const directIds = new Set<string>();
@@ -168,6 +186,7 @@ export function searchArticles(
   return articles
     .filter((a) => industryId === null || a.industryId === industryId)
     .filter((a) => inRange(a.publishedAt.slice(0, 7), range.from, range.to))
+    .filter((a) => !range.months?.length || range.months.includes(a.publishedAt.slice(0, 7)))
     .filter((a) => {
       const haystack = [a.title, a.fact, a.context, a.impact, ...(eventTitlesByArticle.get(a.id) ?? [])]
         .filter(Boolean)

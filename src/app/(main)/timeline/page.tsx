@@ -5,8 +5,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { Notice } from "@/components/ui";
 import { EventCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
-import { PeriodSelect } from "@/components/PeriodSelect";
-import { normalizeRange, PERIOD_END, PERIOD_START, yearMonthLabel } from "@/lib/flow";
+import { MonthPickerUrl } from "@/components/MonthPickerUrl";
+import { normalizeRange, parseMonthSelection, PERIOD_END, PERIOD_START, yearMonthLabel } from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
 import { getIndustry, getTimeline } from "@/services/repository";
@@ -34,7 +34,9 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
 
   const industry = await getIndustry(industryId);
   if (!industry) notFound();
-  const months = await getTimeline(industryId, from, to);
+  // 연도 + 여러 달 선택 (year=2026&m=01,03). 이전 주소의 from·to 도 계속 받는다
+  const selection = parseMonthSelection(one(sp.year), one(sp.m));
+  const months = await getTimeline(industryId, from, to, selection?.list ?? null);
   const ds = await getDataset();
   const basisOf = (id: string) => ds.events.find((e) => e.id === id)?.basisDate ?? null;
 
@@ -45,9 +47,11 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
     <main className="flex flex-1 flex-col px-5 pb-12">
       <ScrollRestorer />
       <h1 className="py-2 t-heading-xs">{industry.name} 월별 주요 사건</h1>
-      <PeriodSelect from={from} to={to} />
+      <MonthPickerUrl year={selection?.year ?? null} months={selection?.months ?? []} />
       <p className="mt-3 t-body-sm text-ink-2">
-        {yearMonthLabel(start)} – {yearMonthLabel(end)} 사건을 보여줘요
+        {selection
+          ? `${selection.year}년 ${selection.months.length ? selection.months.map((m) => `${Number(m)}월`).join(", ") : "전체"} 사건을 보여줘요`
+          : `${yearMonthLabel(start)} – ${yearMonthLabel(end)} 사건을 보여줘요`}
       </p>
       <p className="mt-1 mb-5 t-body-sm text-ink-2">사건을 누르면 사건 흐름과 그달 기사를 볼 수 있어요.</p>
 
