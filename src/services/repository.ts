@@ -98,8 +98,23 @@ export async function getRelated(id: string) {
   const ds = await getDataset();
   const event = ds.events.find((e) => e.id === id);
   if (!event) return null;
+  // 같은 연관 흐름(제목이 같은 흐름 하나)에 속한 사건들. 월별 화면의 묶음 카드에서 들어올 때 보여준다
+  const flowTitle = event.relatedGroups.length === 1 ? event.relatedGroups[0].title : null;
+  const flowEvents = flowTitle
+    ? ds.events
+        .filter(
+          (e) =>
+            e.status !== "withdrawn" &&
+            e.industryId === event.industryId &&
+            e.relatedGroups.length === 1 &&
+            e.relatedGroups[0].title === flowTitle,
+        )
+        .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt) || a.displayOrder - b.displayOrder)
+        .map((e) => ({ id: e.id, title: e.title, occurredAt: e.occurredAt }))
+    : [];
   return {
     event,
+    flowEvents,
     groups: event.relatedGroups.map((g) => ({
       ...g,
       articles: g.articleIds.flatMap((aid) => ds.articles.filter((a) => a.id === aid)),

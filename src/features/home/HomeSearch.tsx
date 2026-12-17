@@ -84,7 +84,7 @@ export function HomeSearch({
   return (
     <>
       <form onSubmit={onSubmit} role="search" className="flex flex-col gap-2">
-        <div className="flex h-[52px] items-center gap-2 rounded-md border border-line bg-surface pl-4 shadow-default">
+        <div className="search-field flex h-[52px] items-center gap-2 rounded-md border border-line bg-surface pl-4 shadow-default">
           <Search aria-hidden size={20} className="shrink-0 text-ink-3" />
           <label className="sr-only" htmlFor="home-q">
             키워드 검색

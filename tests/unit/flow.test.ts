@@ -155,3 +155,20 @@ test("연도도 여러 개: 두 해의 같은 달, 서비스 기간 밖 연도�
   assert.equal(selectionText(["2026", "2025"], ["03", "01"]), "2025년, 2026년 · 1월, 3월");
   assert.equal(selectionText(["2026"], []), "2026년 전체");
 });
+
+test("같은 달·같은 흐름의 사건은 한 묶음으로, 혼자인 흐름과 흐름 없는 사건은 그대로", async () => {
+  const { groupFlows, toTimelineItem } = await import("../../src/lib/flow.ts");
+  const flow = (title: string, ids: string[]) => [{ title, description: "", articleIds: ids }];
+  const items = [
+    fakeEvent("w1", "2026-05", 1, { relatedGroups: flow("삼성 노사", ["a1", "a2"]) }),
+    fakeEvent("x1", "2026-05", 2, { relatedGroups: [] }),
+    fakeEvent("w2", "2026-05", 3, { relatedGroups: flow("삼성 노사", ["a1", "a2", "a3"]) }),
+    fakeEvent("s1", "2026-05", 4, { relatedGroups: flow("혼자인 흐름", ["a4"]) }),
+    fakeEvent("m1", "2026-05", 5, { relatedGroups: [...flow("갈래1", ["a5"]), ...flow("갈래2", ["a6"])] }),
+  ].map(toTimelineItem);
+  const out = groupFlows(items);
+  assert.deepEqual(
+    out.map((e) => (e.kind === "flow" ? `flow:${e.title}:${e.events.map((x) => x.id).join(",")}:${e.articleCount}` : e.event.id)),
+    ["flow:삼성 노사:w1,w2:3", "x1", "s1", "m1"],
+  );
+});
