@@ -259,6 +259,7 @@ export function searchArticles(
   }
   return articles
     .filter((a) => industryId === null || a.industryId === industryId)
+    .filter((a) => !a.offTopic) // 반도체와 무관한 기사는 검색에서 뺀다
     .filter((a) => inRange(a.publishedAt.slice(0, 7), range.from, range.to))
     .filter((a) => !range.months?.length || range.months.includes(a.publishedAt.slice(0, 7)))
     .filter((a) => tier.has(a.id))

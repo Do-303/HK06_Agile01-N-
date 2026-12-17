@@ -185,3 +185,11 @@ test("키워드 검색: 제목에 있는 기사가 요약에만 있는 기사보
   const out = searchArticles("배터리", list, [], "semiconductor");
   assert.deepEqual(out.map((a) => a.id), ["t1", "s1"]);
 });
+
+test("키워드 검색: 반도체와 무관한 기사(offTopic)는 결과에서 뺀다", async () => {
+  const { searchArticles } = await import("../../src/lib/flow.ts");
+  const mk = (id: string, offTopic: boolean) =>
+    ({ ...articles[0], id, title: "배터리 기사", publishedAt: "2026-03-01", offTopic, industryId: "semiconductor" });
+  const out = searchArticles("배터리", [mk("on", false), mk("off", true)], [], "semiconductor");
+  assert.deepEqual(out.map((a) => a.id), ["on"]);
+});
