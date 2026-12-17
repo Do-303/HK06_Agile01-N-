@@ -31,5 +31,7 @@ export function safeReturnPath(value: string | string[] | undefined): string | n
     return null;
   }
   if (url.origin !== base) return null;
+  // 경로 정리(../) 뒤에 // 로 시작하면 브라우저가 외부 주소로 읽으므로 거부
+  if (url.pathname.startsWith("//")) return null;
   return `${url.pathname}${url.search}${url.hash}`;
 }

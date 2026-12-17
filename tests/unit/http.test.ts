@@ -20,6 +20,9 @@ test("외부로 나가는 주소는 거부한다", () => {
     "/ /evil.invalid",
     "/%09/evil.invalid".replace("%09", "\u0009"),
     "javascript:alert(1)",
+    "/x/..//evil.invalid", // Codex 3차 재현: 정리 뒤 //evil.invalid
+    "/a/b/../..//evil.invalid",
+    "/%2e%2e//evil.invalid",
     "/" + "a".repeat(400),
   ]) {
     assert.equal(safeReturnPath(bad), null, JSON.stringify(bad));
