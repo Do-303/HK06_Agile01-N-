@@ -1,0 +1,82 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * 브라우저 저장소 래퍼.
+ * - 저장이 막혀 있거나(사생활 보호 모드 등) 값이 깨져 있어도 앱이 멈추지 않게 모든 접근을 try/catch 로 감싼다.
+ * - 같은 탭 안의 변경은 커스텀 이벤트로, 다른 탭의 변경은 storage 이벤트로 알린다.
+ */
+
+export type Area = "local" | "session";
+
+const CHANGE_EVENT = "trandig:storage";
+
+function store(area: Area): Storage | null {
+  try {
+    return area === "local" ? window.localStorage : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 저장이 실패해도 화면이 계속 동작하도록, 같은 탭 안에서는 메모리에도 둔다 */
+const memory = new Map<string, string | null>();
+
+function readRaw(area: Area, key: string): string | null {
+  const mk = `${area}:${key}`;
+  try {
+    const s = store(area);
+    if (s) return s.getItem(key);
+  } catch {
+    // 막힌 저장소: 메모리 값을 쓴다
+  }
+  return memory.get(mk) ?? null;
+}
+
+export function writeJSON(area: Area, key: string, value: unknown) {
+  const raw = value === null ? null : JSON.stringify(value);
+  memory.set(`${area}:${key}`, raw);
+  try {
+    const s = store(area);
+    if (raw === null) s?.removeItem(key);
+    else s?.setItem(key, raw);
+  } catch {
+    // 용량 초과·차단: 메모리에만 남는다
+  }
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener(CHANGE_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+/** raw 문자열 → 검증된 값. 같은 raw 면 같은 객체를 돌려줘야 useSyncExternalStore 가 반복 렌더링하지 않는다 */
+const parsedCache = new Map<string, { raw: string | null; value: unknown }>();
+
+export function readJSON<T>(area: Area, key: string, validate: (v: unknown) => T | null, fallback: T): T {
+  const raw = readRaw(area, key);
+  const ck = `${area}:${key}`;
+  const hit = parsedCache.get(ck);
+  if (hit && hit.raw === raw) return hit.value as T;
+  let value: T = fallback;
+  if (raw) {
+    try {
+      value = validate(JSON.parse(raw)) ?? fallback;
+    } catch {
+      value = fallback; // 깨진 값은 기본값으로
+    }
+  }
+  parsedCache.set(ck, { raw, value });
+  return value;
+}
+
+/** 저장소 값을 구독한다. 서버 렌더링과 첫 렌더링에서는 undefined (아직 모름) */
+export function useStored<T>(read: () => T): T | undefined {
+  return useSyncExternalStore(subscribe, read, () => undefined);
+}

@@ -134,7 +134,7 @@ Render 배포
 
 ## 기술 구조
 
-저장소의 Next.js 16(App Router, TypeScript, Tailwind CSS 4) 뼈대 위에 만든다. 화면은 모두 앱 안의 내부 API를 부르고, 내부 API는 Supabase 키가 있으면 Supabase를, 없으면 목업 데이터를 읽는다.
+저장소의 Next.js 16(App Router, TypeScript, Tailwind CSS 4, Cache Components) 뼈대 위에 만든다. 화면(서버 컴포넌트)과 내부 API(/api/...)는 같은 데이터 읽기 함수(src/services/repository.ts)를 쓴다. 화면이 자기 서버의 API를 HTTP로 다시 부르지 않게 하기 위해서다. 데이터 읽기는 Supabase 키가 있으면 Supabase를, 없으면 목업 데이터를 읽고, 결과를 몇 분 동안 캐시한다.
 
 | 내부 API | 쓰는 화면 | 주요 응답 필드 |
 | --- | --- | --- |
