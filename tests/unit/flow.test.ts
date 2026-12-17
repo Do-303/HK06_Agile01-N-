@@ -130,3 +130,19 @@ test("검색: 키워드 + 기간을 함께, 기간만으로도 찾는다", () =>
   assert.ok(onlyPeriod.length > 0 && onlyPeriod.every((a) => a.publishedAt >= "2026-11"));
   assert.deepEqual(searchArticles("", articles, events, "semiconductor"), []);
 });
+
+test("연도 + 여러 달 선택 (year·m)", async () => {
+  const { parseMonthSelection } = await import("../../src/lib/flow.ts");
+  assert.deepEqual(parseMonthSelection("2026", "03,1,03,13")?.list, ["2026-01", "2026-03"]);
+  assert.equal(parseMonthSelection("2026", null)?.list.length, 12);
+  assert.equal(parseMonthSelection("2024", "01"), null); // 서비스 기간 밖
+  assert.equal(parseMonthSelection("abcd", "01"), null);
+  assert.equal(parseMonthSelection(null, "01"), null);
+});
+
+test("떨어진 달만 골라도 그 달만 (흐름·검색)", () => {
+  const months = groupByMonth(events, { months: ["2026-01", "2026-04"] }).map((m) => m.month);
+  assert.deepEqual(months, ["2026-01", "2026-04"]);
+  const found = searchArticles("", articles, events, "semiconductor", { months: ["2026-01", "2026-11"] });
+  assert.ok(found.length > 0 && found.every((a) => a.publishedAt.startsWith("2026-01") || a.publishedAt.startsWith("2026-11")));
+});

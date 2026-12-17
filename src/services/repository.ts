@@ -7,6 +7,7 @@ import {
   searchArticles,
   sourceNumbers,
   eventMonth,
+  PERIOD_END,
 } from "@/lib/flow";
 import type { Article, EventArticleLink, IssueEvent, TimelineMonth } from "@/types/domain";
 
@@ -30,11 +31,16 @@ export async function getHighlights(industryId: string) {
   return (ds.highlights[industryId] ?? []).filter((h) => published.has(h.eventId));
 }
 
-export async function getTimeline(industryId: string, from?: string | null, to?: string | null): Promise<TimelineMonth[]> {
+export async function getTimeline(
+  industryId: string,
+  from?: string | null,
+  to?: string | null,
+  months?: string[] | null,
+): Promise<TimelineMonth[]> {
   const ds = await getDataset();
   return groupByMonth(
     ds.events.filter((e) => e.industryId === industryId),
-    { from, to },
+    { from, to, months },
   );
 }
 
@@ -118,17 +124,35 @@ export async function getArticleDetail(id: string) {
   };
 }
 
-export async function search(query: string, industryId: string | null, range: { from?: string | null; to?: string | null } = {}) {
+export async function search(
+  query: string,
+  industryId: string | null,
+  range: { from?: string | null; to?: string | null; months?: string[] | null } = {},
+) {
   const ds = await getDataset();
   return searchArticles(query, ds.articles, ds.events, industryId, range);
 }
 
-export async function getRecentNews() {
+/** 산업의 최신 기사 (발행일 최신순, 서비스 기간 안) */
+export async function getLatestNews(industryId: string, limit = 5) {
   const ds = await getDataset();
-  return ds.industries.map((industry) => ({
-    industry,
-    articles: (ds.recentNewsIds[industry.id] ?? []).flatMap((id) => ds.articles.filter((a) => a.id === id)),
-  }));
+  return latestOf(ds.articles, industryId, limit);
+}
+
+function latestOf(articles: Article[], industryId: string, limit: number) {
+  return articles
+    .filter((a) => a.industryId === industryId && a.publishedAt.slice(0, 7) <= PERIOD_END)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id))
+    .slice(0, limit);
+}
+
+/** 전체 산업 홈의 산업별 최근 주요 뉴스. 편집자가 고른 목록(recent_news)이 없으면 최신 기사로 */
+export async function getRecentNews(limit = 3) {
+  const ds = await getDataset();
+  return ds.industries.map((industry) => {
+    const picked = (ds.recentNewsIds[industry.id] ?? []).flatMap((id) => ds.articles.filter((a) => a.id === id));
+    return { industry, articles: picked.length ? picked : latestOf(ds.articles, industry.id, limit) };
+  });
 }
 
 /** 데이터 출처 표시용 (목업인지 Supabase 인지) */

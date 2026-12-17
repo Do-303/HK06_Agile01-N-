@@ -8,6 +8,8 @@ export function SearchBox({
   allIndustries = false,
   from,
   to,
+  year,
+  months,
 }: {
   industryId: string | null;
   defaultValue?: string;
@@ -15,6 +17,9 @@ export function SearchBox({
   /** 고른 기간을 검색할 때도 유지 */
   from?: string | null;
   to?: string | null;
+  /** 고른 연도·달(MM 목록)을 검색할 때도 유지 */
+  year?: string | null;
+  months?: string[];
 }) {
   return (
     <Form action="/search" role="search" className="flex h-[52px] items-center gap-2 rounded-md border border-line bg-surface pl-4 shadow-default">
@@ -36,6 +41,8 @@ export function SearchBox({
       {allIndustries && <input type="hidden" name="scope" value="all" />}
       {from && <input type="hidden" name="from" value={from} />}
       {to && <input type="hidden" name="to" value={to} />}
+      {year && <input type="hidden" name="year" value={year} />}
+      {year && months && months.length > 0 && <input type="hidden" name="m" value={months.join(",")} />}
       <button type="submit" className="h-full shrink-0 rounded-r-md px-4 t-label-md text-link active:bg-neutral-200">
         검색
       </button>
