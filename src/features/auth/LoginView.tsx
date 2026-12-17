@@ -46,7 +46,7 @@ export function LoginView() {
           className="mt-1 w-full"
           onClick={() => {
             browseAsGuest();
-            router.push("/");
+            router.push("/onboarding");
           }}
         >
           로그인 없이 둘러보기

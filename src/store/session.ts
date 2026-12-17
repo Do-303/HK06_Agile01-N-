@@ -5,7 +5,10 @@ import { readJSON, useStored, writeJSON, type Area } from "./storage";
 /**
  * 로그인 상태 (목업).
  * 카카오·Google·이메일 버튼은 실제 인증 없이 "로그인한 사용자"로 표시만 한다.
- * 둘러보기 사용자는 설정을 브라우저를 닫으면 사라지는 sessionStorage 에 둔다 (PRD: 둘러보기는 저장하지 않음).
+ * 로그인 상태 자체는 탭을 닫으면 사라지는 sessionStorage 에 둔다.
+ * 그래서 앱을 새로 열면 항상 01 로그인 → 02 관심 설정 순서로 시작한다 (사용자 테스트마다 같은 출발점).
+ * 회원의 관심 산업·보관함은 localStorage 에 남아, 다시 로그인하면 이어서 보인다.
+ * 둘러보기 사용자의 설정은 sessionStorage 에만 둔다 (PRD: 둘러보기는 저장하지 않음).
  */
 
 export type Provider = "kakao" | "google" | "email";
@@ -23,14 +26,13 @@ function validate(v: unknown): Session | null {
   return null;
 }
 
-/** 로그인 상태는 두 저장소 중 먼저 찾은 쪽 (회원은 local, 둘러보기는 session) */
 export function readSession(): Session | null {
-  return readJSON("local", KEY, validate, null) ?? readJSON("session", KEY, validate, null);
+  return readJSON("session", KEY, validate, null);
 }
 
 export function signIn(provider: Provider) {
-  writeJSON("session", KEY, null);
-  writeJSON("local", KEY, { mode: "member", provider });
+  writeJSON("local", KEY, null); // 이전 버전이 local 에 남긴 로그인 상태 정리
+  writeJSON("session", KEY, { mode: "member", provider });
 }
 
 export function browseAsGuest() {

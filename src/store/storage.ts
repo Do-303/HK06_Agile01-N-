@@ -68,8 +68,14 @@ export const STORAGE_CONFLICT = "trandig:storage-conflict";
 
 export function handleExternalChange(area: Area, key: string | null) {
   if (key === null) {
-    // clear(): 이 영역의 저장 못 한 값은 모두 버린다
-    for (const mk of [...memory.keys()]) if (mk.startsWith(`${area}:`)) memory.delete(mk);
+    // clear(): 이 영역의 저장 못 한 값은 모두 버리고, 버린 것이 있으면 알린다
+    let dropped = false;
+    for (const mk of [...memory.keys()])
+      if (mk.startsWith(`${area}:`)) {
+        memory.delete(mk);
+        dropped = true;
+      }
+    if (dropped) window.dispatchEvent(new CustomEvent(STORAGE_CONFLICT, { detail: null }));
     return;
   }
   const mk = `${area}:${key}`;

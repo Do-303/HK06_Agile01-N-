@@ -13,9 +13,23 @@ export function monthParam(value: string | null): string | null | undefined {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : undefined;
 }
 
-/** ?from= 으로 받은 되돌아갈 주소. 앱 안 경로만 허용한다 (외부 주소로 보내지 않음) */
+/**
+ * ?from= 으로 받은 되돌아갈 주소. 이 앱 안의 경로만 허용한다 (외부 주소로 보내지 않음).
+ * 문자열 검사만으로는 제어문자(탭·줄바꿈)·역슬래시 우회를 막기 어려워,
+ * 브라우저와 같은 규칙으로 URL 을 해석한 뒤 출처가 그대로인지 확인한다.
+ */
 export function safeReturnPath(value: string | string[] | undefined): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (!v || !v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return null;
-  return v.slice(0, 300);
+  if (!v || v.length > 300 || !v.startsWith("/")) return null;
+  // 공백·제어문자·역슬래시가 섞이면 거부 (브라우저가 지우거나 / 로 바꿔 //외부 가 될 수 있음)
+  if ([...v].some((c) => c.charCodeAt(0) <= 0x20 || c.charCodeAt(0) === 0x7f || c === "\\")) return null;
+  const base = "https://trandig.invalid";
+  let url: URL;
+  try {
+    url = new URL(v, base);
+  } catch {
+    return null;
+  }
+  if (url.origin !== base) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
