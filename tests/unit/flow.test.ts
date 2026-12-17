@@ -172,3 +172,16 @@ test("같은 달·같은 흐름의 사건은 한 묶음으로, 혼자인 흐름�
     ["flow:삼성 노사:w1,w2:3", "x1", "s1", "m1"],
   );
 });
+
+test("키워드 검색: 제목에 있는 기사가 요약에만 있는 기사보다 먼저", async () => {
+  const { searchArticles } = await import("../../src/lib/flow.ts");
+  const mk = (id: string, title: string, date: string, fact: string | null = null) =>
+    ({ ...articles[0], id, title, publishedAt: date, fact, context: null, impact: null, industryId: "semiconductor" });
+  const list = [
+    mk("s1", "웨이퍼 기업 인수", "2026-12-01", "배터리 소재로도 넓힌다"),
+    mk("t1", "배터리 점유율 하락", "2026-01-01"),
+    mk("x1", "관련 없는 기사", "2026-06-01"),
+  ];
+  const out = searchArticles("배터리", list, [], "semiconductor");
+  assert.deepEqual(out.map((a) => a.id), ["t1", "s1"]);
+});
