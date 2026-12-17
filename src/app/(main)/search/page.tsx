@@ -48,7 +48,10 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
             <ul className="flex flex-col gap-px">
               {results.map((a) => (
                 <li key={a.id}>
-                  <ArticleCard article={a} />
+                  <ArticleCard
+                    article={a}
+                    from={`/search?q=${encodeURIComponent(q)}&industry=${industry?.id ?? ""}${all ? "&scope=all" : ""}`}
+                  />
                 </li>
               ))}
             </ul>

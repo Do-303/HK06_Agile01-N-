@@ -3,31 +3,25 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { canGoBackInApp } from "./navHistory";
 import { readFlowPosition } from "@/store/flowPosition";
 
 /**
- * 뒤로 가기.
- * - 앱 안에서 들어왔으면 브라우저 뒤로 가기로 돌아가, 흐름 화면의 기간·스크롤·선택이 그대로 남게 한다.
- * - 주소로 바로 들어왔으면 fallback 으로 간다. toFlow 면 마지막으로 본 흐름 화면(기간 포함)을 우선한다.
+ * 뒤로 가기. 브라우저 history(router.back)는 쓰지 않는다.
+ * 이전 항목이 앱 밖(다른 사이트)일 수 있어 안전하게 판단할 수 없기 때문이다.
+ * 대신 항상 앱 안의 정해진 화면(href)으로 간다.
+ * toFlow 면 마지막으로 본 흐름 화면(기간 포함)으로 가고, 그 화면이 스크롤·선택 사건을 되살린다.
  */
-export function BackLink({ fallback, label, toFlow = false }: { fallback: string; label: string; toFlow?: boolean }) {
+export function BackLink({ href, label, toFlow = false }: { href: string; label: string; toFlow?: boolean }) {
   const router = useRouter();
   return (
     <Link
-      href={fallback}
+      href={href}
       onClick={(e) => {
-        if (canGoBackInApp()) {
+        if (!toFlow) return;
+        const saved = readFlowPosition().path;
+        if (saved.startsWith("/timeline") && saved !== href) {
           e.preventDefault();
-          router.back();
-          return;
-        }
-        if (toFlow) {
-          const saved = readFlowPosition().path;
-          if (saved.startsWith("/timeline")) {
-            e.preventDefault();
-            router.push(saved);
-          }
+          router.push(saved);
         }
       }}
       className="flex h-12 items-center gap-0.5 rounded-md pr-3 pl-1 t-label-lg active:bg-neutral-200"

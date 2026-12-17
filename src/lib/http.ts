@@ -12,3 +12,10 @@ export function monthParam(value: string | null): string | null | undefined {
   if (!value) return null;
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : undefined;
 }
+
+/** ?from= 으로 받은 되돌아갈 주소. 앱 안 경로만 허용한다 (외부 주소로 보내지 않음) */
+export function safeReturnPath(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (!v || !v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return null;
+  return v.slice(0, 300);
+}

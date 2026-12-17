@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Suspense } from "react";
 import { LoginPromptHost } from "@/components/ui/LoginPrompt";
-import { NavTracker, StorageWarning } from "@/components/layout/AppShellClient";
+import { StorageWarning } from "@/components/layout/AppShellClient";
 
 export const metadata: Metadata = {
   title: { default: "TRANDIG", template: "%s · TRANDIG" },
@@ -30,9 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper">{children}</div>
         <LoginPromptHost />
         <StorageWarning />
-        <Suspense fallback={null}>
-          <NavTracker />
-        </Suspense>
       </body>
     </html>
   );

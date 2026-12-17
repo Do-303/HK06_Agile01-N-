@@ -13,11 +13,11 @@ export interface Industry {
   hasFlow: boolean;
 }
 
-/** 사실·분석·전망 라벨 (PRD 8장) */
+/** 근거(확인된 사실)·분석·전망 라벨 (PRD 8장). 화면 표시는 "근거" */
 export type ClaimLabel = "fact" | "analysis" | "forecast";
 
 export const LABEL_TEXT: Record<ClaimLabel, string> = {
-  fact: "사실",
+  fact: "근거",
   analysis: "분석",
   forecast: "전망",
 };

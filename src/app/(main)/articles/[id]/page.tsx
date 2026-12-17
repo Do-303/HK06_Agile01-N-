@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
+import { safeReturnPath } from "@/lib/http";
 import { AiBadge, LabelTag, buttonClass } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { formatDate, monthLabel } from "@/lib/flow";
@@ -13,10 +14,10 @@ import { getArticleDetail } from "@/services/repository";
 export const metadata: Metadata = { title: "기사" };
 
 /** 기사 상세: 제목·매체·발행일, 사실·맥락·영향, 원문 보기, 흐름에서 보기. 기사 본문은 보여주지 않는다 */
-export default function ArticlePage({ params }: PageProps<"/articles/[id]">) {
+export default function ArticlePage({ params, searchParams }: PageProps<"/articles/[id]">) {
   return (
     <Suspense fallback={<PageLoading />}>
-      <Content params={params} />
+      <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -27,8 +28,8 @@ const PARTS = [
   { key: "impact", title: "영향" },
 ] as const;
 
-async function Content({ params }: Pick<PageProps<"/articles/[id]">, "params">) {
-  const { id } = await params;
+async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const detail = await getArticleDetail(id);
   if (!detail) notFound();
   const { article, events, flowEventId } = detail;
@@ -38,7 +39,7 @@ async function Content({ params }: Pick<PageProps<"/articles/[id]">, "params">) 
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
-        <BackLink fallback={flowEventId ? `/events/${flowEventId}` : "/"} label="기사" />
+        <BackLink href={safeReturnPath(sp.from) ?? (flowEventId ? `/events/${flowEventId}` : "/")} label="기사" />
         <ScrapButton
           content={{
             kind: "article",

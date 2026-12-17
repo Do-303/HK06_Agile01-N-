@@ -13,6 +13,7 @@ export function ArticleCard({
   number,
   note,
   showSummary = true,
+  from,
 }: {
   article: Article;
   /** 사건 안에서의 근거 번호 */
@@ -20,11 +21,13 @@ export function ArticleCard({
   /** 사건과의 관련성 한 줄 */
   note?: string | null;
   showSummary?: boolean;
+  /** 기사에서 "뒤로"를 누르면 돌아올 앱 안 주소 */
+  from?: string;
 }) {
   const meta = `${article.publisher} · ${formatDate(article.publishedAt)}`;
   return (
     <article className="flex gap-1 bg-surface py-4 pr-1 pl-4">
-      <Link href={`/articles/${article.id}`} className="flex min-w-0 flex-1 flex-col gap-2 active:opacity-70">
+      <Link href={from ? `/articles/${article.id}?from=${encodeURIComponent(from)}` : `/articles/${article.id}`} className="flex min-w-0 flex-1 flex-col gap-2 active:opacity-70">
         <div className="flex flex-wrap items-center gap-1.5 t-meta text-ink-3">
           {number !== undefined && <span className="t-label-sm text-link">[{number}]</span>}
           {article.label && <LabelTag label={article.label} />}

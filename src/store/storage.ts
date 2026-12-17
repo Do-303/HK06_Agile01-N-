@@ -58,7 +58,41 @@ export function writeJSON(area: Area, key: string, value: unknown) {
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
 }
 
+/**
+ * 다른 탭이 같은 키를 저장했을 때.
+ * 이 탭에 저장 못 한 값(memory)이 있으면 다른 탭의 저장된 값을 따른다.
+ * 오래된 전체 객체를 이 탭이 다시 써서 다른 탭의 변경(폴더·스크랩·메모)을 지우는 일을 막기 위해서다.
+ * 이 탭의 저장 못 한 변경은 사라지므로 STORAGE_CONFLICT 로 알린다.
+ */
+export const STORAGE_CONFLICT = "trandig:storage-conflict";
+
+export function handleExternalChange(area: Area, key: string | null) {
+  if (key === null) {
+    // clear(): 이 영역의 저장 못 한 값은 모두 버린다
+    for (const mk of [...memory.keys()]) if (mk.startsWith(`${area}:`)) memory.delete(mk);
+    return;
+  }
+  const mk = `${area}:${key}`;
+  if (memory.has(mk)) {
+    memory.delete(mk);
+    window.dispatchEvent(new CustomEvent(STORAGE_CONFLICT, { detail: key }));
+  }
+}
+
+let externalListening = false;
+function listenExternal() {
+  if (externalListening) return;
+  externalListening = true;
+  window.addEventListener("storage", (e: Event) => {
+    const se = e as StorageEvent;
+    const area: Area | null =
+      se.storageArea === store("local") ? "local" : se.storageArea === store("session") ? "session" : null;
+    if (area) handleExternalChange(area, se.key ?? null);
+  });
+}
+
 function subscribe(callback: () => void) {
+  listenExternal();
   window.addEventListener(CHANGE_EVENT, callback);
   window.addEventListener("storage", callback);
   return () => {

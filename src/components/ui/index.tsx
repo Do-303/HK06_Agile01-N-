@@ -92,15 +92,17 @@ export function Toggle({
       onClick={() => onChange(!checked)}
       className="flex h-12 w-14 items-center justify-center"
     >
+      {/* 트랙 52×28, 손잡이 24px. 왼쪽 끝(2px)에서 오른쪽 끝(26px)까지만 움직인다 */}
       <span
+        aria-hidden
         className={cn(
-          "relative h-7 w-[52px] rounded-full transition-colors",
+          "relative block h-7 w-[52px] shrink-0 rounded-full transition-colors",
           checked ? "bg-action" : "bg-neutral-300",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 size-6 rounded-full bg-white shadow-default transition-transform",
+            "absolute top-0.5 left-0 block size-6 rounded-full bg-white shadow-default transition-transform duration-150",
             checked ? "translate-x-[26px]" : "translate-x-0.5",
           )}
         />

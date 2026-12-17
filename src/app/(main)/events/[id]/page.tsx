@@ -34,7 +34,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center bg-paper/95 px-2 backdrop-blur">
-        <BackLink fallback={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} toFlow />
+        <BackLink href={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} toFlow />
       </header>
       <main className="flex flex-1 flex-col pb-12">
         <div className="flex items-start gap-2 px-5 pt-1 pb-4">
@@ -171,7 +171,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
                       <ul className="mt-2 flex flex-col gap-px">
                         {stepArticles.map((a) => (
                           <li key={a.article.id}>
-                            <ArticleCard article={a.article} number={a.number} showSummary={false} />
+                            <ArticleCard article={a.article} number={a.number} showSummary={false} from={`/events/${event.id}`} />
                           </li>
                         ))}
                       </ul>
@@ -224,7 +224,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
           <ul className="flex flex-col gap-px">
             {detail.orderedArticles.map((a) => (
               <li key={a.article.id}>
-                <ArticleCard article={a.article} number={a.number} note={a.relevance} />
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} />
               </li>
             ))}
           </ul>
@@ -264,7 +264,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
           <ul className="flex flex-col gap-px">
             {monthArticles.map((a) => (
               <li key={a.article.id}>
-                <ArticleCard article={a.article} number={a.number} note={a.relevance} />
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} />
               </li>
             ))}
           </ul>

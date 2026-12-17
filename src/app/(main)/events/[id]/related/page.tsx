@@ -29,7 +29,7 @@ async function Content({ params }: Pick<PageProps<"/events/[id]/related">, "para
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center bg-paper/95 px-2 backdrop-blur">
-        <BackLink fallback={`/events/${event.id}`} label="사건으로" />
+        <BackLink href={`/events/${event.id}`} label="사건으로" />
       </header>
       <main className="flex flex-1 flex-col gap-6 px-5 pb-12">
         <div className="flex flex-col gap-1">
@@ -53,7 +53,7 @@ async function Content({ params }: Pick<PageProps<"/events/[id]/related">, "para
               <ul className="flex flex-col gap-px">
                 {g.articles.map((a) => (
                   <li key={a.id}>
-                    <ArticleCard article={a} />
+                    <ArticleCard article={a} from={`/events/${event.id}/related`} />
                   </li>
                 ))}
               </ul>
