@@ -154,6 +154,15 @@ export async function getLatestNews(industryId: string, limit = 5) {
   return latestOf(ds.articles, industryId, limit);
 }
 
+/** '전체 기사' 탭: 산업의 기사를 최신순으로 (반도체와 무관한 기사는 뺀다). total 은 더 보기 판단용 */
+export async function getArticleList(industryId: string, limit: number) {
+  const ds = await getDataset();
+  const all = ds.articles
+    .filter((a) => a.industryId === industryId && !a.offTopic && a.publishedAt.slice(0, 7) <= PERIOD_END)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id));
+  return { articles: all.slice(0, limit), total: all.length };
+}
+
 function latestOf(articles: Article[], industryId: string, limit: number) {
   return articles
     .filter((a) => a.industryId === industryId && a.publishedAt.slice(0, 7) <= PERIOD_END)

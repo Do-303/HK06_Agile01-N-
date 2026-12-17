@@ -21,10 +21,13 @@ export function HomeSearch({
   industryId,
   industryName,
   children,
+  returnPath = "/",
 }: {
   industryId: string | null;
   industryName: string;
   children: ReactNode;
+  /** 결과 기사를 열었다가 돌아올 화면 */
+  returnPath?: string;
 }) {
   const [q, setQ] = useState("");
   const [period, setPeriod] = useState<MonthSelection>(EMPTY);
@@ -143,7 +146,7 @@ export function HomeSearch({
                 <ul className="flex flex-col gap-px">
                   {results.slice(0, shown).map((a) => (
                     <li key={a.id}>
-                      <ArticleCard article={a} from="/" />
+                      <ArticleCard article={a} from={returnPath} />
                     </li>
                   ))}
                 </ul>
