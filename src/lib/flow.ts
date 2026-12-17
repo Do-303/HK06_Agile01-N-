@@ -6,6 +6,7 @@ import type {
   Article,
   EventArticleLink,
   IssueEvent,
+  TimelineEntry,
   TimelineEventItem,
   TimelineMonth,
 } from "../types/domain.ts";
@@ -143,6 +144,8 @@ export function groupByMonth(
 }
 
 export function toTimelineItem(e: IssueEvent): TimelineEventItem {
+  // 흐름 묶음은 사건에 연관 흐름이 하나만 있을 때만 쓴다 (여러 갈래로 나뉜 사건은 묶지 않는다)
+  const flow = e.relatedGroups?.length === 1 ? e.relatedGroups[0] : null;
   return {
     id: e.id,
     title: e.title,
@@ -151,7 +154,36 @@ export function toTimelineItem(e: IssueEvent): TimelineEventItem {
     reportedAt: e.reportedAt,
     displayOrder: e.displayOrder,
     articleCount: e.articles.length,
+    flowTitle: flow?.title ?? null,
+    flowArticleCount: flow ? new Set(flow.articleIds).size : 0,
   };
+}
+
+/**
+ * 같은 달 안에서 같은 연관 흐름에 속한 사건 여러 개를 한 묶음으로 합친다.
+ * 묶음은 그 흐름의 첫 사건 자리에 놓이고, 흐름이 없거나 혼자인 사건은 그대로 둔다.
+ */
+export function groupFlows(items: TimelineEventItem[]): TimelineEntry[] {
+  const count = new Map<string, number>();
+  for (const e of items) if (e.flowTitle) count.set(e.flowTitle, (count.get(e.flowTitle) ?? 0) + 1);
+  const out: TimelineEntry[] = [];
+  const placed = new Map<string, Extract<TimelineEntry, { kind: "flow" }>>();
+  for (const e of items) {
+    if (!e.flowTitle || (count.get(e.flowTitle) ?? 0) < 2) {
+      out.push({ kind: "event", event: e });
+      continue;
+    }
+    const g = placed.get(e.flowTitle);
+    if (g) {
+      g.events.push(e);
+      g.articleCount = Math.max(g.articleCount, e.flowArticleCount);
+    } else {
+      const entry = { kind: "flow" as const, title: e.flowTitle, events: [e], articleCount: e.flowArticleCount };
+      placed.set(e.flowTitle, entry);
+      out.push(entry);
+    }
+  }
+  return out;
 }
 
 /** 사건 기사의 근거 번호 (1부터). 사건 기사 목록 순서가 곧 번호 */

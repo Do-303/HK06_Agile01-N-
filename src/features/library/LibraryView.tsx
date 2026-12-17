@@ -96,7 +96,7 @@ function LibraryBody({
         </button>
       </header>
       <main className="flex flex-1 flex-col gap-4 px-5 pb-12">
-        <label className="flex h-[52px] items-center gap-2 rounded-md border border-line bg-surface px-4 shadow-default">
+        <label className="search-field flex h-[52px] items-center gap-2 rounded-md border border-line bg-surface px-4 shadow-default">
           <Search aria-hidden size={20} className="text-ink-3" />
           <span className="sr-only">보관함 검색</span>
           <input

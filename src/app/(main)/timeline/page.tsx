@@ -4,9 +4,18 @@ import { notFound } from "next/navigation";
 import { TopBar } from "@/components/layout/TopBar";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { Notice } from "@/components/ui";
-import { EventCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
+import { EventCard, FlowCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
 import { MonthPickerUrl } from "@/components/MonthPickerUrl";
-import { normalizeRange, parseMonthSelection, selectionText, PERIOD_END, PERIOD_START, yearMonthLabel } from "@/lib/flow";
+import {
+  EVENTS_PER_MONTH,
+  groupFlows,
+  normalizeRange,
+  parseMonthSelection,
+  selectionText,
+  PERIOD_END,
+  PERIOD_START,
+  yearMonthLabel,
+} from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
 import { getIndustry, getTimeline } from "@/services/repository";
@@ -65,16 +74,29 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
                 <span aria-hidden className="absolute top-2 -left-[23px] size-3 rounded-full bg-action" />
                 {yearMonthLabel(m.month)}
               </h2>
-              {m.events.map((e) => (
-                <EventCard key={e.id} event={e} monthText={yearMonthLabel(m.month)} basisDate={basisOf(e.id)} />
-              ))}
-              {m.hasMore && (
-                <MoreEvents count={m.moreEvents.length}>
-                  {m.moreEvents.map((e) => (
-                    <EventCard key={e.id} event={e} monthText={yearMonthLabel(m.month)} basisDate={basisOf(e.id)} />
-                  ))}
-                </MoreEvents>
-              )}
+              {(() => {
+                // 같은 흐름의 사건은 한 카드로 묶은 뒤, 앞의 3줄만 먼저 보여준다
+                const entries = groupFlows([...m.events, ...m.moreEvents]);
+                const render = (en: (typeof entries)[number]) =>
+                  en.kind === "flow" ? (
+                    <FlowCard key={`flow:${en.title}`} title={en.title} events={en.events} articleCount={en.articleCount} />
+                  ) : (
+                    <EventCard
+                      key={en.event.id}
+                      event={en.event}
+                      monthText={yearMonthLabel(m.month)}
+                      basisDate={basisOf(en.event.id)}
+                    />
+                  );
+                const first = entries.slice(0, EVENTS_PER_MONTH);
+                const rest = entries.slice(EVENTS_PER_MONTH);
+                return (
+                  <>
+                    {first.map(render)}
+                    {rest.length > 0 && <MoreEvents count={rest.length}>{rest.map(render)}</MoreEvents>}
+                  </>
+                );
+              })()}
             </li>
           ))}
         </ol>
