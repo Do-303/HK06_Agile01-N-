@@ -33,7 +33,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
   const detail = await getArticleDetail(id);
   if (!detail) notFound();
   const { article, events, flowEventId } = detail;
-  const meta = `${article.publisher} · ${formatDate(article.publishedAt)}`;
+  const meta = `${article.publisher} · ${formatDate(article.publishedAt)}${article.dateFromArticleKey ? " (기사 키 기준)" : ""}`;
   const hasSummary = PARTS.some((p) => article[p.key]);
 
   return (

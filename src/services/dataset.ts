@@ -111,6 +111,7 @@ async function supabaseDataset(): Promise<Dataset> {
         title: String(r.title),
         publisher: String(r.publisher),
         publishedAt: String(r.published_at),
+        dateFromArticleKey: r.date_from_article_key === true,
         url: s(r.url),
         label: (s(r.label) as ClaimLabel | null) ?? null,
         fact: s(r.fact),

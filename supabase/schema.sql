@@ -15,6 +15,7 @@ create table if not exists articles (
   title text not null,
   publisher text not null,
   published_at date not null,
+  date_from_article_key boolean not null default false,
   url text,                                   -- 원문 주소. 매핑 못 하면 null
   label text check (label in ('fact', 'analysis', 'forecast')),
   fact text,                                  -- 사실·맥락·영향 요약 (본문은 저장하지 않는다)

@@ -214,7 +214,24 @@ function SummaryPanel({
   status: "ai-draft" | "stored" | "loading";
 }) {
   const { event, articles } = detail;
-  if (claims.length === 0) return null;
+  if (claims.length === 0) {
+    // 저장된 요약이 없는 사건: 만드는 중이면 안내, 못 만들었으면 근거 기사로 안내
+    return (
+      <section className="rounded-lg bg-surface p-5 shadow-default" aria-labelledby="summary-title" aria-busy={status === "loading"}>
+        <h2 id="summary-title" className="mb-2 flex items-center gap-2 t-heading-section">
+          전체 흐름 요약 {status !== "stored" && <AiBadge />}
+        </h2>
+        <p className="t-body-sm text-ink-2" role="status">
+          {status === "loading"
+            ? "AI(Gemini)가 근거 기사로 요약을 만들고 있어요. 잠시만 기다려 주세요."
+            : "요약을 아직 준비하지 못했어요. 아래 근거 기사에서 내용을 확인해 주세요."}
+        </p>
+        <a href="#sources" className="mt-1 flex h-12 items-center t-label-md text-link">
+          근거 기사 {articles.length}건 <ChevronRight aria-hidden size={16} />
+        </a>
+      </section>
+    );
+  }
   const hasAi = status === "ai-draft" || claims.some((c) => c.aiSummary);
   return (
     <section className="rounded-lg bg-surface p-5 shadow-default" aria-labelledby="summary-title" aria-busy={status === "loading"}>
@@ -279,6 +296,8 @@ function SummaryPanel({
 
 function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: string }) {
   const { event, monthArticles } = detail;
+  const monthArticleIds = new Set(monthArticles.map(({ article }) => article.id));
+  const otherMonthArticles = detail.orderedArticles.filter(({ article }) => !monthArticleIds.has(article.id));
   return (
     <div className="flex flex-col gap-6 px-5 pt-5">
       {event.monthSummary && (
@@ -313,6 +332,20 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
           </ul>
         )}
       </section>
+      {otherMonthArticles.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="other-month-sources-title">
+          <SectionTitle>
+            <span id="other-month-sources-title">다른 달에 보도된 근거 기사 {otherMonthArticles.length}건</span>
+          </SectionTitle>
+          <ul className="flex flex-col gap-px">
+            {otherMonthArticles.map((a) => (
+              <li key={a.article.id}>
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}?tab=month`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

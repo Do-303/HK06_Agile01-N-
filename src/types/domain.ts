@@ -34,6 +34,7 @@ export interface Article {
   publisher: string;
   /** YYYY-MM-DD */
   publishedAt: string;
+  dateFromArticleKey?: boolean;
   /** 원문 주소. 기사 데이터와 매핑하지 못하면 null ("원문 링크 준비 중") */
   url: string | null;
   /** 사실·분석·전망 라벨. 분류 전이면 null */
