@@ -151,6 +151,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* 한국어는 단어(어절) 단위로 줄을 바꾼다. 긴 영문·URL 은 넘치지 않게 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* 키보드 포커스 표시 (접근성) */

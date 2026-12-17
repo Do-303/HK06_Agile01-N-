@@ -121,7 +121,7 @@ const LABEL_STYLE: Record<ClaimLabel, string> = {
 
 export function LabelTag({ label, className }: { label: ClaimLabel; className?: string }) {
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1 rounded-sm px-1.5 t-label-sm", LABEL_STYLE[label], className)}>
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-sm px-1.5 t-label-sm", LABEL_STYLE[label], className)}>
       <span aria-hidden className="text-[9px]">
         {LABEL_MARK[label]}
       </span>
@@ -133,7 +133,7 @@ export function LabelTag({ label, className }: { label: ClaimLabel; className?: 
 /** 'AI 요약' 표시 (PRD 8장) */
 export function AiBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1 rounded-sm bg-highlight-soft px-1.5 t-label-sm text-ink", className)}>
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-sm bg-highlight-soft px-1.5 t-label-sm text-ink", className)}>
       <Sparkles aria-hidden size={12} />
       AI 요약
     </span>

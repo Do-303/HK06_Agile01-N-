@@ -201,8 +201,8 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
         )}
         {event.outlook && (
           <div className="flex items-start gap-2 rounded-md bg-surface p-4">
-            <LabelTag label="forecast" />
-            <p className="t-body-md">{event.outlook}</p>
+            <LabelTag label="forecast" className="mt-px" />
+            <p className="min-w-0 flex-1 t-body-md">{event.outlook}</p>
           </div>
         )}
         <p className="t-caption text-ink-3">타임라인은 시간 순서만 보여줘요. 앞 단계가 뒤 단계의 원인이라는 뜻은 아니에요.</p>

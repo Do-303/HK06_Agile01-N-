@@ -248,7 +248,7 @@ function ScrapCard({
   return (
     <article className="flex flex-col gap-3 bg-surface p-4">
       <div className="flex flex-wrap items-center gap-1.5 t-meta text-ink-3">
-        <span className="rounded-sm bg-neutral-200 px-1.5 t-label-sm leading-6 text-ink">{SCRAP_KIND_TEXT[scrap.kind]}</span>
+        <span className="shrink-0 whitespace-nowrap rounded-sm bg-neutral-200 px-1.5 t-label-sm leading-6 text-ink">{SCRAP_KIND_TEXT[scrap.kind]}</span>
         {scrap.aiSummary && <AiBadge />}
         {scrap.basisDate && <span>{formatDate(scrap.basisDate)} 기준</span>}
         {scrap.sources.length > 0 && <span className="text-link">{scrap.sources.map((n) => `[${n}]`).join("")}</span>}

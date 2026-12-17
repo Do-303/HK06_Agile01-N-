@@ -144,7 +144,7 @@ function IndustryHome({ industry, data }: { industry: Industry; data: HomeData }
             {highlights.map((h) => (
               <li key={h.eventId} className="flex items-stretch rounded-md bg-surface shadow-default">
                 <Link href={`/events/${h.eventId}`} className="flex min-w-0 flex-1 gap-3 py-4 pl-4 active:opacity-70">
-                  <span className="shrink-0 rounded-sm bg-highlight px-1.5 t-label-sm leading-6 text-ink">{h.date}</span>
+                  <span className="mt-0.5 h-6 shrink-0 self-start rounded-sm bg-highlight px-1.5 t-label-sm leading-6 text-ink">{h.date}</span>
                   <span className="flex min-w-0 flex-col">
                     <span className="t-label-lg">{h.title}</span>
                     <span className="t-body-sm text-ink-2">{h.summary}</span>
