@@ -222,7 +222,8 @@ export function normalizeQuery(q: string): string {
  * 키워드 검색 (PRD FR-10).
  * 기사 제목·요약(사실·맥락·영향)과, 기사가 연결된 사건명에서 찾는다.
  * 기본 범위는 선택한 산업, industryId 가 null 이면 전체 산업.
- * 결과는 사건의 직접 근거 기사 먼저, 같으면 최신 순.
+ * 결과 순서: ① 기사 제목에 키워드가 있는 기사 ② 연결된 사건명에 있는 기사 ③ 요약(사실·맥락·영향)에만 있는 기사.
+ * 같은 묶음 안에서는 사건의 직접 근거 기사 먼저, 같으면 최신 순.
  */
 export function searchArticles(
   query: string,
@@ -246,19 +247,24 @@ export function searchArticles(
       if (l.isDirect) directIds.add(l.articleId);
     }
   }
+  const has = (text: string) => terms.every((t) => text.includes(t));
+  // 0: 제목, 1: 제목+사건명, 2: 요약까지. 키워드가 없으면 모두 0
+  const tier = new Map<string, number>();
+  for (const a of articles) {
+    const title = a.title.toLowerCase();
+    const withEvents = [title, ...(eventTitlesByArticle.get(a.id) ?? [])].join(" ").toLowerCase();
+    const all = [withEvents, a.fact, a.context, a.impact].filter(Boolean).join(" ").toLowerCase();
+    const t = has(title) ? 0 : has(withEvents) ? 1 : has(all) ? 2 : -1;
+    if (t >= 0) tier.set(a.id, t);
+  }
   return articles
     .filter((a) => industryId === null || a.industryId === industryId)
     .filter((a) => inRange(a.publishedAt.slice(0, 7), range.from, range.to))
     .filter((a) => !range.months?.length || range.months.includes(a.publishedAt.slice(0, 7)))
-    .filter((a) => {
-      const haystack = [a.title, a.fact, a.context, a.impact, ...(eventTitlesByArticle.get(a.id) ?? [])]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return terms.every((t) => haystack.includes(t));
-    })
+    .filter((a) => tier.has(a.id))
     .sort(
       (a, b) =>
+        tier.get(a.id)! - tier.get(b.id)! ||
         Number(directIds.has(b.id)) - Number(directIds.has(a.id)) ||
         b.publishedAt.localeCompare(a.publishedAt),
     );
