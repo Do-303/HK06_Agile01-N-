@@ -39,7 +39,7 @@ MVP는 **반도체 산업의 2026년** 월별 흐름과 사건별 기사 보기�
 
 **1차 구현 범위 (팀 결정, 2026.12.17)**
 - 로그인은 1차 구현에서 지원하지 않습니다. 둘러보기 흐름을 먼저 만들고 로그인은 2차에서 붙입니다.
-- GTM 이벤트는 핵심 12개를 1차로 심고, 나머지는 2차에서 추가합니다.
+- GTM 이벤트는 핵심 9개(interest_save, key_change_click, monthly_events_view, issue_select, issue_detail_view, article_click, original_link_click, search, scrap_add)를 1차로 심고, 로그인 관련 이벤트를 포함한 나머지는 2차에서 추가합니다.
 
 ### 화면 구성
 
