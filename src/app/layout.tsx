@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Suspense } from "react";
 import { LoginPromptHost } from "@/components/ui/LoginPrompt";
+import { NavTracker, StorageWarning } from "@/components/layout/AppShellClient";
 
 export const metadata: Metadata = {
   title: { default: "TRANDIG", template: "%s · TRANDIG" },
@@ -27,6 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 기준 화면 390×844. PC 에서는 가운데 390px 모바일 화면으로 보인다 */}
         <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper">{children}</div>
         <LoginPromptHost />
+        <StorageWarning />
+        <Suspense fallback={null}>
+          <NavTracker />
+        </Suspense>
       </body>
     </html>
   );

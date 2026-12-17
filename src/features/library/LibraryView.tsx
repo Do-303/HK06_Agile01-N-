@@ -126,7 +126,7 @@ function LibraryBody({
               setFolderName("");
               setSheet("create");
             }}
-            className="flex h-11 shrink-0 items-center gap-1 rounded-md px-3 t-label-md text-link active:bg-neutral-200"
+            className="flex h-12 shrink-0 items-center gap-1 rounded-md px-3 t-label-md text-link active:bg-neutral-200"
           >
             <FolderPlus aria-hidden size={18} /> 폴더 만들기
           </button>
@@ -308,7 +308,7 @@ function ScrapCard({
           <select
             value={scrap.folderId ?? ""}
             onChange={(e) => moveScrap(scrap.id, e.target.value || null)}
-            className="h-11 rounded-md border border-line bg-surface px-2 t-label-md text-ink"
+            className="h-12 rounded-md border border-line bg-surface px-2 t-label-md text-ink"
           >
             <option value="">폴더 없음</option>
             {folders.map((f) => (

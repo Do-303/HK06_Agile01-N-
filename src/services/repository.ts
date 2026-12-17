@@ -50,7 +50,10 @@ export interface EventDetail {
   event: IssueEvent;
   industryName: string;
   month: string;
+  /** 근거 번호 순 (번호 [1], [2] ... 의 기준) */
   articles: NumberedArticle[];
+  /** 화면 표시 순: 직접 근거 먼저, 같으면 최신 보도 먼저 (FR-03). 번호는 그대로 */
+  orderedArticles: NumberedArticle[];
   monthArticles: NumberedArticle[];
 }
 
@@ -64,6 +67,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     industryName: ds.industries.find((i) => i.id === event.industryId)?.name ?? "",
     month: eventMonth(event),
     articles,
+    orderedArticles: orderEventArticles(articles),
     monthArticles: orderEventArticles(articles.filter((a) => isInEventMonth(event, a.article))),
   };
 }
@@ -81,7 +85,7 @@ function numbered(event: IssueEvent, all: Article[]): NumberedArticle[] {
 export async function getEventArticles(id: string, onlyEventMonth: boolean) {
   const detail = await getEventDetail(id);
   if (!detail) return null;
-  return onlyEventMonth ? detail.monthArticles : orderEventArticles(detail.articles);
+  return onlyEventMonth ? detail.monthArticles : detail.orderedArticles;
 }
 
 export async function getRelated(id: string) {

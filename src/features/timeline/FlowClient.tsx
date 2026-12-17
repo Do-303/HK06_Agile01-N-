@@ -137,7 +137,7 @@ export function PeriodPicker({ from, to, label }: { from: string | null; to: str
           setPicked(initial());
           setOpen(true);
         }}
-        className="flex h-11 items-center gap-1 rounded-md bg-surface px-3 t-label-md shadow-default active:bg-neutral-200"
+        className="touch-48 flex h-11 items-center gap-1 rounded-md bg-surface px-3 t-label-md shadow-default active:bg-neutral-200"
         aria-haspopup="dialog"
       >
         {label}

@@ -14,7 +14,7 @@ type ButtonVariant = "primary" | "secondary" | "ghost";
 type ButtonSize = "lg" | "md" | "sm";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-md select-none transition-colors disabled:cursor-not-allowed";
+  "touch-48 inline-flex items-center justify-center gap-2 rounded-md select-none transition-colors disabled:cursor-not-allowed";
 const buttonVariant: Record<ButtonVariant, string> = {
   primary:
     "bg-action text-white shadow-default active:bg-action-pressed disabled:bg-action-disabled disabled:text-ink-3",
@@ -61,7 +61,7 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "h-[46px] rounded-md px-3 t-label-md shadow-default transition-colors",
+        "touch-48 h-[46px] rounded-md px-3 t-label-md shadow-default transition-colors",
         selected ? "bg-action text-white active:bg-action-pressed" : "bg-surface text-ink active:bg-neutral-200",
         className,
       )}

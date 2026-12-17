@@ -34,7 +34,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center bg-paper/95 px-2 backdrop-blur">
-        <BackLink fallback={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} />
+        <BackLink fallback={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} toFlow />
       </header>
       <main className="flex flex-1 flex-col pb-12">
         <div className="flex items-start gap-2 px-5 pt-1 pb-4">
@@ -222,7 +222,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
           <Notice>연결된 기사가 아직 없어요.</Notice>
         ) : (
           <ul className="flex flex-col gap-px">
-            {articles.map((a) => (
+            {detail.orderedArticles.map((a) => (
               <li key={a.article.id}>
                 <ArticleCard article={a.article} number={a.number} note={a.relevance} />
               </li>
