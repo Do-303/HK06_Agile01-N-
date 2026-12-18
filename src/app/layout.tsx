@@ -28,10 +28,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
-        {/* GA4·GTM (TRANDIG-GA4-GTM-설치계획서). GTM_ID 가 없으면 싣지 않는다 */}
+        {/*
+          GA4·GTM (TRANDIG-GA4-GTM-설치계획서). GTM_ID 가 없으면 싣지 않는다.
+          gtag('set', send_page_view=false) 를 GTM 보다 먼저 건다. Google 태그 안의 send_page_view=false 만으로는
+          GA4 가 첫 로드에 쿼리 포함 주소로 자동 page_view 를 한 번 더 보낸다 (2026-12-18 실측). 화면 조회는 앱이 직접 보낸다.
+        */}
         {gtm && (
           <Script id="gtm" strategy="afterInteractive">
-            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments)}gtag('set',{send_page_view:false});(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');`}
           </Script>
         )}
       </head>
