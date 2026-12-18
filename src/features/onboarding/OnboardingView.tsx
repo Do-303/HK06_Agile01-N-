@@ -43,12 +43,12 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
     const first =
       subs.find((s) => industries.find((i) => i.id === s.industryId)?.hasFlow)?.industryId ?? subs[0]?.industryId ?? null;
     savePrefs({ subscriptions: subs, currentIndustry: stillCurrent ? prefs.currentIndustry : first });
-    router.push("/");
+    router.push("/home");
   }
 
   return (
     <>
-      <TopBar back={{ href: "/", label: "홈" }} />
+      <TopBar back={{ href: "/home", label: "홈" }} />
       <main className="flex flex-1 flex-col px-5 pb-8">
         <h1 className="mt-2 t-heading-sm">관심 산업을 골라주세요</h1>
         <p className="mt-1 t-body-sm text-ink-2">
@@ -122,7 +122,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
             className="w-full"
             onClick={() => {
               savePrefs({ ...readPrefs(), currentIndustry: null });
-              router.push("/");
+              router.push("/home");
             }}
           >
             건너뛰기

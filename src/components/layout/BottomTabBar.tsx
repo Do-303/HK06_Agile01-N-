@@ -8,14 +8,14 @@ type TabId = "articles" | "flow" | "library" | "my";
 
 const TABS: { id: TabId; label: string; href: string }[] = [
   { id: "articles", label: "전체 기사", href: "/articles" },
-  { id: "flow", label: "산업 흐름", href: "/" },
+  { id: "flow", label: "산업 흐름", href: "/home" },
   { id: "library", label: "보관함", href: "/library" },
   { id: "my", label: "마이", href: "/my" },
 ];
 
 /** 지금 화면이 어느 탭에 속하는지. 기사·검색은 '전체 기사', 홈·월별 흐름·사건은 '산업 흐름' */
 export function activeTab(pathname: string): TabId | null {
-  if (pathname.startsWith("/onboarding") || pathname.startsWith("/login")) return null;
+  if (pathname === "/" || pathname.startsWith("/onboarding") || pathname.startsWith("/login")) return null;
   if (pathname.startsWith("/articles") || pathname.startsWith("/search")) return "articles";
   if (pathname.startsWith("/library")) return "library";
   if (pathname.startsWith("/my")) return "my";

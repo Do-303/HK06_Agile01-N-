@@ -78,7 +78,7 @@ function LibraryBody({
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
-        <Link href="/" className="flex h-12 items-center rounded-md px-3 t-heading-xs active:bg-neutral-200">
+        <Link href="/home" className="flex h-12 items-center rounded-md px-3 t-heading-xs active:bg-neutral-200">
           ‹ 보관함
         </Link>
       </header>

@@ -21,7 +21,7 @@ export function HomeSearch({
   industryId,
   industryName,
   children,
-  returnPath = "/",
+  returnPath = "/home",
 }: {
   industryId: string | null;
   industryName: string;

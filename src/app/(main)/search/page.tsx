@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "검색 결과" };
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <>
-      <TopBar back={{ href: "/", label: "홈" }} />
+      <TopBar back={{ href: "/home", label: "홈" }} />
       <Suspense fallback={<PageLoading />}>
         <Content searchParams={searchParams} />
       </Suspense>

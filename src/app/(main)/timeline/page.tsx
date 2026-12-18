@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "월별 주요 사건" };
 export default function TimelinePage({ searchParams }: PageProps<"/timeline">) {
   return (
     <>
-      <TopBar back={{ href: "/", label: "월별 주요 사건" }} />
+      <TopBar back={{ href: "/home", label: "월별 주요 사건" }} />
       <Suspense fallback={<PageLoading />}>
         <Content searchParams={searchParams} />
       </Suspense>

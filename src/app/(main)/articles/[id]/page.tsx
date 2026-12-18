@@ -39,7 +39,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
-        <BackLink href={safeReturnPath(sp.from) ?? (flowEventId ? `/events/${flowEventId}` : "/")} label="기사" />
+        <BackLink href={safeReturnPath(sp.from) ?? (flowEventId ? `/events/${flowEventId}` : "/home")} label="기사" />
         <ScrapButton
           content={{
             kind: "article",
