@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/Analytics";
+import { track } from "@/lib/analytics";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ScrapButton } from "@/components/ui/ScrapButton";
@@ -31,10 +33,16 @@ export function EventCard({
   event,
   monthText,
   basisDate,
+  position,
+  flowYear,
 }: {
   event: TimelineEventItem;
   monthText: string;
   basisDate: string | null;
+  /** 측정: 그달 목록 안의 카드 순번 (1부터, 묶음 카드 포함) */
+  position: number;
+  /** 측정: 지금 보고 있는 기간의 연도 (하나만 골랐을 때만, 아니면 all) */
+  flowYear: string;
 }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
@@ -48,8 +56,9 @@ export function EventCard({
         selected && "ring-2 ring-inset ring-link",
       )}
     >
-      <Link
+      <TrackedLink
         href={`/events/${event.id}`}
+        select={{ kind: "event", id: event.id, origin: "monthly_list", listPosition: position, flowYear }}
         aria-current={selected ? "true" : undefined}
         onClick={() =>
           saveFlowPosition({ path: currentPath(pathname, search), scrollY: window.scrollY, selectedEventId: event.id })
@@ -61,7 +70,7 @@ export function EventCard({
         <span className="flex items-center t-label-md text-link">
           사건 흐름 · 기사 {event.articleCount}건 <ChevronRight aria-hidden size={16} />
         </span>
-      </Link>
+      </TrackedLink>
       <ScrapButton
         className="self-center"
         content={{
@@ -130,14 +139,41 @@ export function FlowCard({
 }
 
 /** 한 달에 3개를 넘는 사건은 "더 보기"로 펼친다 */
-export function MoreEvents({ count, children }: { count: number; children: ReactNode }) {
+export function MoreEvents({
+  count,
+  individualCount,
+  industryId,
+  flowYear,
+  eventMonth,
+  children,
+}: {
+  /** 숨은 카드 수 */
+  count: number;
+  /** 그중 개별 사건 카드 수 (묶음 카드 제외) */
+  individualCount: number;
+  industryId: string;
+  flowYear: string;
+  eventMonth: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       {open && children}
       <button
         type="button"
-        onClick={() => setOpen((expanded) => !expanded)}
+        onClick={() => {
+          // 측정: 펼칠 때만 보낸다 (접기는 보내지 않음)
+          if (!open)
+            track("month_events_expand", {
+              industry_id: industryId,
+              flow_year: flowYear,
+              event_month: eventMonth,
+              hidden_count: count,
+              hidden_individual_count: individualCount,
+            });
+          setOpen((expanded) => !expanded);
+        }}
         aria-expanded={open}
         className="flex h-12 items-center justify-center gap-1 rounded-md bg-surface t-label-md text-ink-2 active:bg-neutral-200"
       >

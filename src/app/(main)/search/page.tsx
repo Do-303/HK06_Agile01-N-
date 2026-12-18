@@ -10,6 +10,7 @@ import { MonthPickerUrl } from "@/components/MonthPickerUrl";
 import { normalizeRange, parseMonthSelection, selectionText, yearMonthLabel } from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getIndustry, search } from "@/services/repository";
+import { ScreenView } from "@/components/analytics/Analytics";
 
 export const metadata: Metadata = { title: "검색 결과" };
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "검색 결과" };
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <>
+      <ScreenView type="search" />
       <TopBar back={{ href: "/home", label: "홈" }} />
       <Suspense fallback={<PageLoading />}>
         <Content searchParams={searchParams} />

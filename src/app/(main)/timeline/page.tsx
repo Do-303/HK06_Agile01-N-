@@ -19,6 +19,8 @@ import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
 import { getIndustry, getTimeline, listIndustries } from "@/services/repository";
 import { IndustryHeader } from "@/features/timeline/IndustryHeader";
+import { ScreenView } from "@/components/analytics/Analytics";
+import { flowYearOf } from "@/lib/analytics";
 
 export const metadata: Metadata = { title: "월별 주요 사건" };
 
@@ -46,11 +48,13 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
   const ds = await getDataset();
   const basisOf = (id: string) => ds.events.find((e) => e.id === id)?.basisDate ?? null;
 
+  const flowYear = flowYearOf(selection?.years);
   const start = from ?? PERIOD_START;
   const end = to ?? PERIOD_END;
 
   return (
     <>
+    <ScreenView type="timeline" industryId={industry.id} flowYear={flowYear} />
     <IndustryHeader industries={await listIndustries()} current={industry} />
     <main className="flex flex-1 flex-col px-5 pb-12">
       <ScrollRestorer />
@@ -76,7 +80,7 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
               {(() => {
                 // 같은 흐름의 사건은 한 카드로 묶은 뒤, 앞의 3줄만 먼저 보여준다
                 const entries = groupFlows([...m.events, ...m.moreEvents]);
-                const render = (en: (typeof entries)[number]) =>
+                const render = (en: (typeof entries)[number], i: number) =>
                   en.kind === "flow" ? (
                     <FlowCard key={`flow:${en.title}`} title={en.title} events={en.events} articleCount={en.articleCount} />
                   ) : (
@@ -85,14 +89,26 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
                       event={en.event}
                       monthText={yearMonthLabel(m.month)}
                       basisDate={basisOf(en.event.id)}
+                      position={i + 1}
+                      flowYear={flowYear}
                     />
                   );
                 const first = entries.slice(0, EVENTS_PER_MONTH);
                 const rest = entries.slice(EVENTS_PER_MONTH);
                 return (
                   <>
-                    {first.map(render)}
-                    {rest.length > 0 && <MoreEvents count={rest.length}>{rest.map(render)}</MoreEvents>}
+                    {first.map((en, i) => render(en, i))}
+                    {rest.length > 0 && (
+                      <MoreEvents
+                        count={rest.length}
+                        individualCount={rest.filter((en) => en.kind !== "flow").length}
+                        industryId={industry.id}
+                        flowYear={flowYear}
+                        eventMonth={m.month}
+                      >
+                        {rest.map((en, i) => render(en, EVENTS_PER_MONTH + i))}
+                      </MoreEvents>
+                    )}
                   </>
                 );
               })()}

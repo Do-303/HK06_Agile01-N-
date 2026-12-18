@@ -7,6 +7,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { Notice } from "@/components/ui";
 import { HomeSearch } from "@/features/home/HomeSearch";
 import { getArticleList, getIndustry } from "@/services/repository";
+import { ScreenView } from "@/components/analytics/Analytics";
 
 export const metadata: Metadata = { title: "전체 기사" };
 
@@ -18,9 +19,12 @@ const PAGE = 30;
  */
 export default function ArticlesPage({ searchParams }: PageProps<"/articles">) {
   return (
-    <Suspense fallback={<PageLoading />}>
-      <Content searchParams={searchParams} />
-    </Suspense>
+    <>
+      <ScreenView type="articles" />
+      <Suspense fallback={<PageLoading />}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

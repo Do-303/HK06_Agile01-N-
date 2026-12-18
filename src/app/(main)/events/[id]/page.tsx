@@ -9,6 +9,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { AiBadge, LabelTag, Notice, SectionTitle, SourceRefs } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { EventTabs, StepArticles } from "@/features/event/EventClient";
+import { EventOpenTracker, ScreenView } from "@/components/analytics/Analytics";
 import { formatDate, monthLabel, sourceNumbers, yearMonthLabel } from "@/lib/flow";
 import { getEventDetail, type EventDetail } from "@/services/repository";
 import { aiSummaryEnabled, getAiSummary } from "@/services/aiSummary";
@@ -34,6 +35,13 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
 
   return (
     <>
+      <ScreenView type="event" industryId={event.industryId} />
+      <EventOpenTracker
+        eventId={event.id}
+        industryId={event.industryId}
+        eventMonth={month}
+        evidenceCount={new Set(detail.articles.map((a) => a.article.id)).size}
+      />
       <header className="sticky top-0 z-20 flex h-14 items-center bg-paper/95 px-2 backdrop-blur">
         <BackLink href={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} toFlow />
       </header>
@@ -129,7 +137,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
                       <ul className="mt-2 flex flex-col gap-px">
                         {stepArticles.map((a) => (
                           <li key={a.article.id}>
-                            <ArticleCard article={a.article} number={a.number} showSummary={false} from={`/events/${event.id}`} />
+                            <ArticleCard article={a.article} number={a.number} showSummary={false} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "timeline_step", eventId: event.id }} />
                           </li>
                         ))}
                       </ul>
@@ -182,7 +190,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
           <ul className="flex flex-col gap-px">
             {detail.orderedArticles.map((a) => (
               <li key={a.article.id}>
-                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} />
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "sources", eventId: event.id }} />
               </li>
             ))}
           </ul>
@@ -329,7 +337,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
           <ul className="flex flex-col gap-px">
             {monthArticles.map((a) => (
               <li key={a.article.id}>
-                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} />
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "month_tab", eventId: event.id }} />
               </li>
             ))}
           </ul>
@@ -343,7 +351,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
           <ul className="flex flex-col gap-px">
             {otherMonthArticles.map((a) => (
               <li key={a.article.id}>
-                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}?tab=month`} />
+                <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}?tab=month`} select={{ kind: "article", id: a.article.id, origin: "month_tab", eventId: event.id }} />
               </li>
             ))}
           </ul>

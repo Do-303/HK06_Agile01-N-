@@ -10,6 +10,7 @@ import { AiBadge, LabelTag, buttonClass } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { formatDate, yearMonthLabel } from "@/lib/flow";
 import { getArticleDetail } from "@/services/repository";
+import { ArticleOpenTracker, ScreenView } from "@/components/analytics/Analytics";
 
 export const metadata: Metadata = { title: "기사" };
 
@@ -38,6 +39,8 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
 
   return (
     <>
+      <ScreenView type="article" industryId={article.industryId} />
+      <ArticleOpenTracker articleId={article.id} linkedEventIds={events.map((e) => e.id)} />
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
         <BackLink href={safeReturnPath(sp.from) ?? (flowEventId ? `/events/${flowEventId}` : "/home")} label="기사" />
         <ScrapButton

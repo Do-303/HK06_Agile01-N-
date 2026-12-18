@@ -2,6 +2,8 @@ import Link from "next/link";
 import { formatDate } from "@/lib/flow";
 import { LabelTag } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
+import { TrackedLink } from "@/components/analytics/Analytics";
+import type { Selection } from "@/lib/analytics";
 import type { Article } from "@/types/domain";
 
 /**
@@ -15,6 +17,7 @@ export function ArticleCard({
   showSummary = true,
   showLabel = true,
   from,
+  select,
 }: {
   article: Article;
   /** 사건 안에서의 근거 번호 */
@@ -26,20 +29,35 @@ export function ArticleCard({
   showLabel?: boolean;
   /** 기사에서 "뒤로"를 누르면 돌아올 앱 안 주소 */
   from?: string;
+  /** 측정: 사건에서 근거 기사를 고른 위치 (있으면 누를 때 선택 기록을 남긴다) */
+  select?: Extract<Selection, { kind: "article" }>;
 }) {
   const meta = `${article.publisher} · ${formatDate(article.publishedAt)}${article.dateFromArticleKey ? " (기사 키 기준)" : ""}`;
+  const href = from ? `/articles/${article.id}?from=${encodeURIComponent(from)}` : `/articles/${article.id}`;
+  const linkClass = "flex min-w-0 flex-1 flex-col gap-2 active:opacity-70";
+  const body = (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 t-meta text-ink-3">
+        {number !== undefined && <span className="t-label-sm text-link">[{number}]</span>}
+        {showLabel && article.label && <LabelTag label={article.label} />}
+        <span>{meta}</span>
+      </div>
+      <h3 className="t-label-lg text-ink">{article.title}</h3>
+      {showSummary && article.fact && <p className="line-clamp-2 t-body-sm text-ink-2">{article.fact}</p>}
+      {note && <p className="t-caption text-ink-3">관련성 · {note}</p>}
+    </>
+  );
   return (
     <article className="flex gap-1 bg-surface py-4 pr-1 pl-4">
-      <Link href={from ? `/articles/${article.id}?from=${encodeURIComponent(from)}` : `/articles/${article.id}`} className="flex min-w-0 flex-1 flex-col gap-2 active:opacity-70">
-        <div className="flex flex-wrap items-center gap-1.5 t-meta text-ink-3">
-          {number !== undefined && <span className="t-label-sm text-link">[{number}]</span>}
-          {showLabel && article.label && <LabelTag label={article.label} />}
-          <span>{meta}</span>
-        </div>
-        <h3 className="t-label-lg text-ink">{article.title}</h3>
-        {showSummary && article.fact && <p className="line-clamp-2 t-body-sm text-ink-2">{article.fact}</p>}
-        {note && <p className="t-caption text-ink-3">관련성 · {note}</p>}
-      </Link>
+      {select ? (
+        <TrackedLink href={href} select={select} className={linkClass}>
+          {body}
+        </TrackedLink>
+      ) : (
+        <Link href={href} className={linkClass}>
+          {body}
+        </Link>
+      )}
       <ScrapButton
         content={{
           kind: "article",

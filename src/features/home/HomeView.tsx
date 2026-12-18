@@ -8,6 +8,7 @@ import { AiBadge, ButtonLink, Notice, SectionTitle } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { HomeSearch } from "./HomeSearch";
+import { ScreenView, TrackedLink } from "@/components/analytics/Analytics";
 import { ArticleCard } from "@/components/ArticleCard";
 import { cn } from "@/lib/utils";
 import { formatDate, yearMonthLabel } from "@/lib/flow";
@@ -42,6 +43,7 @@ export function HomeView({ data }: { data: HomeData }) {
 
   return (
     <>
+      <ScreenView type="home" industryId={current?.id} />
       <HomeHeader industries={data.industries} current={current} subscribed={subscribed} />
       <main className="flex flex-1 flex-col gap-8 px-5 pt-2 pb-12">
         {/* 검색 결과는 다른 화면으로 넘어가지 않고 이 자리에 보여준다 */}
@@ -149,20 +151,25 @@ function IndustryHome({ industry, data }: { industry: Industry; data: HomeData }
           <ol className="flex flex-col gap-2">
             {highlights.map((h) => (
               <li key={h.eventId} className="flex items-stretch rounded-md bg-surface shadow-default">
-                <Link href={`/events/${h.eventId}`} className="flex min-w-0 flex-1 gap-3 py-4 pl-4 active:opacity-70">
+                <TrackedLink
+                  href={`/events/${h.eventId}`}
+                  select={{ kind: "event", id: h.eventId, origin: "highlights" }}
+                  className="flex min-w-0 flex-1 gap-3 py-4 pl-4 active:opacity-70"
+                >
                   <span className="mt-0.5 h-6 shrink-0 self-start rounded-sm bg-highlight px-1.5 t-label-sm leading-6 text-ink">{h.date}</span>
                   <span className="flex min-w-0 flex-col">
                     <span className="t-label-lg">{h.title}</span>
                     <span className="t-body-sm text-ink-2">{h.summary}</span>
                   </span>
-                </Link>
-                <Link
+                </TrackedLink>
+                <TrackedLink
                   href={`/events/${h.eventId}?tab=month`}
+                  select={{ kind: "event", id: h.eventId, origin: "highlights" }}
                   className="flex shrink-0 items-center px-3 t-label-md text-link active:bg-neutral-200"
                   aria-label={`${h.title} 기사 보기`}
                 >
                   기사 <ChevronRight aria-hidden size={16} />
-                </Link>
+                </TrackedLink>
               </li>
             ))}
           </ol>
