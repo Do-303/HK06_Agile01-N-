@@ -41,6 +41,7 @@
   --color-action-disabled: #dddedc; /* action/disabled */
   --color-link: #3155d9; /* action/link */
   --color-link-soft: #e9eeff; /* cobalt/100 */
+  --color-link-strong: #1e3691; /* cobalt/700: 노란 배경 위 코발트 글자 (대비 4.5:1 이상) */
 
   /* Semantic — Highlight */
   --color-highlight: #ffd84d;
@@ -224,7 +225,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 78px;
   padding: 20px 20px 14px;
   background-color: rgb(245 245 243 / 0.96);
   background-image: linear-gradient(var(--color-ink), var(--color-ink));

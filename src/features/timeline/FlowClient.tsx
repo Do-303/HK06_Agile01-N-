@@ -89,11 +89,11 @@ export function EventCard({
           className="flex min-w-0 flex-1 flex-col gap-1 py-3 pl-3 active:opacity-70"
         >
           <span className="flex items-center justify-between gap-2 t-meta">
-            <span className="text-ink-3">
+            <span className={selected ? "text-ink" : "text-ink-2"}>
               {selected && <span className="mr-1 t-label-sm text-ink">선택한 사건 ·</span>}
               {eventDateText(event)}
             </span>
-            <span className="shrink-0 text-link">기사 {event.articleCount}건</span>
+            <span className={cn("shrink-0", selected ? "text-link-strong" : "text-link")}>기사 {event.articleCount}건</span>
           </span>
           <span className="t-label-md text-ink">{event.title}</span>
         </TrackedLink>
@@ -147,11 +147,11 @@ export function FlowCard({
         className={cn("flex flex-col gap-1 rounded-md p-3 active:opacity-70", selected ? "bg-highlight" : "bg-paper")}
       >
         <span className="flex items-center justify-between gap-2 t-meta">
-          <span className="text-ink-3">
+          <span className={selected ? "text-ink" : "text-ink-2"}>
             {selected && <span className="mr-1 t-label-sm text-ink">선택한 흐름 ·</span>}
             연관 사건 {events.length}건 묶음
           </span>
-          <span className="shrink-0 text-link">기사 {articleCount}건</span>
+          <span className={cn("shrink-0", selected ? "text-link-strong" : "text-link")}>기사 {articleCount}건</span>
         </span>
         <span className="t-label-md text-ink">{title}</span>
         <ul className="flex flex-col gap-0.5">
@@ -204,7 +204,7 @@ export function MoreEvents({
           setOpen((expanded) => !expanded);
         }}
         aria-expanded={open}
-        className="flex h-11 w-full items-center justify-center gap-1 rounded-md bg-paper t-label-md text-ink-2 active:bg-neutral-200"
+        className="flex h-12 w-full items-center justify-center gap-1 rounded-md bg-paper t-label-md text-ink-2 active:bg-neutral-200"
       >
         {open ? "접기" : `더 보기 (${count}건)`}
         <ChevronDown aria-hidden size={16} className={open ? "rotate-180" : undefined} />

@@ -222,9 +222,9 @@ function AllIndustriesHome({ data }: { data: HomeData }) {
             id={`industry-${industry.id}`}
             aside={
               industry.hasFlow ? (
-                <button type="button" onClick={() => setCurrentIndustry(industry.id)} className={sectionActionClass}>
+                <Link href={`/timeline?industry=${encodeURIComponent(industry.id)}`} className={sectionActionClass}>
                   월별 흐름 <CalendarSearch aria-hidden size={24} />
-                </button>
+                </Link>
               ) : undefined
             }
           >

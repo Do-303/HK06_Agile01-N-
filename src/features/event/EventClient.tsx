@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,20 +17,38 @@ export function EventTabs({
   month: ReactNode;
 }) {
   const [tab, setTab] = useState(initial);
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabs = [
     { id: "flow" as const, label: "사건 전체 흐름" },
     { id: "month" as const, label: `${monthText} 기사·근거` },
   ];
+  // WAI-ARIA 탭: 방향키·Home·End 로 이동하며 바로 선택, 선택된 탭만 Tab 순서에 둔다
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const i = tabs.findIndex((t) => t.id === tab);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(tabs[next].id);
+    refs.current[tabs[next].id]?.focus();
+  }
   return (
     <>
-      <div role="tablist" aria-label="사건 보기 방식" className="sticky top-[78px] z-10 grid grid-cols-2 bg-paper px-5">
+      <div role="tablist" onKeyDown={onKeyDown} aria-label="사건 보기 방식" className="sticky top-[66px] z-10 grid grid-cols-2 bg-paper px-5">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             role="tab"
             id={`tab-${t.id}`}
+            ref={(el) => {
+              refs.current[t.id] = el;
+            }}
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={cn(

@@ -174,7 +174,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
         <p className="t-caption text-ink-3">타임라인은 시간 순서만 보여줘요. 앞 단계가 뒤 단계의 원인이라는 뜻은 아니에요.</p>
       </section>
 
-      <section id="sources" className="flex scroll-mt-28 flex-col gap-3" aria-labelledby="sources-title">
+      <section id="sources" className="flex scroll-mt-[122px] flex-col gap-3" aria-labelledby="sources-title">
         <SectionTitle
           aside={
             <Link href={`/events/${event.id}/related`} className="flex h-12 items-center t-label-md text-link">
