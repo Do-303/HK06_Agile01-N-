@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
-import Link from "next/link";
 import { Notice, SectionTitle, TitlePanel } from "@/components/ui";
 import { SearchBox } from "@/components/SearchBox";
 import { EventCard, FlowCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
@@ -21,7 +20,7 @@ import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
 import { getHighlights, getIndustry, getTimeline, listIndustries } from "@/services/repository";
 import { IndustryHeader, IndustryPicker } from "@/features/timeline/IndustryHeader";
-import { ScreenView } from "@/components/analytics/Analytics";
+import { ScreenView, TrackedLink } from "@/components/analytics/Analytics";
 import { flowYearOf } from "@/lib/analytics";
 
 export const metadata: Metadata = { title: "월별 주요 사건" };
@@ -79,13 +78,14 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
           <section className="flex flex-col gap-4" aria-labelledby="top-change-title">
             <SectionTitle id="top-change-title">{topYear}가장 큰 변화</SectionTitle>
             <TitlePanel title={top.title} count={topCount !== null ? `기사 ${topCount}건` : undefined}>
-              <Link
+              <TrackedLink
                 href={`/events/${top.eventId}`}
+                select={{ kind: "event", id: top.eventId, origin: "highlights", flowYear }}
                 className="flex flex-col gap-1 rounded-md bg-paper p-3 active:opacity-70"
               >
                 <span className="t-meta text-ink-3">{top.date}</span>
                 <span className="t-body-sm text-ink">{top.summary}</span>
-              </Link>
+              </TrackedLink>
             </TitlePanel>
           </section>
         )}
