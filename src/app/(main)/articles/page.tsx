@@ -47,7 +47,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
             <ul className="flex flex-col gap-px">
               {articles.map((a) => (
                 <li key={a.id}>
-                  <ArticleCard article={a} from={here} />
+                  <ArticleCard article={a} from={here} showLabel={false} />
                 </li>
               ))}
             </ul>
