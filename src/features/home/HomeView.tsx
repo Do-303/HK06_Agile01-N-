@@ -192,7 +192,7 @@ function IndustryHome({ industry, data }: { industry: Industry; data: HomeData }
           <ul className="flex flex-col gap-px">
             {latest.map((a) => (
               <li key={a.id}>
-                <ArticleCard article={a} from="/" />
+                <ArticleCard article={a} from="/" showLabel={false} />
               </li>
             ))}
           </ul>
