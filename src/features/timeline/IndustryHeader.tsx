@@ -3,35 +3,36 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, House } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Dropdown } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { Industry } from "@/types/domain";
 
 /**
- * 하단 탭 '산업 흐름' 화면의 상단 바.
- * 왼쪽은 산업 선택 토글(지금 MVP 는 반도체만 흐름이 있어 나머지는 '준비 중'), 오른쪽은 홈 바로가기.
+ * 하단 탭 '산업 흐름' 화면의 헤더 (v1.7 §07 · 02).
+ * 왼쪽 '어떤 뉴스를 찾아볼까요?', 오른쪽 '관심 설정'(label/medium, action/link).
  */
-export function IndustryHeader({ industries, current }: { industries: Industry[]; current: Industry }) {
+export function IndustryHeader() {
+  return (
+    <header className="app-header">
+      <h1 className="t-heading-md">어떤 뉴스를 찾아볼까요?</h1>
+      <Link href="/onboarding" className="touch-48 shrink-0 t-label-md text-link active:opacity-70">
+        관심 설정
+      </Link>
+    </header>
+  );
+}
+
+/**
+ * 산업 선택 드롭다운 (353×52). 지금 MVP 는 반도체만 흐름이 있어 나머지는 '준비 중'.
+ */
+export function IndustryPicker({ industries, current }: { industries: Industry[]; current: Industry }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-12 items-center gap-1 rounded-md px-3 t-heading-xs active:bg-neutral-200"
-        aria-haspopup="dialog"
-      >
-        {current.name}
-        <ChevronDown aria-hidden size={20} />
-        <span className="sr-only">산업 바꾸기</span>
-      </button>
-      <Link href="/home" className="flex size-12 items-center justify-center rounded-md active:bg-neutral-200" aria-label="홈">
-        <House aria-hidden size={20} />
-      </Link>
-
+    <>
+      <Dropdown label="산업 선택" value={current.name} onClick={() => setOpen(true)} />
       <BottomSheet open={open} onClose={() => setOpen(false)} title="산업 선택">
         <ul className="flex flex-col">
           {industries.map((i) => {
@@ -62,6 +63,6 @@ export function IndustryHeader({ industries, current }: { industries: Industry[]
           })}
         </ul>
       </BottomSheet>
-    </header>
+    </>
   );
 }

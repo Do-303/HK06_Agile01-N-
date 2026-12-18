@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </noscript>
         )}
         {/* 기준 화면 390×844. PC 에서는 가운데 390px 모바일 화면으로 보인다 */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper">{children}</div>
+        <div className="mx-auto flex min-h-dvh w-full max-w-[393px] flex-col bg-paper">{children}</div>
         <LoginPromptHost />
         <StorageWarning />
         <Suspense fallback={null}>

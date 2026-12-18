@@ -42,11 +42,11 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
         eventMonth={month}
         evidenceCount={new Set(detail.articles.map((a) => a.article.id)).size}
       />
-      <header className="sticky top-0 z-20 flex h-14 items-center bg-paper/95 px-2 backdrop-blur">
+      <header className="app-header">
         <BackLink href={`/timeline?industry=${event.industryId}`} label={`${industryName} 산업 흐름`} toFlow />
       </header>
       <main className="flex flex-1 flex-col pb-12">
-        <div className="flex items-start gap-2 px-5 pt-1 pb-4">
+        <div className="flex items-start gap-2 px-5 pt-3 pb-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="t-meta text-ink-3">{basis}</p>
             <p className="t-label-md text-ink-2">
@@ -134,7 +134,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
                   </div>
                   {stepArticles.length > 0 ? (
                     <StepArticles count={stepArticles.length}>
-                      <ul className="mt-2 flex flex-col gap-px">
+                      <ul className="mt-2 flex flex-col gap-3">
                         {stepArticles.map((a) => (
                           <li key={a.article.id}>
                             <ArticleCard article={a.article} number={a.number} showSummary={false} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "timeline_step", eventId: event.id }} />
@@ -187,7 +187,7 @@ function FlowPanel({ detail }: { detail: EventDetail }) {
         {articles.length === 0 ? (
           <Notice>연결된 기사가 아직 없어요.</Notice>
         ) : (
-          <ul className="flex flex-col gap-px">
+          <ul className="flex flex-col gap-3">
             {detail.orderedArticles.map((a) => (
               <li key={a.article.id}>
                 <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "sources", eventId: event.id }} />
@@ -266,7 +266,7 @@ function SummaryPanel({
             <div key={c.section} className="flex gap-1">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <dt className="flex items-center gap-2 t-label-md text-ink-2">
-                  {SECTION_TEXT[c.section]} <LabelTag label={c.label} />
+                  {SECTION_TEXT[c.section]} <LabelTag label={c.label} on="surface" />
                 </dt>
                 <dd className="t-body-md">
                   {c.text}
@@ -334,7 +334,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
         {monthArticles.length === 0 ? (
           <Notice>{monthText}에 나온 기사가 아직 없어요.</Notice>
         ) : (
-          <ul className="flex flex-col gap-px">
+          <ul className="flex flex-col gap-3">
             {monthArticles.map((a) => (
               <li key={a.article.id}>
                 <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}`} select={{ kind: "article", id: a.article.id, origin: "month_tab", eventId: event.id }} />
@@ -348,7 +348,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
           <SectionTitle>
             <span id="other-month-sources-title">다른 달에 보도된 근거 기사 {otherMonthArticles.length}건</span>
           </SectionTitle>
-          <ul className="flex flex-col gap-px">
+          <ul className="flex flex-col gap-3">
             {otherMonthArticles.map((a) => (
               <li key={a.article.id}>
                 <ArticleCard article={a.article} number={a.number} note={a.relevance} from={`/events/${event.id}?tab=month`} select={{ kind: "article", id: a.article.id, origin: "month_tab", eventId: event.id }} />

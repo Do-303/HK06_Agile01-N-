@@ -71,7 +71,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
           {results.length === 0 ? (
             <Notice>결과가 없어요. 다른 키워드나 기간으로 찾거나 전체 산업에서 찾아보세요.</Notice>
           ) : (
-            <ul className="flex flex-col gap-px">
+            <ul className="flex flex-col gap-3">
               {results.map((a) => (
                 <li key={a.id}>
                   <ArticleCard article={a} from={backHref} />

@@ -41,7 +41,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
     <>
       <ScreenView type="article" industryId={article.industryId} />
       <ArticleOpenTracker articleId={article.id} linkedEventIds={events.map((e) => e.id)} />
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-paper/95 px-2 backdrop-blur">
+      <header className="app-header">
         <BackLink href={safeReturnPath(sp.from) ?? (flowEventId ? `/events/${flowEventId}` : "/home")} label="기사" />
         <ScrapButton
           content={{
@@ -59,7 +59,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           }}
         />
       </header>
-      <main className="flex flex-1 flex-col gap-5 px-5 pb-12">
+      <main className="flex flex-1 flex-col gap-5 px-5 pt-6 pb-12">
         <div className="flex flex-col gap-2">
           <p className="flex flex-wrap items-center gap-1.5 t-meta text-ink-3">
             {article.label && <LabelTag label={article.label} />}
@@ -106,7 +106,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
         {events.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="t-label-md text-ink-2">이 기사가 근거인 사건</h2>
-            <ul className="flex flex-col gap-px">
+            <ul className="flex flex-col gap-3">
               {events.map((e) => (
                 <li key={e.id}>
                   <Link href={`/events/${e.id}`} className="flex items-center justify-between gap-3 bg-surface p-4 active:opacity-70">

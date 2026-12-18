@@ -48,7 +48,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
           {articles.length === 0 ? (
             <Notice>아직 기사가 없어요.</Notice>
           ) : (
-            <ul className="flex flex-col gap-px">
+            <ul className="flex flex-col gap-3">
               {articles.map((a) => (
                 <li key={a.id}>
                   <ArticleCard article={a} from={here} showLabel={false} />
