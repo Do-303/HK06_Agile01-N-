@@ -64,6 +64,7 @@ function LibraryBody({
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [sheet, setSheet] = useState<null | "create" | "rename" | "delete">(null);
   const [folderName, setFolderName] = useState("");
 
@@ -71,7 +72,8 @@ function LibraryBody({
   const q = normalizeQuery(query);
   const shown = scraps
     .filter((s) => (filter === "all" ? true : filter === "none" ? s.folderId === null : s.folderId === filter))
-    .filter((s) => !q || [s.title, s.body, s.meta, s.memo].join(" ").toLowerCase().includes(q));
+    .filter((s) => !q || [s.title, s.body, s.meta, s.memo].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => sortOrder === "newest" ? b.savedAt.localeCompare(a.savedAt) : a.savedAt.localeCompare(b.savedAt));
 
   return (
     <>
@@ -135,6 +137,19 @@ function LibraryBody({
           </div>
         )}
 
+        {shown.length > 0 && (
+          <label className="flex items-center justify-end gap-2 t-label-sm text-ink-2">
+            저장일 기준
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="h-11 rounded-md border border-line bg-surface px-2 t-label-md text-ink"
+            >
+              <option value="newest">최신순</option>
+              <option value="oldest">오래된순</option>
+            </select>
+          </label>
+        )}
         {scraps.length === 0 ? (
           <Notice>아직 담은 스크랩이 없어요. 사건·요약 문단·타임라인 단계·기사 카드의 북마크를 눌러 담아 보세요.</Notice>
         ) : shown.length === 0 ? (

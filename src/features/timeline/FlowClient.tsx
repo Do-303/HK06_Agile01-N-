@@ -132,15 +132,18 @@ export function FlowCard({
 /** 한 달에 3개를 넘는 사건은 "더 보기"로 펼친다 */
 export function MoreEvents({ count, children }: { count: number; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (open) return <>{children}</>;
   return (
-    <button
-      type="button"
-      onClick={() => setOpen(true)}
-      aria-expanded={false}
-      className="flex h-12 items-center justify-center gap-1 rounded-md bg-surface t-label-md text-ink-2 active:bg-neutral-200"
-    >
-      더 보기 ({count}건) <ChevronDown aria-hidden size={16} />
-    </button>
+    <>
+      {open && children}
+      <button
+        type="button"
+        onClick={() => setOpen((expanded) => !expanded)}
+        aria-expanded={open}
+        className="flex h-12 items-center justify-center gap-1 rounded-md bg-surface t-label-md text-ink-2 active:bg-neutral-200"
+      >
+        {open ? "접기" : `더 보기 (${count}건)`}
+        <ChevronDown aria-hidden size={16} className={open ? "rotate-180" : undefined} />
+      </button>
+    </>
   );
 }

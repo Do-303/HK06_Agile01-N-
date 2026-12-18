@@ -116,7 +116,7 @@ export function Toggle({
 /** 사실·분석·전망 라벨. 색만으로 구분하지 않도록 모양(■◆◇)과 글자를 함께 쓴다 */
 const LABEL_MARK: Record<ClaimLabel, string> = { fact: "■", analysis: "◆", forecast: "◇" };
 const LABEL_STYLE: Record<ClaimLabel, string> = {
-  fact: "bg-inverse text-white",
+  fact: "bg-neutral-200 text-ink-2",
   analysis: "bg-link-soft text-link",
   forecast: "bg-surface text-ink-2 ring-1 ring-inset ring-neutral-400",
 };
