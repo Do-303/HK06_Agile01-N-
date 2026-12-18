@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { TopBar } from "@/components/layout/TopBar";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { Notice } from "@/components/ui";
 import { EventCard, FlowCard, MoreEvents, ScrollRestorer } from "@/features/timeline/FlowClient";
@@ -18,19 +17,17 @@ import {
 } from "@/lib/flow";
 import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
-import { getIndustry, getTimeline } from "@/services/repository";
+import { getIndustry, getTimeline, listIndustries } from "@/services/repository";
+import { IndustryHeader } from "@/features/timeline/IndustryHeader";
 
 export const metadata: Metadata = { title: "월별 주요 사건" };
 
-/** 04 월별 주요 사건 (04-1 기간 선택, 04-2 기간 적용) */
+/** 04 월별 주요 사건 (04-1 기간 선택, 04-2 기간 적용). 하단 탭 '산업 흐름'의 첫 화면 */
 export default function TimelinePage({ searchParams }: PageProps<"/timeline">) {
   return (
-    <>
-      <TopBar back={{ href: "/home", label: "월별 주요 사건" }} />
-      <Suspense fallback={<PageLoading />}>
-        <Content searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<PageLoading />}>
+      <Content searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -53,6 +50,8 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
   const end = to ?? PERIOD_END;
 
   return (
+    <>
+    <IndustryHeader industries={await listIndustries()} current={industry} />
     <main className="flex flex-1 flex-col px-5 pb-12">
       <ScrollRestorer />
       <h1 className="py-2 t-heading-xs">{industry.name} 월별 주요 사건</h1>
@@ -103,5 +102,6 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
       )}
       <p className="mt-6 t-caption text-ink-3">흐름은 시간 순서만 보여줘요. 앞 사건이 뒤 사건의 원인이라는 뜻은 아니에요.</p>
     </main>
+    </>
   );
 }

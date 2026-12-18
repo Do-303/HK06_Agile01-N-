@@ -8,7 +8,7 @@ type TabId = "articles" | "flow" | "library" | "my";
 
 const TABS: { id: TabId; label: string; href: string }[] = [
   { id: "articles", label: "전체 기사", href: "/articles" },
-  { id: "flow", label: "산업 흐름", href: "/home" },
+  { id: "flow", label: "산업 흐름", href: "/timeline" },
   { id: "library", label: "보관함", href: "/library" },
   { id: "my", label: "마이", href: "/my" },
 ];

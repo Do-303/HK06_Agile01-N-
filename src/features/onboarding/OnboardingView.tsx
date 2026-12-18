@@ -42,8 +42,11 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
     // 흐름 데이터가 있는 산업을 먼저 보여준다
     const first =
       subs.find((s) => industries.find((i) => i.id === s.industryId)?.hasFlow)?.industryId ?? subs[0]?.industryId ?? null;
-    savePrefs({ subscriptions: subs, currentIndustry: stillCurrent ? prefs.currentIndustry : first });
-    router.push("/home");
+    const current = stillCurrent ? prefs.currentIndustry : first;
+    savePrefs({ subscriptions: subs, currentIndustry: current });
+    // 저장 후 첫 화면은 '산업 흐름'(월별 주요 사건). 흐름이 없는 산업이면 기본(반도체)으로 연다
+    const flowIndustry = industries.find((i) => i.id === current)?.hasFlow ? current : null;
+    router.push(flowIndustry ? `/timeline?industry=${encodeURIComponent(flowIndustry)}` : "/timeline");
   }
 
   return (
@@ -122,7 +125,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
             className="w-full"
             onClick={() => {
               savePrefs({ ...readPrefs(), currentIndustry: null });
-              router.push("/home");
+              router.push("/timeline");
             }}
           >
             건너뛰기
