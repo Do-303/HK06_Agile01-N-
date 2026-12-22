@@ -95,7 +95,7 @@ export function ScrapButton({
         // 21 스크랩 완료: 흰 종이 카드(336×170)를 하단 탭 바 바로 위에
         <div
           role="status"
-          className="fixed inset-x-0 above-tabbar z-40 mx-auto w-full max-w-[393px] px-[11px] pb-[22px]"
+          className="fixed inset-x-0 above-tabbar z-40 mx-auto w-full max-w-[393px] px-[11px] pb-[18px]"
         >
           <div className="rounded-[2px] border-[0.5px] border-card-line bg-card px-4 pt-5 pb-5 shadow-default">
             <p className="t-card">보관함에 저장했어요</p>
