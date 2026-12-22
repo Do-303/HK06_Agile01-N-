@@ -22,16 +22,11 @@ export async function keywordResult(query: string, industryId: string, requested
   const months = keywordMonths([...Object.keys(eventsByMonth), ...Object.keys(byMonthArticles)]);
   const initialMonth = keywordInitialMonth(months, Object.keys(eventsByMonth), requestedMonth);
   const s = keywordSummary(events, ds.articles);
-  const label = (m: string) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
   const summary: KeywordSummaryData | null = events.length
     ? {
         query,
-        rangeText:
-          months.length > 1 && months[0].slice(0, 4) === months[months.length - 1].slice(0, 4)
-            ? `${label(months[0])}~${Number(months[months.length - 1].slice(5, 7))}월`
-            : months.length > 1
-              ? `${label(months[0])}~${label(months[months.length - 1])}`
-              : label(months[0]),
+        scopeText: s.lines.length < events.length ? `최근 사건 ${s.lines.length}건` : "검색 결과 전체",
+        rangeText: rangeLabel(s.lines.map((l) => l.month)),
         lines: s.lines,
         evidence: s.evidence,
       }
@@ -44,4 +39,14 @@ export async function keywordResult(query: string, industryId: string, requested
     articleCounts: Object.fromEntries(Object.entries(byMonthArticles).map(([m, list]) => [m, list.length])),
     summary,
   };
+}
+
+/** 달 목록의 기간 표기: 2026년 9월~12월, 2025년 11월~2026년 2월, 2026년 1월 */
+function rangeLabel(list: string[]): string {
+  const ms = [...list].sort();
+  const label = (m: string) => `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`;
+  const [a, b] = [ms[0], ms[ms.length - 1]];
+  if (!a) return "";
+  if (a === b) return label(a);
+  return a.slice(0, 4) === b.slice(0, 4) ? `${label(a)}~${Number(b.slice(5, 7))}월` : `${label(a)}~${label(b)}`;
 }

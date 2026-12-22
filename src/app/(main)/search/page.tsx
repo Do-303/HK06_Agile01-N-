@@ -63,9 +63,11 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   }
 
   const r = await keywordResult(q, industry.id, monthParam(one(sp.month) || null) ?? null);
+  // 로그인 후 돌아올 주소: 보던 달까지
+  const resultHere = searchHref(industry.id, q, r.initialMonth ?? undefined);
 
   return (
-    <MemberOnly next={here}>
+    <MemberOnly next={resultHere}>
       <ScreenView type="search" industryId={industry.id} />
       <TopBar
         back={{ href: home, label: "키워드 검색" }}
@@ -79,7 +81,9 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
         <div className="px-5 pt-[19px]">
           <KeywordForm key={q} industryId={industry.id} initial={q} withButton={false} />
           {r.initialMonth ? (
+            /* 검색어·산업이 바뀌면 고른 달·펼침을 새로 시작한다 */
             <KeywordFlow
+              key={`${industry.id}:${q}`}
               data={{
                 industryId: industry.id,
                 industryName: industry.name,
@@ -99,7 +103,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
             </div>
           )}
         </div>
-        {r.summary && <KeywordSummary data={r.summary} from={here} />}
+        {r.summary && <KeywordSummary data={r.summary} />}
       </main>
     </MemberOnly>
   );

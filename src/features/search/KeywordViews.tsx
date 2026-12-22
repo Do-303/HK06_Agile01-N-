@@ -29,7 +29,9 @@ export interface KeywordEventLite {
 
 export interface KeywordSummaryData {
   query: string;
-  /** '2026년 9월~12월' */
+  /** '검색 결과 전체' 또는 '최근 사건 5건' (요약에 넣은 범위) */
+  scopeText: string;
+  /** 요약에 넣은 사건의 기간 '2026년 9월~12월' */
   rangeText: string;
   lines: { month: string; text: string }[];
   evidence: KeywordEvidence[];
@@ -298,8 +300,15 @@ export function ArticleRows({ articles, from, large = false }: { articles: Artic
 // ───────────── 07-B 키워드 AI 요약 ─────────────
 
 /** 바닥의 '↑ 키워드 전체 흐름 AI 요약' 버튼과 시트 (07-B). 닫으면 보던 달 그대로 */
-export function KeywordSummary({ data, from }: { data: KeywordSummaryData; from: string }) {
+export function KeywordSummary({ data }: { data: KeywordSummaryData }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  // 근거 기사로 갈 때: 시트를 먼저 닫고, 지금 주소(고른 달 포함)를 돌아올 곳으로 넘긴다
+  function openArticle(articleId: string) {
+    setOpen(false);
+    const from = `${window.location.pathname}${window.location.search}`;
+    router.push(`/articles/${articleId}?from=${encodeURIComponent(from)}`);
+  }
   return (
     <>
       <div className="sticky above-tabbar z-10 mt-auto bg-paper px-5 pt-2 pb-4">
@@ -310,7 +319,8 @@ export function KeywordSummary({ data, from }: { data: KeywordSummaryData; from:
       <WfSheet open={open} onClose={() => setOpen(false)} title="키워드 AI 요약" closeText="닫고 검색 결과로 돌아가기">
         <p className="mt-[11px] text-[23px] leading-[34px] font-bold tracking-[-0.02em]">{data.query}</p>
         <p className="mt-2 t-small text-ink-2">
-          검색 결과 전체<span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
+          {data.scopeText}
+          <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
           {data.rangeText}
         </p>
         <Rule className="mt-[19px]" />
@@ -328,12 +338,14 @@ export function KeywordSummary({ data, from }: { data: KeywordSummaryData; from:
                 <li key={e.articleId} className="flex items-baseline gap-4">
                   <span className="w-11 shrink-0 t-text">{shortDate(e.date)}</span>
                   <span className="min-w-0 flex-1 truncate t-text">{e.title}</span>
-                  <Link
-                    href={`/articles/${e.articleId}?from=${encodeURIComponent(from)}`}
+                  <button
+                    type="button"
+                    onClick={() => openArticle(e.articleId)}
+                    aria-label={`${e.title} 기사 보기`}
                     className="touch-48 shrink-0 t-small font-bold text-ink-2 active:opacity-60"
                   >
                     기사 <span aria-hidden>&nbsp;›</span>
-                  </Link>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -129,6 +129,14 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, [eventId]);
 
+  // 화면을 떠날 때(링크로 이동 등) 열린 채 사라지면 보이지 않는 모달이 남아 화면을 막는다. 떠나기 전에 닫는다
+  useEffect(() => {
+    const d = ref.current;
+    return () => {
+      if (d?.open) d.close();
+    };
+  }, []);
+
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
