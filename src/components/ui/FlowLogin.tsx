@@ -41,7 +41,7 @@ export function afterLoginPath(next: string) {
 }
 
 /**
- * 02 로그인 안내 (와이어프레임 v2). 화면 위에 어두운 막(#222 32%)과 가운데 흰 카드(반경 18).
+ * 02 로그인 안내 (와이어프레임 v2). 화면 위에 파란 막(48%)과 가운데 흰 카드(반경 18).
  * 버튼은 목업: 누르면 로그인한 것으로 본다. '취소하고 계속 읽기'는 보던 화면(01)에 머문다.
  * 레이아웃에 하나만 둔다.
  */
@@ -98,7 +98,7 @@ export function FlowLoginHost() {
         if (e.target === ref.current) setNext(null);
       }}
       aria-labelledby="flow-login-title"
-      className="m-auto w-[calc(100%-28px)] max-w-[332px] rounded-[18px] bg-paper p-0 text-ink backdrop:bg-[#222]/32"
+      className="m-auto w-[calc(100%-28px)] max-w-[332px] rounded-[18px] paper-stack p-0 text-ink backdrop:bg-scrim"
     >
       <div className="flex flex-col px-[21px] pt-[29px] pb-[42px]">
         <h2 id="flow-login-title" className="px-0.5 t-card">
@@ -132,7 +132,7 @@ function LoginButton({ dark = false, onClick, children }: { dark?: boolean; onCl
       className={
         dark
           ? "h-[50px] w-full rounded-[9px] bg-inverse t-item text-white active:bg-action-pressed"
-          : "h-[50px] w-full rounded-[9px] bg-surface t-item text-ink active:bg-neutral-300"
+          : "h-[50px] w-full rounded-[9px] paper-button t-item text-ink"
       }
     >
       {children}

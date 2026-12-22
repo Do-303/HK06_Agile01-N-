@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /*
- * 와이어프레임 v2 (Figma '트렌디그 | 전체 30화면', 2026-12-22) 토큰.
- * 화면 겉모습은 와이어프레임을 그대로 따른다: 흰 배경, 회색 톤, Noto Sans KR.
- * 이전 디자인 시스템 v1.7 의 토큰 이름은 그대로 두고 값만 회색 톤으로 바꿨다 (아직 옮기지 않은 화면도 같은 톤으로 보이게).
+ * 'Editorial Paper' 디자인 (Figma 'TRENDIG / Editorial Paper — 01', 2026-12-22) 토큰.
+ * 화면 배치·글자 크기는 와이어프레임 v2 그대로이고 색과 질감만 바꿨다: 미색 종이 바탕, 흰 종이 카드, 파란 강조, 노란 형광펜.
  * 다크 모드는 없다.
  */
 @theme {
@@ -14,36 +13,38 @@
   --color-negative-soft: #ffeeec;
 
   /* Background */
-  --color-paper: #ffffff; /* 화면 배경 */
-  --color-surface: #f3f3f3; /* 회색 채움 (검색창·카드·보조 버튼) */
-  --color-inverse: #222222; /* 검은 버튼 */
+  --color-paper: #f5f5f3; /* 화면 바탕 종이 */
+  --color-card: #ffffff; /* 바탕 위에 얹은 흰 종이 (카드·시트·보조 버튼) */
+  --color-surface: #ecece8; /* 눌린 종이 (검색칸·고른 줄·누르는 중) */
+  --color-inverse: #3155d9; /* 파란 주요 버튼·고른 칩 */
 
   /* Text */
-  --color-ink: #222222; /* 본문·제목 */
-  --color-ink-2: #606060; /* 보조 글자 */
-  --color-ink-3: #767676; /* 흐린 글자 (흰 배경 대비 4.5:1) */
-  --color-ink-mid: #636363; /* 월 선택: 바로 옆 달 */
-  --color-ink-faint: #6a6a6a; /* 월 선택: 두 칸 떨어진 달. 와이어프레임 #939393 은 회색 막대(#f3f3f3) 위 대비가 낮아 4.5:1 이상(4.9:1)으로 올렸다 */
+  --color-ink: #292d32; /* 본문·제목 */
+  --color-ink-2: #656a70; /* 보조 글자 */
+  --color-ink-3: #696e74; /* 흐린 글자 (종이 바탕 대비 4.5:1 이상) */
 
   /* Action */
-  --color-action: #222222;
-  --color-action-pressed: #444444;
-  --color-action-disabled: #e1e1e1;
-  --color-link: #222222; /* 와이어프레임에는 파란 링크가 없다 */
-  --color-link-soft: #f3f3f3;
-  --color-link-strong: #222222;
+  --color-action: #3155d9;
+  --color-action-pressed: #2445b8;
+  --color-action-disabled: #dddedc;
+  --color-link: #3155d9;
+  --color-link-soft: #e8efff;
+  --color-link-strong: #1c308c; /* 고른 달 글자 */
 
-  /* Highlight: 회색 선택 배경 */
-  --color-highlight: #e1e1e1;
-  --color-highlight-soft: #f3f3f3;
+  /* Highlight: 노란 형광펜 */
+  --color-highlight: #ffd84d;
+  --color-highlight-soft: #fff3c4;
 
   /* Neutral */
-  --color-neutral-200: #f3f3f3;
-  --color-neutral-300: #e1e1e1;
-  --color-neutral-400: #b5b5b5;
-  --color-neutral-500: #8a8a8a;
-  --color-line: #d7d7d7; /* 구분선 1px */
-  --color-line-strong: #dadada; /* 카드 테두리 */
+  --color-neutral-200: #ecece8;
+  --color-neutral-300: #dddedc;
+  --color-neutral-400: #b5b5b0;
+  --color-neutral-500: #8a8a86;
+  --color-line: #dddedc; /* 구분선 1px */
+  --color-line-strong: #d1d1cc; /* 알약 테두리 */
+  --color-card-line: #e0e0db; /* 종이 카드 테두리 */
+  --color-sheet: #eae8e2; /* 카드 밑에 겹친 종이 */
+  --color-scrim: #1c318d7a; /* 시트·대화상자 뒤 파란 막 48% */
 
   /* Radius */
   --radius-sm: 4px;
@@ -51,8 +52,8 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  /* Shadow: 와이어프레임은 평면이라 그림자를 쓰지 않는다 */
-  --shadow-default: 0 0 #0000;
+  /* Shadow: 종이 한 장이 살짝 떠 있는 그림자 */
+  --shadow-default: 0 2px 3px #38362e1f;
 
   /* Font */
   --font-heading: "Noto Sans KR", system-ui, sans-serif;
@@ -212,11 +213,11 @@
 }
 
 html {
-  background: #e9e9e9;
+  background: #e9e9e7;
 }
 
 body {
-  background: #e9e9e9;
+  background: #e9e9e7;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -242,14 +243,94 @@ body {
   outline: none;
 }
 
-/* 제목 노란 하이라이트 밑줄 (제목 + 패널, 이슈 제목). 5px 밑줄 */
+/* 형광펜 줄 (줄바꿈해도 줄마다 그린다). 글자 뒤 아래쪽 7px, 좌우로 2px 넓게. 인라인 요소에 쓴다 */
 @utility hl-underline {
+  margin-inline: -2px;
+  padding-inline: 2px;
   background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
   background-repeat: no-repeat;
-  background-size: 100% 5px;
-  background-position: 0 85%;
+  background-size: 100% 7px;
+  background-position: 0 calc(100% - 1px);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+/* 연한 형광펜 (AI 요약 첫 문장): 12px */
+@utility hl-soft {
+  margin-inline: -2px;
+  padding-inline: 2px;
+  background-image: linear-gradient(var(--color-highlight-soft), var(--color-highlight-soft));
+  background-repeat: no-repeat;
+  background-size: 100% 12px;
+  background-position: 0 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 화면 바탕: 미색 종이 + 옅은 섬유 결 */
+@utility paper-grain {
+  background-color: var(--color-paper);
+  background-image: url("/wf/paper-grain.png");
+  background-size: 393px auto;
+}
+
+/* 흰 종이 카드 (뉴스 한 줄·기사·보관함) */
+@utility paper-card {
+  border: 0.5px solid var(--color-card-line);
+  border-radius: 2px;
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-default);
+  &:active {
+    background-color: var(--color-paper);
+  }
+}
+
+/* 여러 장 겹친 종이 (놓친 소식 카드·로그인 안내) */
+@utility paper-stack {
+  background-color: var(--color-card);
+  box-shadow:
+    1px 2px 0 #f7f6f2,
+    2px 4px 0 var(--color-sheet),
+    0 4px 6px #38302421;
+}
+
+/* 흰 종이 보조 버튼 */
+@utility paper-button {
+  border: 0.5px solid var(--color-card-line);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-default);
+  &:active {
+    background-color: var(--color-surface);
+  }
+}
+
+/* 종이를 눌러 만든 입력칸 */
+@utility paper-well {
+  border: 0.7px solid #d1d1cc99;
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  box-shadow:
+    inset 0 -2px 2px #ffffffe6,
+    inset 0 2px 4px #403d3638;
+}
+
+/* 사건 타임라인: 홈이 파인 세로선과 구슬 점 */
+@utility timeline-rail {
+  border-radius: 2px;
+  background-color: var(--color-line);
+  box-shadow:
+    1px 1px 1px #fffffff2,
+    inset 1px 1px 2px #292e333d;
+}
+@utility timeline-dot {
+  border: 1px solid var(--color-link);
+  border-radius: 9999px;
+  background-image: radial-gradient(5.45px circle at 60% 63%, #fff 32%, #e8efff 72%, #bbcaee 86%, #8ea5dc);
+  box-shadow:
+    0 2px 2px #2a304147,
+    inset 0 1px 1px #ffffffcc;
+}
+@utility timeline-dot-now {
+  background-image: radial-gradient(5.45px circle at 60% 63%, #fff, #fff8d1 16%, #fff1a3 32%, #ffe578 52%, #ffd84d 72%, #ddb433 86%, #bb8f18);
 }
 
 /* 시각 크기는 디자인 시스템 값(44·46·32px)을 지키고, 누를 수 있는 영역만 최소 48×48px 로 넓힌다 */
@@ -280,7 +361,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 17px 20px 18px;
-  background-color: #ffffff;
+  background-color: var(--color-paper);
   background-image: linear-gradient(var(--color-line), var(--color-line));
   background-repeat: no-repeat;
   background-size: calc(100% - 40px) 1px;

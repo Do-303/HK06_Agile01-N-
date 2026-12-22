@@ -30,10 +30,10 @@ export function Chevron({ up }: { up: boolean }) {
   );
 }
 
-/** 회색 검색 칸처럼 보이는 링크 (320×46, 반경 10). 누르면 07-A 키워드 입력으로 */
+/** 눌린 종이 검색 칸처럼 보이는 링크 (320×46, 반경 10). 누르면 07-A 키워드 입력으로 */
 export function KeywordSearchLink({ href, label = "키워드로 흐름 찾기" }: { href: string; label?: string }) {
   return (
-    <Link href={href} className="flex h-[46px] items-center gap-[13px] rounded-[10px] bg-surface px-4 active:bg-neutral-300">
+    <Link href={href} className="flex h-[46px] items-center gap-[13px] paper-well px-4 active:bg-neutral-300">
       <SearchIcon />
       <span className="text-[15px] leading-[22px] tracking-[-0.02em] text-ink-2">{label}</span>
     </Link>
@@ -80,7 +80,7 @@ export function TitleRow({
   );
 }
 
-/** 검은 큰 버튼 (320×48, 반경 8, 15px 흰 글자) */
+/** 파란 큰 버튼 (320×48, 반경 8, 15px 흰 글자) */
 export const darkButtonClass =
   "flex h-12 w-full items-center justify-center gap-1 rounded-md bg-inverse t-item text-white active:bg-action-pressed";
 
@@ -97,13 +97,13 @@ export function StickyActions({ children, className }: { children: ReactNode; cl
   );
 }
 
-/** 회색 보조 버튼 (더보기·접기) */
+/** 흰 보조 버튼 (더보기·접기) */
 export const grayButtonClass =
-  "flex h-[46px] w-full items-center justify-center gap-1 rounded-[10px] bg-surface t-text font-bold text-ink active:bg-neutral-300";
+  "flex h-[46px] w-full items-center justify-center gap-1 rounded-md bg-card t-text font-bold text-ink active:bg-surface";
 
 /** 날짜 + 제목 + › 한 줄 (사건 목록) */
 export function DateRow({ date, title, href, select }: { date: string; title: string; href: string; select?: Selection }) {
-  const className = "flex min-h-16 items-center gap-3 py-3 active:bg-surface";
+  const className = "flex min-h-16 items-center gap-3 px-3 py-3 paper-card";
   const body = (
     <>
       <span className="w-11 shrink-0 t-small text-ink-2">{date}</span>

@@ -72,16 +72,16 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
           </Link>
         </div>
         {newsCount === 0 && <p className="mt-[22px] t-text text-ink-2">이달에 선정된 주요 뉴스는 없어요.</p>}
-        <Rule className="mt-9" />
+        {articles.length === 0 && <Rule className="mt-9" />}
         {articles.length === 0 ? (
           <p className="py-8 t-text text-ink-2">{n}월에 발행된 기사가 없어요.</p>
         ) : (
-          <ul>
+          <ul className="mt-7 flex flex-col gap-3">
             {articles.map((a) => (
-              <li key={a.id} className="border-b border-line">
+              <li key={a.id}>
                 <Link
                   href={`/articles/${a.id}?from=${encodeURIComponent(here)}`}
-                  className="flex flex-col gap-4 pt-[23px] pb-[41px] active:bg-surface"
+                  className="flex flex-col gap-4 px-3 pt-[23px] pb-[29px] paper-card"
                 >
                   <span className="t-item-lg">
                     {a.title}

@@ -46,7 +46,7 @@ export interface KeywordSummaryData {
 
 // ───────────── 검색칸 (07-A·07) ─────────────
 
-/** 회색 검색칸(320×48, 반경 9) + '지우기 ×'. 제출하면 키워드별 흐름(07)으로 */
+/** 눌린 종이 검색칸(320×48) + '지우기 ×'. 제출하면 키워드별 흐름(07)으로 */
 export function KeywordForm({
   industryId,
   initial,
@@ -74,7 +74,7 @@ export function KeywordForm({
 
   return (
     <form role="search" onSubmit={submit} className="flex flex-col">
-      <div className="flex h-12 items-center gap-2 rounded-[9px] bg-surface pr-3 pl-[15px] focus-within:ring-2 focus-within:ring-ink">
+      <div className="flex h-12 items-center gap-2 paper-well pr-3 pl-[15px] focus-within:ring-2 focus-within:ring-link">
         <label htmlFor="keyword-q" className="sr-only">
           키워드
         </label>
@@ -169,7 +169,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
           </h3>
           {events.length > 1 && <span className="t-small font-bold text-ink-2">최신순</span>}
         </div>
-        <Rule />
+        {events.length === 0 && <Rule />}
         {events.length === 0 ? (
           <div className="pt-[25px]">
             <p className="t-item-md">{monthTitle}에 선정된 주요 뉴스가 없어요.</p>
@@ -178,12 +178,12 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
             </p>
           </div>
         ) : (
-          <ol>
+          <ol className="flex flex-col gap-3">
             {events.map((e, i) => (
-              <li key={e.id} className="border-b border-line">
+              <li key={e.id}>
                 <TrackedLink
                   {...newsLink(e, here, i, year)}
-                  className="flex flex-col pt-[13px] pb-[18px] active:bg-surface"
+                  className="flex flex-col px-3 pt-[13px] pb-[18px] paper-card"
                 >
                   <span className="t-small text-ink-2">
                     {shortDate(e.date)}
@@ -191,7 +191,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
                     {e.industryName}
                   </span>
                   <span className="mt-[9px] flex items-baseline gap-3">
-                    <span className="min-w-0 flex-1 t-item-md">{e.title}</span>
+                    <span className="min-w-0 flex-1 t-item-md">{i === 0 ? <span className="hl-underline">{e.title}</span> : e.title}</span>
                     <span aria-hidden className="shrink-0 t-item-lg text-ink-2">
                       ›
                     </span>
@@ -214,7 +214,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
 }
 
 /**
- * 검색 범위 칩 (이동준 MVP 키워드 검색): 전체 산업 + 흐름이 있는 산업·관심 산업. 101×36, 반경 18, 고른 칩은 검정.
+ * 검색 범위 칩 (이동준 MVP 키워드 검색): 전체 산업 + 흐름이 있는 산업·관심 산업. 101×36, 반경 18, 고른 칩은 파랑.
  * 'AI와 자동차를 함께 검색하기'처럼 여러 관심 산업을 한 번에 찾는 게 기본(전체 산업).
  */
 export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" | "query" | "scope" | "industries"> }) {
@@ -239,7 +239,7 @@ export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" 
               replace
               className={cn(
                 "flex h-9 min-w-[101px] items-center justify-center rounded-[18px] px-4 t-text font-bold",
-                on ? "bg-inverse text-white" : "bg-surface text-ink active:bg-neutral-300",
+                on ? "bg-inverse text-white" : "bg-card text-ink active:bg-surface",
               )}
             >
               {c.name}
@@ -254,12 +254,12 @@ export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" 
 /** 기사 줄: 제목 15px 굵게 + ›, 아래 '매체 · 날짜' */
 export function ArticleRows({ articles, from, large = false }: { articles: ArticleLite[]; from: string; large?: boolean }) {
   return (
-    <ul>
+    <ul className="flex flex-col gap-3">
       {articles.map((a) => (
-        <li key={a.id} className="border-b border-line">
+        <li key={a.id}>
           <Link
             href={`/articles/${a.id}?from=${encodeURIComponent(from)}`}
-            className={cn("flex flex-col active:bg-surface", large ? "pt-[26px] pb-[30px]" : "pt-6 pb-[11px]")}
+            className={cn("flex flex-col px-3 paper-card", large ? "pt-[26px] pb-[24px]" : "pt-5 pb-[14px]")}
           >
             <span className="flex items-baseline justify-between gap-3">
               <span className={large ? "t-item-md" : "t-item"}>{a.title}</span>
@@ -315,7 +315,7 @@ export function KeywordSummary({ data }: { data: KeywordSummaryData }) {
         <p className="mt-2 t-tiny text-ink-2">사건마다 정리된 요약을 시간순으로 모았어요. 근거 기사로 확인해 주세요.</p>
         {data.evidence.length > 0 && (
           <>
-            <h3 className="mt-5 t-item">근거 기사 {data.evidence.length}건</h3>
+            <h3 className="mt-5 t-item text-link">근거 기사 {data.evidence.length}건</h3>
             <ul className="mt-[13px] flex flex-col gap-[11px]">
               {data.evidence.map((e) => (
                 <li key={e.articleId} className="flex items-baseline gap-4">

@@ -11,7 +11,7 @@ import type { ScrapContent } from "@/store/library";
 
 /**
  * 사건 상세 탭 2개 (와이어프레임 v2 10·11): 사건 전체 흐름 / n월 기사만 보기.
- * 반반 나눈 칸, 15px. 고른 탭은 굵게 + 3px 검은 밑줄. 방향키·Home·End 로 이동.
+ * 반반 나눈 칸, 15px. 고른 탭은 굵게 + 3px 파란 밑줄. 방향키·Home·End 로 이동.
  */
 export function EventTabs({
   initial,
@@ -79,7 +79,7 @@ export function EventTabs({
               )}
             >
               {t.label}
-              {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-ink" />}
+              {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-link" />}
             </button>
           );
         })}
@@ -111,7 +111,7 @@ function readSeen(): string[] {
 
 /**
  * AI 요약 시트 (와이어프레임 v2 09): 사건을 처음 열 때만 저절로 열린다. 닫으면 타임라인(10).
- * 어두운 막(검정 48%) + 흰 시트(위 모서리 24, 손잡이 44×4). 'AI 요약 다시 보기'로 다시 연다.
+ * 파란 막(48%) + 흰 시트(위 모서리 16, 손잡이 44×4). 'AI 요약 다시 보기'로 다시 연다.
  */
 export function SummarySheet({ eventId, children }: { eventId: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -163,12 +163,12 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
         if (e.target === ref.current) setOpen(false);
       }}
       aria-labelledby="summary-title"
-      className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-[393px] rounded-t-[24px] bg-paper p-0 text-ink backdrop:bg-black/48"
+      className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-[393px] rounded-t-[16px] bg-card p-0 text-ink backdrop:bg-scrim"
     >
       <div className="relative px-5 pt-3 pb-[calc(28px+env(safe-area-inset-bottom))]">
-        <span aria-hidden className="mx-auto block h-1 w-11 rounded-[2px] bg-[#bcbcbc]" />
+        <span aria-hidden className="mx-auto block h-1 w-11 rounded-[2px] bg-link" />
         <div className="mt-[19px] flex items-center justify-between">
-          <h2 id="summary-title" className="t-lead">
+          <h2 id="summary-title" className="t-lead text-link">
             사건 AI 요약
           </h2>
           <button
@@ -214,7 +214,7 @@ export interface TimelineStepView {
 }
 
 /**
- * 사건 타임라인 (와이어프레임 v2 10): 왼쪽 2px 회색 세로선, 12px 점(현재 단계는 검정).
+ * 사건 타임라인 (와이어프레임 v2 10): 왼쪽 5px 홈 모양 세로선, 12px 구슬 점(현재 단계는 노랑).
  * 단계마다 '날짜  단계' 19px 굵게, 오른쪽 '기사 n건 ›', 아래 17px 설명.
  * '단계 저장'을 누르면 단계마다 '저장' 버튼이 나온다.
  */
@@ -244,9 +244,9 @@ export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
           {steps.map((s, i) => (
             <li key={i} className="group relative flex gap-[17px] pb-[41px] last:pb-[30px]">
               {/* 세로선: 이 점 가운데에서 다음 단계의 점까지 이어진다 (마지막 단계는 없음) */}
-              <span aria-hidden className="absolute top-[14px] -bottom-[14px] left-[5px] w-0.5 bg-[#aaa] group-last:hidden" />
+              <span aria-hidden className="absolute top-[14px] -bottom-[14px] left-[3.5px] w-[5px] timeline-rail group-last:hidden" />
               <span aria-hidden className="relative flex w-3 shrink-0 justify-center pt-2">
-                <span className={cn("relative z-10 size-3 rounded-full", s.current ? "bg-ink" : "bg-[#888]")} />
+                <span className={cn("relative z-[1] size-3 timeline-dot", s.current && "timeline-dot-now")} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
@@ -262,7 +262,9 @@ export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
                 </div>
                 <div className="mt-[13px] flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[17px] leading-[25px] tracking-[-0.02em]">{s.headline ?? s.text}</p>
+                    <p className="text-[17px] leading-[25px] tracking-[-0.02em]">
+                      {s.current ? <span className="hl-underline">{s.headline ?? s.text}</span> : (s.headline ?? s.text)}
+                    </p>
                     {s.headline && <p className="mt-2 t-text text-ink-2">{s.text}</p>}
                   </div>
                   {saving && <ScrapButton content={s.scrap} label="저장" className="mt-0.5" />}

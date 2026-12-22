@@ -87,7 +87,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
           <h2 id="saved-title" className="text-[16px] leading-6 font-bold tracking-[-0.02em]">
             저장한 {SCRAP_KIND_TEXT[scrap.kind]}
           </h2>
-          <div className="mt-[19px] text-[14px] leading-[21px] tracking-[-0.02em]">
+          <div className="mt-[19px] text-[14px] leading-[21px] tracking-[-0.02em] text-link">
             {scrap.body && (
               <p>
                 {scrap.body}
@@ -111,7 +111,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
 
         <div className="flex items-center justify-between py-[19px]">
           <span className="t-item">{folderName}</span>
-          <button type="button" onClick={() => setSheet("folder")} className="touch-48 t-small text-ink-2 active:opacity-60">
+          <button type="button" onClick={() => setSheet("folder")} className="touch-48 t-small text-link active:opacity-60">
             폴더 이동 <span aria-hidden>&nbsp;›</span>
           </button>
         </div>
@@ -141,7 +141,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
                 rows={4}
                 onChange={(e) => setMemoText(e.target.value)}
                 placeholder="면접에서 쓸 포인트를 적어 두세요"
-                className="rounded-[9px] bg-surface p-3 t-text outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                className="paper-well p-3 t-text outline-none focus-visible:ring-2 focus-visible:ring-link"
               />
               <div className="flex justify-end gap-4">
                 <button

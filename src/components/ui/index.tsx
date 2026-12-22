@@ -20,7 +20,7 @@ const buttonVariant: Record<ButtonVariant, string> = {
   primary:
     "bg-action text-white shadow-default active:bg-action-pressed disabled:bg-action-disabled disabled:text-ink-3",
   cta: "bg-link text-white shadow-default active:bg-[#2445b8] disabled:bg-action-disabled disabled:text-ink-3",
-  secondary: "bg-surface text-ink shadow-default active:bg-neutral-200 disabled:text-ink-3",
+  secondary: "bg-card text-ink shadow-default active:bg-neutral-200 disabled:text-ink-3",
   ghost: "text-ink-2 active:bg-neutral-200",
   /** 텍스트 버튼: 투명 배경, text/tertiary, 그림자 없음 (건너뛰기 등 보조 행동) */
   text: "text-ink-3 active:text-ink",

@@ -122,7 +122,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
         </div>
 
         {event.status !== "published" && (
-          <div className="mx-5 mb-4 rounded-md bg-surface p-4 t-text" role="note">
+          <div className="mx-5 mb-4 rounded-[2px] border-[0.5px] border-card-line bg-card p-4 t-text shadow-default" role="note">
             <strong className="font-bold">
               {event.status === "withdrawn" ? "이 사건은 흐름에서 내려갔어요." : "이 사건은 정정되었어요."}
             </strong>
@@ -137,7 +137,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
             <div className="flex flex-col px-5">
               <EventTimeline steps={steps} />
               <Rule />
-              <Link href={`/events/${event.id}/related`} className="touch-48 self-start pt-[19px] pb-[19px] t-item active:opacity-60">
+              <Link href={`/events/${event.id}/related`} className="touch-48 self-start pt-[19px] pb-[19px] t-item text-link active:opacity-60">
                 관련 기사 {articles.length}건 모아보기 <span aria-hidden>&nbsp;›</span>
               </Link>
               {/* 하단 탭 바 바로 위에 붙는 'AI 요약 다시 보기' (이 탭에만) */}
@@ -205,7 +205,7 @@ function SummaryBody({
         </p>
       ) : (
         <dl className="flex flex-col gap-[23px] pt-[18px]">
-          {claims.map((c) => {
+          {claims.map((c, i) => {
             const nums = sourceNumbers(event, c.sourceArticleIds);
             return (
               <div key={c.section}>
@@ -229,7 +229,7 @@ function SummaryBody({
                   />
                 </div>
                 <dd className="mt-1 text-[15px] leading-[22px] tracking-[-0.02em]">
-                  {c.text}
+                  {i === 0 ? <span className="hl-soft">{c.text}</span> : c.text}
                   {nums.length > 0 && (
                     <span className="ml-1" aria-label={`근거 기사 ${nums.join(", ")}번`}>
                       {nums.map((n) => `[${n}]`).join("")}
@@ -288,13 +288,13 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
         {monthArticles.length === 0 ? (
           <p className="py-6 t-text text-ink-2">{monthText}에 나온 기사가 아직 없어요.</p>
         ) : (
-          <ul className="mt-[7px]">
+          <ul className="mt-[15px] flex flex-col gap-3">
             {monthArticles.map((a) => (
-              <li key={a.article.id} className="border-b border-line last:border-b-0">
+              <li key={a.article.id}>
                 <TrackedLink
                   href={`/articles/${a.article.id}?from=${encodeURIComponent(`/events/${event.id}?tab=month`)}`}
                   select={{ kind: "article", id: a.article.id, origin: "month_tab", eventId: event.id }}
-                  className="flex flex-col pt-[25px] pb-4 active:bg-surface"
+                  className="flex flex-col px-3 pt-4 pb-3 paper-card"
                 >
                   <span className="t-small">
                     [{a.number}]
@@ -309,7 +309,7 @@ function MonthPanel({ detail, monthText }: { detail: EventDetail; monthText: str
                     {shortDate(a.article.publishedAt)}
                   </span>
                   <span className="mt-[27px] t-item">{a.article.title}</span>
-                  <span className="mt-[33px] self-end t-small font-bold text-ink-2">
+                  <span className="mt-[33px] self-end t-small font-bold text-link">
                     기사 보기 <span aria-hidden>&nbsp;›</span>
                   </span>
                 </TrackedLink>

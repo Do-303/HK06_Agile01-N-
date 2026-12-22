@@ -60,7 +60,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
             <h3 id="industry-title" className="t-item-lg">
               {industry.name}
             </h3>
-            <FlowEntryLink href={flowHref} className="touch-48 t-small font-bold text-ink-2 active:opacity-60">
+            <FlowEntryLink href={flowHref} className="touch-48 t-small font-bold text-link active:opacity-60">
               {industry.name} 산업 흐름 보기 <span aria-hidden>&nbsp;›</span>
             </FlowEntryLink>
           </div>
@@ -69,13 +69,13 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
             <p className="py-6 t-text text-ink-2">아직 기사가 없어요.</p>
           ) : (
             <ul>
-              {articles.map((a) => (
+              {articles.map((a, i) => (
                 <li key={a.id} className="border-b border-line">
                   <Link
                     href={`/articles/${a.id}?from=${encodeURIComponent(here)}`}
                     className="flex flex-col pt-[23px] pb-[13px] active:bg-surface"
                   >
-                    <span className="t-item-lg">{a.title}</span>
+                    <span className="t-item-lg">{i === 0 ? <span className="hl-underline">{a.title}</span> : a.title}</span>
                     {(a.fact ?? a.context) && (
                       <span className="mt-2 line-clamp-2 t-text">{a.fact ?? a.context}</span>
                     )}

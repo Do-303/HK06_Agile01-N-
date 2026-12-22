@@ -83,7 +83,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
           <p className="py-8 t-text text-ink-2">아직 연결된 기사가 없어요.</p>
         ) : (
           groups.map((g) => (
-            <section key={g.key} aria-labelledby={g.key} className="border-b border-line pt-[47px] pb-[22px] first-of-type:pt-[38px]">
+            <section key={g.key} aria-labelledby={g.key} className="mt-9 rounded-[2px] border-[0.5px] border-card-line bg-card px-3 pt-3 pb-3 shadow-default first-of-type:mt-7">
               <h2 id={g.key} className="t-item-lg">
                 {g.title}
               </h2>

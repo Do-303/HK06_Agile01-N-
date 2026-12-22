@@ -149,7 +149,7 @@ function Home({ data }: { data: IndustryHomeData }) {
             }
             aside="최신순"
           />
-          <Rule />
+          {events.length === 0 && <Rule />}
           {events.length === 0 ? (
             <div className="flex flex-col items-center pt-12">
               <p className="t-item-md">{n}월에 선정된 주요 뉴스가 없어요.</p>
@@ -161,13 +161,13 @@ function Home({ data }: { data: IndustryHomeData }) {
               </DarkButtonLink>
             </div>
           ) : (
-            <ol id="monthly-news" onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}>
+            <ol id="monthly-news" className="flex flex-col gap-2" onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}>
               {shown.map((e, i) => (
-                <li key={e.id} className="border-b border-line">
+                <li key={e.id}>
                   {/* 한 줄 (이동준 MVP 관심 산업 홈): 날짜 12 · 제목 14 굵게 · 아래 설명 11 · › */}
                   <TrackedLink
                     {...newsLink(e, here, i, year)}
-                    className="flex min-h-16 items-start gap-3 py-[9px] active:bg-surface"
+                    className="flex min-h-16 items-start gap-2 px-3 py-[9px] paper-card"
                   >
                     <span className="w-[35px] shrink-0 pt-[3px] t-tiny text-ink-2">{shortDate(e.date)}</span>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -189,7 +189,7 @@ function Home({ data }: { data: IndustryHomeData }) {
                 aria-expanded={expanded}
                 aria-controls="monthly-news"
                 onClick={toggleMore}
-                className="touch-48 flex h-8 items-center gap-1 rounded-full bg-surface px-4 t-small font-bold text-ink-2 active:bg-neutral-300"
+                className="touch-48 flex h-8 items-center gap-1 rounded-full border border-line-strong bg-card px-4 t-small font-bold text-ink-2 active:bg-surface"
               >
                 {expanded ? "접기" : "더보기"}
                 <span aria-hidden>{expanded ? "−" : "+"}</span>
@@ -299,7 +299,7 @@ function Missed({ industryId, since, updates }: { industryId: string; since: str
         </h2>
         <Link
           href={`/missed?industry=${encodeURIComponent(industryId)}`}
-          className="touch-48 shrink-0 t-small font-bold text-ink-2 active:opacity-60"
+          className="touch-48 shrink-0 t-small font-bold text-link active:opacity-60"
         >
           전체 보기 <span aria-hidden>&nbsp;›</span>
         </Link>
@@ -326,7 +326,7 @@ function Dot() {
   return <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>;
 }
 
-/** 놓친 소식 카드 (264×151, 반경 10, 회색). 옆 카드가 살짝 보이게 넘겨 본다. 아래에 점과 'n / 전체' */
+/** 놓친 소식 카드 (264×151, 겹친 흰 종이). 옆 카드가 살짝 보이게 넘겨 본다. 아래에 점과 'n / 전체' */
 function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
   const ref = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
@@ -344,28 +344,30 @@ function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
         ref={ref}
         onScroll={onScroll}
         aria-label="놓친 소식"
-        className="-mr-5 flex snap-x snap-mandatory gap-[14px] overflow-x-auto pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mr-5 flex snap-x snap-mandatory gap-[14px] overflow-x-auto pr-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {cards.map((c, i) => (
           <li
             key={c.id}
             aria-label={`${i + 1} / ${cards.length}`}
-            className="flex w-[264px] shrink-0 snap-start flex-col rounded-[10px] bg-surface px-[15px] pt-[15px] pb-[13px]"
+            className="flex w-[264px] shrink-0 snap-start flex-col rounded-[2px] paper-stack px-[15px] pt-[15px] pb-[13px]"
           >
-            <span className="t-small font-bold text-ink-2">
-              {CHANGE_KIND_TEXT[c.kind]}
-              <Dot />
-              {shortDate(c.changedAt)}
+            <span className="t-small font-bold">
+              <span className="hl-underline">
+                {CHANGE_KIND_TEXT[c.kind]}
+                <Dot />
+                {shortDate(c.changedAt)}
+              </span>
             </span>
             <TrackedTitle card={c} />
             <span className="mt-[9px] line-clamp-1 t-text">{c.summary}</span>
-            <Link href={`/events/${c.id}/related`} className="touch-48 mt-[15px] self-start t-small font-bold active:opacity-60">
+            <Link href={`/events/${c.id}/related`} className="touch-48 mt-[15px] self-start t-small font-bold text-link active:opacity-60">
               근거 기사 {c.articleCount}건 <span aria-hidden>&nbsp;›</span>
             </Link>
           </li>
         ))}
       </ul>
-      <div className="mt-[14px] flex items-center justify-between">
+      <div className="mt-[6px] flex items-center justify-between">
         <span className="w-12" />
         <span aria-hidden className="flex gap-[9px]">
           {cards.map((c, i) => (

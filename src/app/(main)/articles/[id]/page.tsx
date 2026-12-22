@@ -15,9 +15,9 @@ import { ArticleOpenTracker, ScreenView } from "@/components/analytics/Analytics
 
 export const metadata: Metadata = { title: "기사" };
 
-/** 원문 보기: '흐름에서 보기'(검정) 옆의 회색 보조 버튼 */
+/** 원문 보기: '흐름에서 보기'(파랑) 옆의 흰 보조 버튼 */
 const sourceButtonClass =
-  "flex h-12 flex-1 items-center justify-center gap-1 rounded-md bg-surface t-item active:bg-neutral-300";
+  "flex h-12 flex-1 items-center justify-center gap-1 rounded-md paper-button t-item";
 
 const PARTS = [
   { key: "fact", title: "사실" },
@@ -27,7 +27,7 @@ const PARTS = [
 
 /**
  * 18 기사 상세 (와이어프레임 v2): 산업 / 달 / 사건 경로, 제목·매체·발행일, 사실·맥락·영향.
- * 원문 보기(회색)·흐름에서 보기(검정, 강조)는 하단 탭 바 위에 고정해 스크롤하지 않아도 보인다.
+ * 원문 보기(흰색)·흐름에서 보기(파랑, 강조)는 하단 탭 바 위에 고정해 스크롤하지 않아도 보인다.
  * 기사 본문은 보여주지 않는다. 뒤로 가면 들어온 화면(기간·검색어 포함)으로 돌아간다.
  */
 export default function ArticlePage({ params, searchParams }: PageProps<"/articles/[id]">) {

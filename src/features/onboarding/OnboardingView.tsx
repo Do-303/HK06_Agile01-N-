@@ -60,7 +60,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
         <form
           role="search"
           onSubmit={(e) => e.preventDefault()}
-          className="flex h-11 items-center gap-2 rounded-md bg-surface pr-3 pl-[13px] focus-within:ring-2 focus-within:ring-ink"
+          className="flex h-11 items-center gap-2 paper-well pr-3 pl-[13px] focus-within:ring-2 focus-within:ring-link"
         >
           <label htmlFor="industry-q" className="sr-only">
             산업 검색
@@ -97,7 +97,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
                     onClick={() => toggle(i.id)}
                     className={cn(
                       "flex h-[50px] w-full items-center justify-center rounded-md t-item",
-                      on ? "bg-inverse text-white active:bg-action-pressed" : "bg-surface active:bg-neutral-300",
+                      on ? "bg-inverse text-white active:bg-action-pressed" : "bg-card active:bg-surface",
                     )}
                   >
                     {on && <span aria-hidden>✓&nbsp;</span>}
@@ -130,7 +130,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
                       type="button"
                       onClick={() => toggle(sub.industryId)}
                       aria-label={`${name} 선택 해제`}
-                      className="touch-48 t-small font-bold text-ink-2 active:opacity-60"
+                      className="touch-48 t-small font-bold text-link active:opacity-60"
                     >
                       선택 해제
                     </button>

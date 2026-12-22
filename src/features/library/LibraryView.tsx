@@ -124,7 +124,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           <DarkButtonLink href="/timeline" className="mt-12">
             관심 산업 홈으로 가기
           </DarkButtonLink>
-          <Link href="/articles" className="touch-48 mt-7 t-item active:opacity-60">
+          <Link href="/articles" className="touch-48 mt-7 t-item text-link active:opacity-60">
             전체 기사 보기 <span aria-hidden>&nbsp;›</span>
           </Link>
         </main>
@@ -133,7 +133,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           <form
             role="search"
             onSubmit={(e) => e.preventDefault()}
-            className="flex h-11 items-center gap-2 rounded-md bg-surface pr-3 pl-[13px] focus-within:ring-2 focus-within:ring-ink"
+            className="flex h-11 items-center gap-2 paper-well pr-3 pl-[13px] focus-within:ring-2 focus-within:ring-link"
           >
             <label htmlFor="library-q" className="sr-only">
               스크랩과 메모 검색
@@ -169,7 +169,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             >
               {memoOnly && <span aria-hidden>✓ </span>}메모 있는 것만
             </button>
-            <button type="button" onClick={() => setSheet("manage")} className="touch-48 t-small text-ink-2 active:opacity-60">
+            <button type="button" onClick={() => setSheet("manage")} className="touch-48 t-small text-link active:opacity-60">
               폴더 관리
             </button>
           </div>
@@ -193,7 +193,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                   className={cn("relative h-[62px] pt-1 text-[15px] leading-[22px] tracking-[-0.02em]", on ? "font-bold" : "text-ink-2")}
                 >
                   {t.label}
-                  {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-ink" />}
+                  {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-link" />}
                 </button>
               );
             })}
@@ -206,14 +206,14 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               {q ? "결과가 없어요." : memoOnly ? "메모를 남긴 자료가 없어요." : "여기에 담은 자료가 없어요."}
             </p>
           ) : (
-            <ul>
+            <ul className="mt-4 flex flex-col gap-4">
               {shown.map((s) => {
                 const state = s.eventId ? eventStates[s.eventId] : undefined;
                 const changed = s.eventId !== null && (state === undefined || state.status !== "published");
                 const date = itemDate(s);
                 return (
-                  <li key={s.id} className="border-b border-line">
-                    <Link href={`/library/${s.id}`} className="flex w-full flex-col pt-[33px] pb-[19px] text-left active:bg-surface">
+                  <li key={s.id}>
+                    <Link href={`/library/${s.id}`} className="flex w-full flex-col px-3 pt-4 pb-4 text-left paper-card">
                       <span className="flex w-full items-baseline justify-between gap-3">
                         <span className="t-small text-ink-2">
                           {kindText(s)}
@@ -350,7 +350,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             maxLength={30}
             onChange={(e) => setFolderName(e.target.value)}
             placeholder="예: 자율주행 PM 면접"
-            className="h-12 rounded-[9px] bg-surface px-4 t-text outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="h-12 paper-well px-4 t-text outline-none focus-visible:ring-2 focus-visible:ring-link"
           />
           <button type="submit" disabled={!folderName.trim()} className={cn(darkButtonClass, "disabled:opacity-40")}>
             저장

@@ -104,7 +104,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
                 className={cn("relative pb-[14px] t-text", on ? "font-bold text-ink" : "text-ink-2")}
               >
                 {t.label} {t.count}
-                {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-ink" />}
+                {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-link" />}
               </button>
             );
           })}
@@ -126,7 +126,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
           </button>
         </div>
         {picking && (
-          <ul id="period-options" className="rounded-md bg-surface py-1">
+          <ul id="period-options" className="rounded-[2px] border-[0.5px] border-card-line bg-card py-1 shadow-default">
             {options.map((o) => {
               const on = o.id === current.id;
               return (
@@ -184,15 +184,15 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
   );
 }
 
-/** 사건 카드 (테두리 1px, 반경 10): 유형 칩 + 날짜, 제목, 요약, 근거 기사 */
+/** 사건 카드 (흰 종이): 유형 칩 + 날짜, 제목, 요약, 근거 기사 */
 function UpdateCard({ update: u }: { update: EventUpdate }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-[10px] border border-line-strong px-4 pt-[14px] pb-3">
+    <div className="flex flex-col gap-1.5 rounded-[2px] border-[0.5px] border-card-line bg-card shadow-default px-4 pt-[14px] pb-3">
       <span className="flex items-center gap-1.5">
         <span
           className={cn(
             "rounded-[10px] border border-ink px-2 py-0.5 t-tag",
-            u.kind === "status" ? "bg-inverse text-white" : "bg-paper text-ink",
+            u.kind === "status" ? "bg-inverse text-white" : "bg-card text-ink",
           )}
         >
           {CHANGE_KIND_TEXT[u.kind]}
@@ -203,7 +203,7 @@ function UpdateCard({ update: u }: { update: EventUpdate }) {
         {u.title}
       </Link>
       <p className="line-clamp-2 t-small text-ink-2">{u.summary}</p>
-      <Link href={`/events/${u.id}/related`} className="touch-48 self-start t-tiny font-bold text-ink-2 active:opacity-60">
+      <Link href={`/events/${u.id}/related`} className="touch-48 self-start t-tiny font-bold text-link active:opacity-60">
         근거 기사 {u.articleCount}건 <span aria-hidden>&nbsp;›</span>
       </Link>
     </div>
@@ -220,10 +220,10 @@ function NoChange({ periodText, recent, home }: { periodText: string; recent: Ev
       {recent.length > 0 && (
         <>
           <h3 className="mt-[18px] t-card">최근 사건</h3>
-          <ul className="mt-2">
+          <ul className="mt-2 flex flex-col gap-2">
             {recent.map((u) => (
-              <li key={u.id} className="border-b border-line">
-                <Link href={`/events/${u.id}`} className="flex min-h-16 items-center gap-5 active:bg-surface">
+              <li key={u.id}>
+                <Link href={`/events/${u.id}`} className="flex min-h-14 items-center gap-5 px-3 paper-card">
                   <span className="w-11 shrink-0 t-small text-ink-2">{shortDate(u.changedAt)}</span>
                   <span className="t-item">
                     {u.title}
