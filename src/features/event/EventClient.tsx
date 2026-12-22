@@ -74,7 +74,8 @@ export function EventTabs({
               aria-controls={`panel-${t.id}`}
               onClick={() => select(t.id)}
               className={cn(
-                "relative h-[50px] text-[15px] leading-[22px] tracking-[-0.02em]",
+                // 화면 위에 붙었을 때 포커스 선이 찢어진 종이에 가리지 않게 글자 가까이 그린다
+                "relative h-[50px] text-[15px] focus-visible:-outline-offset-10! leading-[22px] tracking-[-0.02em]",
                 on ? "font-bold text-ink" : "text-ink-2",
               )}
             >

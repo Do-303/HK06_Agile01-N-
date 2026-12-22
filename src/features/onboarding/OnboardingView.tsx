@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { darkButtonClass, StickyActions } from "@/components/wf";
+import { afterOnboardingHref } from "@/lib/home";
 import { cn } from "@/lib/utils";
 import { readPrefs, savePrefs, type Subscription } from "@/store/prefs";
 import { useSession } from "@/store/session";
@@ -47,8 +48,9 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
     const current = stillCurrent ? prefs.currentIndustry : first;
     savePrefs({ subscriptions: subs, currentIndustry: current });
     // 저장 후 첫 화면은 '산업 흐름'(월별 주요 사건). 흐름이 없는 산업이면 기본(AI)으로 연다
-    const flowIndustry = industries.find((i) => i.id === current)?.hasFlow ? current : null;
-    router.push(flowIndustry ? `/timeline?industry=${encodeURIComponent(flowIndustry)}` : "/timeline");
+    const withFlow = subs.map((s) => s.industryId).filter((id) => industries.find((i) => i.id === id)?.hasFlow);
+    // 로그인 전에 보려던 달과 펼친 상태가 주소에 있으면 이어서 연다
+    router.push(afterOnboardingHref(window.location.search, withFlow, current && withFlow.includes(current) ? current : null));
   }
 
   return (

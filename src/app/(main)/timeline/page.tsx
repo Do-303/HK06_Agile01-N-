@@ -54,6 +54,7 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
           industryFromUrl: requested === industry.id,
           months,
           initialMonth,
+          monthFromUrl: one(sp.month) === initialMonth,
           initialExpanded: one(sp.more) === "1",
           byMonth,
           updates: eventUpdates(events),

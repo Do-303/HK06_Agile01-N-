@@ -189,3 +189,29 @@ export function missedSince(record: VisitRecord | null, today: string): string |
   if (!record) return null;
   return record.last < today ? record.last : record.prev;
 }
+
+/** 관심 산업 홈 주소. 없는 값은 주소에 넣지 않는다 (산업이 없으면 기기에 저장된 관심 산업으로 열린다) */
+export function homeHref({ industry, month, more }: { industry?: string | null; month?: string | null; more?: boolean }): string {
+  const q = new URLSearchParams();
+  if (industry) q.set("industry", industry);
+  if (month) q.set("month", month);
+  if (more) q.set("more", "1");
+  return q.size ? `/timeline?${q}` : "/timeline";
+}
+
+/** 관심 산업이 없는 사람이 로그인하면 갈 온보딩 주소. 산업 홈으로 가려던 경우 산업·달·펼침을 함께 넘긴다 */
+export function onboardingHref(next: string): string {
+  const query = next.startsWith("/timeline?") ? next.slice("/timeline".length) : "";
+  return `/onboarding${query}`;
+}
+
+/**
+ * 온보딩을 저장한 뒤 갈 관심 산업 홈. query: 온보딩 주소의 값(로그인 전에 보려던 산업·달·펼침).
+ * 보려던 산업을 고르지 않았으면 달은 버리고 고른 산업(current)의 첫 화면으로 간다.
+ */
+export function afterOnboardingHref(query: string, picked: string[], current: string | null): string {
+  const q = new URLSearchParams(query);
+  const wanted = q.get("industry");
+  if (wanted && !picked.includes(wanted)) return homeHref({ industry: current });
+  return homeHref({ industry: wanted ?? current, month: q.get("month"), more: q.get("more") === "1" });
+}

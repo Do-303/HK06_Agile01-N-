@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession, type Provider } from "@/store/session";
 import { readPrefs } from "@/store/prefs";
+import { onboardingHref } from "@/lib/home";
 
 const EVENT = "trandig:flow-login";
 
@@ -37,7 +38,7 @@ function openLogin(req: LoginRequest) {
 
 /** 로그인 후 갈 곳: 관심 산업이 없으면 20 관심 산업 설정(최초 저장 → 08), 있으면 원래 가려던 산업 흐름(03) */
 export function afterLoginPath(next: string) {
-  return readPrefs().subscriptions.length === 0 ? "/onboarding" : next;
+  return readPrefs().subscriptions.length === 0 ? onboardingHref(next) : next;
 }
 
 /**

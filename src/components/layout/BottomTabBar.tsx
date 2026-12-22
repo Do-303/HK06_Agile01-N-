@@ -53,7 +53,7 @@ export function BottomTabBar() {
             const on = t.id === active;
             return (
               <li key={t.id} className="relative flex justify-center">
-                {on && <span aria-hidden className="absolute top-[15px] h-[3px] w-[74px] bg-link" />}
+                {on && <span aria-hidden className="pointer-events-none absolute top-[15px] h-[3px] w-[74px] bg-link" />}
                 <Link
                   href={t.href}
                   aria-current={on ? "page" : undefined}

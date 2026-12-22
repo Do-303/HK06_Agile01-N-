@@ -13,7 +13,7 @@ import { newsLink } from "@/features/timeline/newsLink";
 import { ScrollRestorer } from "./FlowClient";
 import { MonthStrip } from "./MonthStrip";
 import { cn } from "@/lib/utils";
-import { CHANGE_KIND_TEXT, shortDate, updatesSince, visitHome, type EventUpdate, type MonthEvent } from "@/lib/home";
+import { CHANGE_KIND_TEXT, homeHref, shortDate, updatesSince, visitHome, type EventUpdate, type MonthEvent } from "@/lib/home";
 import { readPrefs, savePrefs, usePrefs } from "@/store/prefs";
 import { localToday, readVisit, saveVisit } from "@/store/visits";
 import { readFlowPosition, saveFlowPosition } from "@/store/flowPosition";
@@ -26,6 +26,8 @@ export interface IndustryHomeData {
   industryFromUrl: boolean;
   months: string[];
   initialMonth: string;
+  /** 주소에 달이 있었는지 */
+  monthFromUrl: boolean;
   /** 더보기를 펼친 채로 돌아왔는지 (주소의 more=1) */
   initialExpanded: boolean;
   byMonth: Record<string, MonthEvent[]>;
@@ -46,9 +48,8 @@ export function IndustryHome({ data }: { data: IndustryHomeData }) {
   const prefs = usePrefs();
   const router = useRouter();
   // 로그인하고 돌아와도 주소로 열었던 달과 펼친 상태를 유지한다
-  const member = useMemberOnly(
-    `/timeline?${new URLSearchParams({ industry: data.industry.id, month: data.initialMonth, ...(data.initialExpanded ? { more: "1" } : {}) }).toString()}`,
-  );
+  const fromUrl = { month: data.monthFromUrl ? data.initialMonth : null, more: data.initialExpanded };
+  const member = useMemberOnly(homeHref({ industry: data.industryFromUrl ? data.industry.id : null, ...fromUrl }));
 
   // 주소에 산업이 없으면 마지막으로 보던 관심 산업으로 연다 (흐름이 있는 산업만)
   // 보던 산업이 없거나 목록에서 빠졌으면 관심 산업 중 첫 번째로
@@ -56,9 +57,10 @@ export function IndustryHome({ data }: { data: IndustryHomeData }) {
     data.industries.some((i) => i.id === id && i.hasFlow),
   );
   const redirectTo = !data.industryFromUrl && preferred && preferred !== data.industry.id ? preferred : null;
+  const redirectHref = redirectTo && homeHref({ industry: redirectTo, ...fromUrl });
   useEffect(() => {
-    if (member && redirectTo) router.replace(`/timeline?industry=${encodeURIComponent(redirectTo)}`);
-  }, [member, redirectTo, router]);
+    if (member && redirectHref) router.replace(redirectHref);
+  }, [member, redirectHref, router]);
 
   if (!member || prefs === undefined || redirectTo) return <PageLoading />;
   return <Home key={data.industry.id} data={data} />;
