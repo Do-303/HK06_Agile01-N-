@@ -37,17 +37,22 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
   const raw = Array.isArray(sp.step) ? sp.step[0] : sp.step;
   const stepIndex = raw !== undefined && /^\d+$/.test(raw) && Number(raw) < event.timeline.length ? Number(raw) : null;
 
-  // 단계별 묶음. 한 기사가 여러 단계에 걸리면 처음 나온 단계에만 둔다
+  // 단계별 묶음. 전체 보기에서는 한 기사가 여러 단계에 걸리면 처음 나온 단계에만 둔다.
+  // 한 단계만 볼 때(?step=)는 그 단계가 인용한 기사를 모두 보여준다 (10 의 '기사 n건'과 같은 수)
   const placed = new Set<string>();
-  let groups = event.timeline.map((s, i) => {
-    const list = s.articleIds.flatMap((aid) => {
+  const stepArticles = (ids: string[], dedupe: Set<string>) =>
+    ids.flatMap((aid) => {
       const a = byId.get(aid);
-      if (!a || placed.has(aid)) return [];
-      placed.add(aid);
+      if (!a || dedupe.has(aid)) return [];
+      dedupe.add(aid);
       return [a];
     });
-    return { key: `step-${i}`, index: i, title: STEP_LABEL[s.kind], articles: list };
-  });
+  let groups = event.timeline.map((s, i) => ({
+    key: `step-${i}`,
+    index: i,
+    title: STEP_LABEL[s.kind],
+    articles: stepArticles(s.articleIds, stepIndex === i ? new Set<string>() : placed),
+  }));
   const rest = articles.filter((a) => !placed.has(a.article.id));
   if (stepIndex !== null) groups = groups.filter((g) => g.index === stepIndex);
   else if (rest.length) groups.push({ key: "rest", index: -1, title: "그 밖의 근거", articles: rest });

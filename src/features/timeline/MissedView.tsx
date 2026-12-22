@@ -154,7 +154,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
         )}
 
         {list.length === 0 ? (
-          <NoChange periodText={periodText} recent={updates.slice(0, 3)} home={home} />
+          <NoChange periodText={periodText} recent={updates.filter((u) => u.changedAt <= today).slice(0, 3)} home={home} />
         ) : (
           <>
             <div className="pt-[18px]">

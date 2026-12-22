@@ -46,11 +46,12 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
   if (!detail) notFound();
   const { event, month, articles } = detail;
   const monthText = monthLabel(month);
-  const here = `/events/${event.id}`;
+  // 로그인 후 돌아올 주소: 고른 탭까지 남긴다
+  const here = `/events/${event.id}${sp.tab === "month" ? "?tab=month" : ""}`;
   const articleById = new Map(articles.map((a) => [a.article.id, a]));
 
   const steps: TimelineStepView[] = event.timeline.map((s, i) => {
-    const nums = s.articleIds.flatMap((aid) => articleById.get(aid)?.number ?? []);
+    const nums = [...new Set(s.articleIds)].flatMap((aid) => articleById.get(aid)?.number ?? []);
     return {
       label: STEP_LABEL[s.kind],
       date: stepDate(s.period),
