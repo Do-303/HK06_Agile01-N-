@@ -1,32 +1,29 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { TopBar } from "@/components/layout/TopBar";
+import Link from "next/link";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { SearchBox } from "@/components/SearchBox";
-import { ArticleCard } from "@/components/ArticleCard";
-import { Notice } from "@/components/ui";
-import { ScopeToggle } from "@/features/search/ScopeToggle";
-import { MonthPickerUrl } from "@/components/MonthPickerUrl";
-import { normalizeRange, parseMonthSelection, selectionText, yearMonthLabel } from "@/lib/flow";
-import { monthParam } from "@/lib/http";
-import { getIndustry, search } from "@/services/repository";
+import { TopBar, headerAsideClass } from "@/components/layout/TopBar";
 import { ScreenView } from "@/components/analytics/Analytics";
+import { MemberOnly } from "@/components/ui/FlowLogin";
+import { Rule } from "@/components/wf";
+import { KeywordFlow, KeywordForm, KeywordSummary } from "@/features/search/KeywordViews";
+import { searchHref } from "@/lib/keyword";
+import { monthParam } from "@/lib/http";
+import { getIndustry } from "@/services/repository";
+import { keywordResult } from "@/services/keyword";
 
-export const metadata: Metadata = { title: "검색 결과" };
+export const metadata: Metadata = { title: "키워드 검색" };
 
 /**
- * 검색 결과 (FR-10). 키워드와 기간(드롭다운)을 함께 고를 수 있다.
- * 기본 범위는 선택한 산업, '전체 산업'을 켜면 모든 산업. 기간만 고르면 그 기간의 기사를 보여준다.
+ * 07-A 키워드 입력 · 07 키워드별 흐름 (와이어프레임 v2).
+ * 주소: /search?industry=semiconductor[&q=HBM&month=2026-11]. q 가 없으면 입력 화면.
+ * 산업 홈 검색창이나 화면 위 돋보기에서 들어온다. 산업 흐름 화면이라 회원 전용.
  */
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <>
-      <ScreenView type="search" />
-      <TopBar back={{ href: "/home", label: "홈" }} />
-      <Suspense fallback={<PageLoading />}>
-        <Content searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<PageLoading />}>
+      <Content searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -34,53 +31,76 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = one(sp.q).trim().slice(0, 50);
-  const all = one(sp.scope) === "all";
   const industry = (await getIndustry(one(sp.industry) || "semiconductor")) ?? (await getIndustry("semiconductor"));
-  const industryName = industry?.name ?? "";
-  // 기간(연도 + 여러 달)은 필수. 이전 주소의 from·to 도 받는다
-  const { from, to } = normalizeRange(monthParam(one(sp.from) || null) ?? null, monthParam(one(sp.to) || null) ?? null);
-  const selection = parseMonthSelection(one(sp.year) || null, one(sp.m) || null);
-  const hasPeriod = Boolean(selection || from || to);
-  const results = hasPeriod
-    ? await search(q, all ? null : (industry?.id ?? null), { from, to, months: selection?.list ?? null })
-    : [];
-  const periodText = selection
-    ? `${selectionText(selection.years, selection.months)}`
-    : `${yearMonthLabel(from ?? "2025-01")} – ${yearMonthLabel(to ?? "2026-12")}`;
-  const backHref = `/search?${new URLSearchParams({
-    ...(q ? { q } : {}),
-    industry: industry?.id ?? "",
-    ...(all ? { scope: "all" } : {}),
-    ...(selection ? { year: selection.years.join(","), ...(selection.months.length ? { m: selection.months.join(",") } : {}) } : {}),
-    ...(from ? { from } : {}),
-    ...(to ? { to } : {}),
-  }).toString()}`;
+  if (!industry) return null;
+  const home = `/timeline?industry=${encodeURIComponent(industry.id)}`;
+  const here = searchHref(industry.id, q || undefined);
+
+  if (!q) {
+    return (
+      <MemberOnly next={here}>
+        <ScreenView type="search" industryId={industry.id} />
+        <TopBar
+          back={{ href: home, label: "키워드 검색" }}
+          right={
+            <Link href={home} className={`touch-48 ${headerAsideClass} active:opacity-60`}>
+              취소
+            </Link>
+          }
+        />
+        <main className="flex flex-1 flex-col px-5 pt-[21px]">
+          <KeywordForm industryId={industry.id} initial="" withButton />
+          <h2 className="mt-[55px] pb-4 t-item-lg">검색할 수 있는 내용</h2>
+          <Rule />
+          <p className="mt-[27px] t-text text-ink-2">
+            사건명, 기업명, 키워드로 검색하면
+            <br />
+            월별 주요 사건과 관련 기사를 함께 볼 수 있어요.
+          </p>
+        </main>
+      </MemberOnly>
+    );
+  }
+
+  const r = await keywordResult(q, industry.id, monthParam(one(sp.month) || null) ?? null);
 
   return (
-    <main className="flex flex-1 flex-col gap-4 px-5 pb-12">
-      <SearchBox industryId={industry?.id ?? null} defaultValue={q} allIndustries={all} from={from} to={to} year={selection ? selection.years.join(",") : null} months={selection?.months ?? []} />
-      <MonthPickerUrl years={selection?.years ?? []} months={selection?.months ?? []} />
-      <ScopeToggle all={all} industryName={industryName} />
-      {!hasPeriod ? (
-        <Notice>검색하려면 기간(연도)을 먼저 골라 주세요. 키워드는 함께 써도 되고 비워도 돼요.</Notice>
-      ) : (
-        <>
-          <h1 className="t-label-md text-ink-2" aria-live="polite">
-            {q ? `‘${q}’ · ` : ""}{periodText} · {all ? "전체 산업" : industryName} 기사 {results.length}건
-          </h1>
-          {results.length === 0 ? (
-            <Notice>결과가 없어요. 다른 키워드나 기간으로 찾거나 전체 산업에서 찾아보세요.</Notice>
+    <MemberOnly next={here}>
+      <ScreenView type="search" industryId={industry.id} />
+      <TopBar
+        back={{ href: home, label: "키워드 검색" }}
+        right={
+          <Link href={searchHref(industry.id)} className={`touch-48 ${headerAsideClass} active:opacity-60`}>
+            초기화
+          </Link>
+        }
+      />
+      <main className="flex flex-1 flex-col">
+        <div className="px-5 pt-[19px]">
+          <KeywordForm key={q} industryId={industry.id} initial={q} withButton={false} />
+          {r.initialMonth ? (
+            <KeywordFlow
+              data={{
+                industryId: industry.id,
+                industryName: industry.name,
+                query: q,
+                months: r.months,
+                initialMonth: r.initialMonth,
+                eventsByMonth: r.eventsByMonth,
+                articleCounts: r.articleCounts,
+                articlesByMonth: r.articlesByMonth,
+                summary: r.summary,
+              }}
+            />
           ) : (
-            <ul className="flex flex-col gap-3">
-              {results.map((a) => (
-                <li key={a.id}>
-                  <ArticleCard article={a} from={backHref} />
-                </li>
-              ))}
-            </ul>
+            <div className="pt-10" aria-live="polite">
+              <p className="t-item-md">‘{q}’와 맞는 사건과 기사가 없어요.</p>
+              <p className="mt-3 t-text text-ink-2">다른 사건명이나 기업명으로 찾아보세요.</p>
+            </div>
           )}
-        </>
-      )}
-    </main>
+        </div>
+        {r.summary && <KeywordSummary data={r.summary} from={here} />}
+      </main>
+    </MemberOnly>
   );
 }

@@ -15,10 +15,13 @@ export function MonthStrip({
   months,
   selected,
   onSelect,
+  variant = "home",
 }: {
   months: string[];
   selected: string;
   onSelect: (month: string) => void;
+  /** home = 03·13~16 (64px, 거리별 글자 크기, '← 이전 달' 안내) / keyword = 07 (58px, 나머지 달 모두 14px) */
+  variant?: "home" | "keyword";
 }) {
   const slots = monthWindow(months, selected);
   const index = months.indexOf(selected);
@@ -55,7 +58,8 @@ export function MonthStrip({
     else if (dx >= SWIPE) go(-1);
   }
 
-  const latest = index === months.length - 1;
+  const latest = index === months.length - 1 && variant === "home";
+  const keyword = variant === "keyword";
 
   return (
     <div
@@ -66,7 +70,10 @@ export function MonthStrip({
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (start.current = null)}
-      className="relative grid h-16 touch-pan-y grid-cols-5 rounded-lg bg-surface select-none"
+      className={cn(
+        "relative grid touch-pan-y grid-cols-5 bg-surface select-none",
+        keyword ? "h-[58px] rounded-[10px]" : "h-16 rounded-lg",
+      )}
     >
       {slots.map((m, i) => {
         const d = i - 2;
@@ -98,9 +105,14 @@ export function MonthStrip({
             }}
             className={cn(
               "relative flex items-center justify-center tracking-[-0.02em]",
-              on && "z-10 -mx-[5px] rounded-[11px] bg-highlight text-[23px] leading-[34px] font-bold text-ink",
-              Math.abs(d) === 1 && "text-[17px] leading-[25px] text-ink-mid",
-              Math.abs(d) === 2 && "text-[14px] leading-[20px] text-ink-faint",
+              on &&
+                cn(
+                  "z-10 -mx-[5px] bg-highlight font-bold text-ink",
+                  keyword ? "rounded-[10px] text-[22px] leading-[32px]" : "rounded-[11px] text-[23px] leading-[34px]",
+                ),
+              !on && keyword && "text-[14px] leading-[20px] text-ink-2",
+              !keyword && Math.abs(d) === 1 && "text-[17px] leading-[25px] text-ink-mid",
+              !keyword && Math.abs(d) === 2 && "text-[14px] leading-[20px] text-ink-faint",
             )}
           >
             {Number(m.slice(5, 7))}월
