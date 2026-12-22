@@ -359,11 +359,9 @@ function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
             className="flex w-[264px] shrink-0 snap-start flex-col rounded-[2px] paper-stack px-[15px] pt-[15px] pb-[13px]"
           >
             <span className="t-small font-bold">
-              <span className="hl-underline">
-                {CHANGE_KIND_TEXT[c.kind]}
-                <Dot />
-                {shortDate(c.changedAt)}
-              </span>
+              {CHANGE_KIND_TEXT[c.kind]}
+              <Dot />
+              {shortDate(c.changedAt)}
             </span>
             <TrackedTitle card={c} />
             <span className="mt-[9px] line-clamp-1 t-text">{c.summary}</span>

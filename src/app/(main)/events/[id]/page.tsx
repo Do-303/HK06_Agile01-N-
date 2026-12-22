@@ -205,7 +205,7 @@ function SummaryBody({
         </p>
       ) : (
         <dl className="flex flex-col gap-[23px] pt-[18px]">
-          {claims.map((c, i) => {
+          {claims.map((c) => {
             const nums = sourceNumbers(event, c.sourceArticleIds);
             return (
               <div key={c.section}>
@@ -229,7 +229,7 @@ function SummaryBody({
                   />
                 </div>
                 <dd className="mt-1 text-[15px] leading-[22px] tracking-[-0.02em]">
-                  {i === 0 ? <span className="hl-soft">{c.text}</span> : c.text}
+                  {c.text}
                   {nums.length > 0 && (
                     <span className="ml-1" aria-label={`근거 기사 ${nums.join(", ")}번`}>
                       {nums.map((n) => `[${n}]`).join("")}

@@ -252,10 +252,13 @@ export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="t-screen">
-                    {s.date}
-                    <span aria-hidden>&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span className="sr-only">, </span>
-                    {s.label}
+                    {/* 형광펜은 앱에서 여기만: 고른 뉴스(현재 단계)의 날짜와 '현재' */}
+                    <span className={cn(s.current && "hl-underline")}>
+                      {s.date}
+                      <span aria-hidden>&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span className="sr-only">, </span>
+                      {s.label}
+                    </span>
                   </p>
                   <Link href={s.href} className="touch-48 shrink-0 t-small font-bold text-ink-2 active:opacity-60">
                     기사 {s.articleCount}건 <span aria-hidden>&nbsp;›</span>
@@ -264,7 +267,7 @@ export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
                 <div className="mt-[13px] flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[17px] leading-[25px] tracking-[-0.02em]">
-                      {s.current ? <span className="hl-underline">{s.headline ?? s.text}</span> : (s.headline ?? s.text)}
+                      {s.headline ?? s.text}
                     </p>
                     {s.headline && <p className="mt-2 t-text text-ink-2">{s.text}</p>}
                   </div>

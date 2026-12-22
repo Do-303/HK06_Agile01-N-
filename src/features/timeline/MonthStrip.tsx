@@ -1,15 +1,18 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
-import { monthWindow } from "@/lib/home";
+import { monthIndexAfterDrag } from "@/lib/home";
 
-const SWIPE = 40;
+/** 이만큼 움직이면 누르기가 아니라 밀기로 본다 */
+const DRAG_START = 6;
+/** 띠 안쪽 한 화면에 보이는 칸 수 */
+const CELLS = 5;
 
 /**
- * 월 선택 (와이어프레임 v2 03·13~16): 휘어진 흰 종이 띠(328×70)에 다섯 칸.
- * 가운데가 고른 달(22px 굵은 남색, 띠에 끼운 74×64 파란 반투명 종이), 나머지 달은 14px 회색.
- * 좌우로 밀거나 달을 눌러 고른다. 가장 최근 달을 골랐으면 오른쪽 빈칸에 '← 이전 달' 안내를 둔다.
+ * 월 선택 (와이어프레임 v2 03·13~16): 휘어진 흰 종이 띠(328×70) 위로 달이 미끄러진다.
+ * 손가락·마우스로 밀면 달 이름이 따라 움직이고, 놓으면 가장 가까운 달이 가운데 파란 탭에 맞춰진다.
+ * 달을 누르거나 좌우 화살표로도 고른다. 가장 최근 달을 골랐으면 오른쪽 빈칸에 '← 이전 달' 안내를 둔다.
  */
 export function MonthStrip({
   months,
@@ -23,11 +26,17 @@ export function MonthStrip({
   /** home = 03·13~16 ('← 이전 달' 안내) / keyword = 07 (안내 없음) */
   variant?: "home" | "keyword";
 }) {
-  const slots = monthWindow(months, selected);
   const index = months.indexOf(selected);
-  const start = useRef<number | null>(null);
+  const last = months.length - 1;
+  const track = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; id: number } | null>(null);
   // 민 직후 손을 뗀 칸의 click 이 고른 달을 덮어쓰지 않게 한다
   const swiped = useRef(false);
+  // 미는 중이면 움직인 거리(px)와 지금 가운데에 온 달, 아니면 null
+  const [drag, setDrag] = useState<{ dx: number; over: number } | null>(null);
+  const active = drag?.over ?? index;
+
+  const cellWidth = () => (track.current?.offsetWidth ?? 0) / CELLS;
 
   const go = (d: number) => {
     const next = months[index + d];
@@ -45,77 +54,96 @@ export function MonthStrip({
   }
 
   function onPointerDown(e: PointerEvent) {
-    start.current = e.clientX;
+    if (!e.isPrimary || e.button !== 0) return;
+    start.current = { x: e.clientX, id: e.pointerId };
     swiped.current = false;
   }
-  function onPointerUp(e: PointerEvent) {
-    if (start.current === null) return;
-    const dx = e.clientX - start.current;
-    start.current = null;
-    // 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달
-    if (Math.abs(dx) >= SWIPE) swiped.current = true;
-    if (dx <= -SWIPE) go(1);
-    else if (dx >= SWIPE) go(-1);
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (start.current?.id !== e.pointerId) return;
+    const dx = e.clientX - start.current.x;
+    if (!swiped.current) {
+      if (Math.abs(dx) < DRAG_START) return;
+      swiped.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId); // 띠 밖으로 나가도 계속 따라온다
+    }
+    // 첫 달·마지막 달을 지나면 뻑뻑하게 조금만 움직인다
+    const cell = cellWidth();
+    const min = -(last - index) * cell;
+    const max = index * cell;
+    setDrag({
+      dx: dx < min ? min + (dx - min) * 0.25 : dx > max ? max + (dx - max) * 0.25 : dx,
+      over: cell > 0 ? Math.max(0, Math.min(last, Math.round(index - dx / cell))) : index,
+    });
   }
-
-  const latest = index === months.length - 1 && variant === "home";
+  function onPointerUp(e: PointerEvent) {
+    if (start.current?.id !== e.pointerId) return;
+    const dx = e.clientX - start.current.x;
+    start.current = null;
+    setDrag(null);
+    if (swiped.current) go(monthIndexAfterDrag(index, dx, cellWidth(), months.length) - index);
+  }
+  function onPointerCancel() {
+    start.current = null;
+    setDrag(null);
+  }
+  function onClickCapture(e: MouseEvent) {
+    if (!swiped.current) return;
+    swiped.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }
 
   return (
     <div
       role="group"
-      aria-label={`월 선택, ${label(selected)} 선택됨. 좌우 화살표로 바꿀 수 있어요`}
+      aria-label={`월 선택, ${label(selected)} 선택됨. 밀거나 좌우 화살표로 바꿀 수 있어요`}
       tabIndex={0}
       onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => (start.current = null)}
-      className="relative -mx-1 grid h-[70px] touch-pan-y grid-cols-5 px-1 pb-1.5 select-none"
+      onPointerCancel={onPointerCancel}
+      onClickCapture={onClickCapture}
+      className={cn("relative -mx-1 h-[70px] touch-pan-y px-1 pb-1.5 select-none", drag === null ? "cursor-grab" : "cursor-grabbing")}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/wf/month-ribbon.svg" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 block size-full max-w-none" />
-      {slots.map((m, i) => {
-        const d = i - 2;
-        if (!m) {
-          // 가장 최근 달이면 오른쪽 첫 빈칸에 '← 이전 달' 안내 (와이어프레임 03)
-          if (latest && d === 1)
-            return (
-              <span key={i} aria-hidden className="relative col-span-2 flex items-center justify-center t-tiny text-ink-2">
-                ← 이전 달
-              </span>
-            );
-          if (latest && d === 2) return null;
-          return <span key={i} aria-hidden />;
-        }
-        const on = d === 0;
-        return (
-          <button
-            key={m}
-            type="button"
-            tabIndex={-1}
-            aria-pressed={on}
-            aria-label={label(m)}
-            onClick={() => {
-              if (swiped.current) {
-                swiped.current = false;
-                return;
-              }
-              onSelect(m);
-            }}
-            className={cn(
-              "relative flex items-center justify-center tracking-[-0.02em]",
-              on
-                ? "z-10 w-[74px] justify-self-center text-[22px] leading-[32px] font-bold text-link-strong"
-                : "text-[14px] leading-[20px] text-ink-2",
-            )}
-          >
-            {on && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/wf/month-tab.svg" alt="" aria-hidden draggable={false} width={74} height={64} className="pointer-events-none absolute inset-0 block max-w-none" />
-            )}
-            <span className="relative">{Number(m.slice(5, 7))}월</span>
-          </button>
-        );
-      })}
+      {/* 가운데에 고정된 파란 탭: 달이 이 아래로 지나간다 */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/wf/month-tab.svg" alt="" aria-hidden draggable={false} width={74} height={64} className="pointer-events-none absolute top-0 left-1/2 block max-w-none -translate-x-1/2" />
+      {/* 띠 밖으로 나간 달은 가린다. 움직임은 transform 으로만 하므로 스크롤되지 않는 clip 을 쓴다 */}
+      <div className="relative h-full overflow-clip">
+        <div
+          ref={track}
+          className={cn(
+            "flex h-full",
+            drag === null && "transition-transform duration-300 ease-out motion-reduce:transition-none",
+          )}
+          style={{ transform: `translateX(calc(${(2 - index) * (100 / CELLS)}% + ${drag?.dx ?? 0}px))` }}
+        >
+          {months.map((m, i) => (
+            <button
+              key={m}
+              type="button"
+              tabIndex={-1}
+              aria-pressed={i === index}
+              aria-label={label(m)}
+              onClick={() => onSelect(m)}
+              className={cn(
+                "flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center tracking-[-0.02em]",
+                i === active ? "text-[22px] leading-[32px] font-bold text-link-strong" : "text-[14px] leading-[20px] text-ink-2",
+              )}
+            >
+              {Number(m.slice(5, 7))}월
+            </button>
+          ))}
+          {variant === "home" && index === last && (
+            <span aria-hidden className="flex w-2/5 shrink-0 items-center justify-center t-tiny text-ink-2">
+              ← 이전 달
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

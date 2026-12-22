@@ -191,7 +191,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
                     {e.industryName}
                   </span>
                   <span className="mt-[9px] flex items-baseline gap-3">
-                    <span className="min-w-0 flex-1 t-item-md">{i === 0 ? <span className="hl-underline">{e.title}</span> : e.title}</span>
+                    <span className="min-w-0 flex-1 t-item-md">{e.title}</span>
                     <span aria-hidden className="shrink-0 t-item-lg text-ink-2">
                       ›
                     </span>

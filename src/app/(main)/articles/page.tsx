@@ -69,13 +69,13 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
             <p className="py-6 t-text text-ink-2">아직 기사가 없어요.</p>
           ) : (
             <ul>
-              {articles.map((a, i) => (
+              {articles.map((a) => (
                 <li key={a.id} className="border-b border-line">
                   <Link
                     href={`/articles/${a.id}?from=${encodeURIComponent(here)}`}
                     className="flex flex-col pt-[23px] pb-[13px] active:bg-surface"
                   >
-                    <span className="t-item-lg">{i === 0 ? <span className="hl-underline">{a.title}</span> : a.title}</span>
+                    <span className="t-item-lg">{a.title}</span>
                     {(a.fact ?? a.context) && (
                       <span className="mt-2 line-clamp-2 t-text">{a.fact ?? a.context}</span>
                     )}

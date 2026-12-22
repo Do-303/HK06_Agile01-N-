@@ -278,7 +278,7 @@ export function TitlePanel({
     <div className={cn("flex flex-col gap-6 bg-surface p-4 shadow-default", className)}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 t-heading-md tracking-[-0.01em]">
-          <span className="hl-underline">{title}</span>
+          {title}
         </h3>
         {count !== undefined && <span className="shrink-0 pt-1 t-label-md text-link">{count}</span>}
       </div>

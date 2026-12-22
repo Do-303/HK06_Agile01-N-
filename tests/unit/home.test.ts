@@ -8,7 +8,7 @@ import {
   eventsByMonth,
   homeHref,
   missedSince,
-  monthWindow,
+  monthIndexAfterDrag,
   onboardingHref,
   pickMonth,
   selectableMonths,
@@ -101,10 +101,16 @@ test("처음 달: 주소의 달 → 사건 있는 최근 달 → 마지막 달",
   assert.equal(pickMonth(months, [], null), "2026-03");
 });
 
-test("월 선택 다섯 칸: 끝에서는 빈칸", () => {
-  const months = ["2026-01", "2026-02", "2026-03"];
-  assert.deepEqual(monthWindow(months, "2026-03"), ["2026-01", "2026-02", "2026-03", null, null]);
-  assert.deepEqual(monthWindow(months, "2026-01"), [null, null, "2026-01", "2026-02", "2026-03"]);
+test("월 선택 밀기: 가까운 달에 맞추고 끝을 넘지 않는다", () => {
+  const at = (dx: number, index = 5) => monthIndexAfterDrag(index, dx, 70, 12);
+  assert.equal(at(10), 5); // 조금 움직이면 그대로
+  assert.equal(at(30), 4); // 짧게 튕기면 한 달
+  assert.equal(at(-30), 6);
+  assert.equal(at(150), 3); // 길게 밀면 여러 달
+  assert.equal(at(-220), 8);
+  assert.equal(at(400, 1), 0);
+  assert.equal(at(-400, 10), 11);
+  assert.equal(monthIndexAfterDrag(3, 0, 0, 12), 3); // 폭을 못 재도 안전
 });
 
 test("같은 흐름에 앞선 사건이 있으면 사건 변화, 아니면 새 사건", () => {
