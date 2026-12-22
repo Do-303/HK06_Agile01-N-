@@ -8,6 +8,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
 import { Chevron, DarkButtonLink, KeywordSearchLink, Rule, TitleRow } from "@/components/wf";
 import { TrackedLink } from "@/components/analytics/Analytics";
+import { track } from "@/lib/analytics";
 import { newsLink } from "@/features/timeline/newsLink";
 import { ScrollRestorer } from "./FlowClient";
 import { MonthStrip } from "./MonthStrip";
@@ -25,12 +26,17 @@ export interface IndustryHomeData {
   industryFromUrl: boolean;
   months: string[];
   initialMonth: string;
+  /** 더보기를 펼친 채로 돌아왔는지 (주소의 more=1) */
+  initialExpanded: boolean;
   byMonth: Record<string, MonthEvent[]>;
   updates: EventUpdate[];
 }
 
 /** 놓친 소식 카드는 앞의 몇 장만 넘겨 본다. 나머지는 '전체 보기'(05) */
 const CAROUSEL_MAX = 5;
+
+/** 월별 주요 뉴스는 처음에 3건만. 나머지는 '더보기' */
+const MONTH_NEWS_SHOWN = 3;
 
 /**
  * 관심 산업 홈 (와이어프레임 v2 03·04·08·13~16). 하단 탭 '산업 흐름'의 첫 화면.
@@ -58,6 +64,7 @@ export function IndustryHome({ data }: { data: IndustryHomeData }) {
 function Home({ data }: { data: IndustryHomeData }) {
   const { industry } = data;
   const [month, setMonth] = useState(data.initialMonth);
+  const [expanded, setExpanded] = useState(data.initialExpanded);
   // 방문 기록: undefined = 아직 안 읽음, null = 첫 방문(08)
   const [since, setSince] = useState<string | null | undefined>(undefined);
 
@@ -70,17 +77,42 @@ function Home({ data }: { data: IndustryHomeData }) {
 
   function selectMonth(m: string) {
     setMonth(m);
+    setExpanded(false);
     // 고른 달을 주소에 남긴다: 사건을 보고 돌아오면 같은 달·위치로 (15 '복귀 시 월과 위치 유지')
     const url = new URL(window.location.href);
     url.searchParams.set("month", m);
+    url.searchParams.delete("more");
+    window.history.replaceState(null, "", url);
+  }
+
+  function toggleMore() {
+    const open = !expanded;
+    if (open)
+      track("month_events_expand", {
+        industry_id: industry.id,
+        flow_year: year,
+        event_month: month,
+        hidden_count: hidden,
+        hidden_individual_count: hidden,
+      });
+    setExpanded(open);
+    // 주소가 바뀌면 저장해 둔 위치로 스크롤되므로 비운다
+    saveFlowPosition({ ...readFlowPosition(), path: "", scrollY: 0 });
+    // 펼친 상태도 주소에 남긴다: 기사를 보고 돌아와도 펼친 채로
+    const url = new URL(window.location.href);
+    url.searchParams.set("month", month);
+    if (open) url.searchParams.set("more", "1");
+    else url.searchParams.delete("more");
     window.history.replaceState(null, "", url);
   }
 
   const events = data.byMonth[month] ?? [];
+  const hidden = Math.max(0, events.length - MONTH_NEWS_SHOWN);
+  const shown = expanded ? events : events.slice(0, MONTH_NEWS_SHOWN);
   const n = Number(month.slice(5, 7));
   const year = month.slice(0, 4);
   // 기사·사건을 보고 돌아올 주소 (15 '복귀 시 월과 위치 유지')
-  const here = `/timeline?${new URLSearchParams({ industry: industry.id, month }).toString()}`;
+  const here = `/timeline?${new URLSearchParams({ industry: industry.id, month, ...(expanded ? { more: "1" } : {}) }).toString()}`;
 
   return (
     <>
@@ -129,8 +161,8 @@ function Home({ data }: { data: IndustryHomeData }) {
               </DarkButtonLink>
             </div>
           ) : (
-            <ol onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}>
-              {events.map((e, i) => (
+            <ol id="monthly-news" onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}>
+              {shown.map((e, i) => (
                 <li key={e.id} className="border-b border-line">
                   {/* 한 줄 (이동준 MVP 관심 산업 홈): 날짜 12 · 제목 14 굵게 · 아래 설명 11 · › */}
                   <TrackedLink
@@ -149,6 +181,20 @@ function Home({ data }: { data: IndustryHomeData }) {
                 </li>
               ))}
             </ol>
+          )}
+          {hidden > 0 && (
+            <div className="flex justify-center pt-3">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls="monthly-news"
+                onClick={toggleMore}
+                className="touch-48 flex h-8 items-center gap-1 rounded-full bg-surface px-4 t-small font-bold text-ink-2 active:bg-neutral-300"
+              >
+                {expanded ? "접기" : "더보기"}
+                <span aria-hidden>{expanded ? "−" : "+"}</span>
+              </button>
+            </div>
           )}
         </section>
         <div className="h-6" />
