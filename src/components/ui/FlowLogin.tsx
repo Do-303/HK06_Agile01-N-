@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { signIn, useSession, type Provider } from "@/store/session";
+import { readPrefs } from "@/store/prefs";
+
+const EVENT = "trandig:flow-login";
+
+/** 로그인하지 않은 사용자가 산업 흐름으로 가려 할 때 02 로그인 안내를 연다. next: 로그인 후 갈 주소 */
+export function openFlowLogin(next = "/timeline") {
+  window.dispatchEvent(new CustomEvent<string>(EVENT, { detail: next }));
+}
+
+/** 로그인 후 갈 곳: 관심 산업이 없으면 20 관심 산업 설정(최초 저장 → 08), 있으면 원래 가려던 산업 흐름(03) */
+export function afterLoginPath(next: string) {
+  return readPrefs().subscriptions.length === 0 ? "/onboarding" : next;
+}
+
+/**
+ * 02 로그인 안내 (와이어프레임 v2). 화면 위에 어두운 막(#222 32%)과 가운데 흰 카드(반경 18).
+ * 버튼은 목업: 누르면 로그인한 것으로 본다. '취소하고 계속 읽기'는 보던 화면(01)에 머문다.
+ * 레이아웃에 하나만 둔다.
+ */
+export function FlowLoginHost() {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const show = (e: Event) => setNext((e as CustomEvent<string>).detail || "/timeline");
+    window.addEventListener(EVENT, show);
+    return () => window.removeEventListener(EVENT, show);
+  }, []);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (next && !d.open) d.showModal();
+    if (!next && d.open) d.close();
+  }, [next]);
+
+  function login(provider: Provider) {
+    const target = next ?? "/timeline";
+    signIn(provider);
+    setNext(null);
+    router.push(afterLoginPath(target));
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={() => setNext(null)}
+      onClick={(e) => {
+        if (e.target === ref.current) setNext(null);
+      }}
+      aria-labelledby="flow-login-title"
+      className="m-auto w-[calc(100%-28px)] max-w-[332px] rounded-[18px] bg-paper p-0 text-ink backdrop:bg-[#222]/32"
+    >
+      <div className="flex flex-col px-[21px] pt-[29px] pb-[42px]">
+        <h2 id="flow-login-title" className="px-0.5 t-card">
+          산업 흐름을 보려면 로그인하세요
+        </h2>
+        <p className="mt-[21px] px-0.5 t-text text-ink-2">로그인 후 선택한 산업으로 이어져요.</p>
+        <div className="mt-[47px] flex flex-col gap-4">
+          <LoginButton dark onClick={() => login("kakao")}>
+            카카오로 시작하기
+          </LoginButton>
+          <LoginButton onClick={() => login("google")}>Google로 시작하기</LoginButton>
+          <LoginButton onClick={() => login("email")}>이메일로 시작하기</LoginButton>
+        </div>
+        <button
+          type="button"
+          onClick={() => setNext(null)}
+          className="touch-48 mt-[47px] self-center t-text font-bold active:opacity-60"
+        >
+          취소하고 계속 읽기
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function LoginButton({ dark = false, onClick, children }: { dark?: boolean; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={
+        dark
+          ? "h-[50px] w-full rounded-[9px] bg-inverse t-item text-white active:bg-action-pressed"
+          : "h-[50px] w-full rounded-[9px] bg-surface t-item text-ink active:bg-neutral-300"
+      }
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * 산업 흐름 화면은 로그인한 사람만 본다. 아니면 01 전체 기사로 돌려보내고 02 로그인 안내를 띄운다.
+ * 돌려주는 값: 화면을 그려도 되는지 (세션을 읽기 전·비회원이면 false)
+ */
+export function useMemberOnly(next: string): boolean {
+  const session = useSession();
+  const router = useRouter();
+  const member = session?.mode === "member";
+  useEffect(() => {
+    if (session === undefined || member) return;
+    router.replace("/articles");
+    openFlowLogin(next);
+  }, [session, member, router, next]);
+  return member;
+}

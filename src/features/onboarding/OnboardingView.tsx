@@ -51,7 +51,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
 
   return (
     <>
-      <TopBar back={{ href: "/home", label: "홈" }} />
+      <TopBar back={{ href: "/my", label: "내 설정" }} />
       <main className="flex flex-1 flex-col px-5 pt-4 pb-8">
         <h1 className="mt-2 t-heading-sm">관심 산업을 골라주세요</h1>
         <p className="mt-1 t-body-sm text-ink-2">

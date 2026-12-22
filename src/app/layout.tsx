@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Script from "next/script";
 import "./globals.css";
 import { LoginPromptHost } from "@/components/ui/LoginPrompt";
+import { FlowLoginHost } from "@/components/ui/FlowLogin";
 import { StorageWarning } from "@/components/layout/AppShellClient";
 import { SelectionGuard } from "@/components/analytics/Analytics";
 import { gtmId } from "@/lib/gtm";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5f5f3",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,10 +24,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
       <head>
-        {/* 본문 글꼴 Pretendard. 불러오지 못하면 시스템 글꼴을 쓴다 */}
+        {/* 글꼴 Noto Sans KR (와이어프레임 v2). 불러오지 못하면 시스템 글꼴을 쓴다 */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* 앱 라우터의 루트 레이아웃이라 모든 화면에 실린다 (pages/_document 규칙은 해당 없음) */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap"
         />
         {/*
           GA4·GTM (TRANDIG-GA4-GTM-설치계획서). GTM_ID 가 없으면 싣지 않는다.
@@ -51,9 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             />
           </noscript>
         )}
-        {/* 기준 화면 390×844. PC 에서는 가운데 390px 모바일 화면으로 보인다 */}
+        {/* 기준 화면 360×870 (와이어프레임). PC 에서는 가운데 393px 모바일 화면으로 보인다 */}
         <div className="mx-auto flex min-h-dvh w-full max-w-[393px] flex-col bg-paper">{children}</div>
         <LoginPromptHost />
+        <FlowLoginHost />
         <StorageWarning />
         <Suspense fallback={null}>
           <SelectionGuard />
