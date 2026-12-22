@@ -10,6 +10,7 @@ import { TrackedLink } from "@/components/analytics/Analytics";
 import { track } from "@/lib/analytics";
 import { newsLink } from "@/features/timeline/newsLink";
 import { ScrollRestorer } from "./FlowClient";
+import { useDragScroll } from "@/components/ui/useDragScroll";
 import { MonthStrip } from "./MonthStrip";
 import { NewsAlert, type NewsAlertItem } from "./NewsAlert";
 import { cn } from "@/lib/utils";
@@ -371,6 +372,7 @@ function Dot() {
 function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
   const ref = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
+  const drag = useDragScroll<HTMLUListElement>();
 
   function onScroll() {
     const el = ref.current;
@@ -384,8 +386,9 @@ function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
       <ul
         ref={ref}
         onScroll={onScroll}
+        {...drag}
         aria-label="놓친 소식"
-        className="-mr-5 flex snap-x snap-mandatory gap-[14px] overflow-x-auto pr-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mr-5 flex snap-x snap-mandatory gap-[14px] overflow-x-auto pr-5 pb-2 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {cards.map((c, i) => (
           <li

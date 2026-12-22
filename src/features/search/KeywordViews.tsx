@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useDragScroll } from "@/components/ui/useDragScroll";
 import { WfSheet } from "@/components/WfSheet";
 import { darkButtonClass, grayButtonClass, Rule } from "@/components/wf";
 import { TrackedLink } from "@/components/analytics/Analytics";
@@ -227,8 +228,9 @@ export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" 
     { id: null, name: "전체 산업" },
     ...ids.flatMap((id) => data.industries.filter((i) => i.id === id)),
   ];
+  const drag = useDragScroll<HTMLUListElement>();
   return (
-    <ul aria-label="검색 범위" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul aria-label="검색 범위" {...drag} className="-mx-5 flex gap-2 overflow-x-auto px-5 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {chips.map((c) => {
         const on = (c.id ?? null) === data.scope;
         return (

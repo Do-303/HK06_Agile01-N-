@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Bot } from "lucide-react";
+import { useDragScroll } from "@/components/ui/useDragScroll";
 import { Chevron } from "@/components/wf";
 import { briefingHref } from "@/lib/briefing";
 
@@ -20,6 +21,7 @@ export interface NewsAlertItem {
  */
 export function NewsAlert({ industryId, items }: { industryId: string; items: NewsAlertItem[] }) {
   const [open, setOpen] = useState(true);
+  const drag = useDragScroll<HTMLUListElement>();
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="news-alert-title" className="pb-4">
@@ -41,7 +43,8 @@ export function NewsAlert({ industryId, items }: { industryId: string; items: Ne
       <ul
         id="news-alert"
         hidden={!open}
-        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&[hidden]]:hidden [&::-webkit-scrollbar]:hidden"
+        {...drag}
+        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 select-none [scrollbar-width:none] [&[hidden]]:hidden [&::-webkit-scrollbar]:hidden"
       >
         {items.map((a, i) => (
           <li key={a.id} className={items.length > 1 ? "w-[264px] shrink-0 snap-start" : "w-full"}>
