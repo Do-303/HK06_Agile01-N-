@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WfSheet } from "@/components/WfSheet";
@@ -31,6 +31,8 @@ export interface KeywordEventLite {
 
 export interface KeywordSummaryData {
   query: string;
+  /** 검색 범위 이름 ('전체 산업' 또는 산업 이름) */
+  scopeName: string;
   /** '검색 결과 전체' 또는 '최근 사건 5건' (요약에 넣은 범위) */
   scopeText: string;
   /** 요약에 넣은 사건의 기간 '2026년 9월~12월' */
@@ -48,12 +50,15 @@ export function KeywordForm({
   initial,
   withButton,
   scope = null,
+  between,
 }: {
   industryId: string;
   initial: string;
   withButton: boolean;
   /** 검색 범위 (null = 전체 산업). 새 검색어에도 유지 */
   scope?: string | null;
+  /** 검색칸과 안내 사이에 넣을 것 (07-A 범위 칩) */
+  between?: ReactNode;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
@@ -92,6 +97,7 @@ export function KeywordForm({
           </button>
         )}
       </div>
+      {between}
       {withButton && (
         <>
           <p className="mt-[30px] t-text text-ink-2">사건명, 기업명 또는 키워드를 입력하세요.</p>
@@ -372,12 +378,13 @@ export function KeywordSummary({ data }: { data: KeywordSummaryData }) {
           <span aria-hidden>↑&nbsp;&nbsp;&nbsp;</span>키워드 전체 흐름 AI 요약
         </button>
       </div>
-      <WfSheet open={open} onClose={() => setOpen(false)} title="키워드 AI 요약" closeText="닫고 검색 결과로 돌아가기">
-        <p className="mt-[11px] text-[23px] leading-[34px] font-bold tracking-[-0.02em]">{data.query}</p>
-        <p className="mt-2 t-small text-ink-2">
-          {data.scopeText}
+      <WfSheet open={open} onClose={() => setOpen(false)} title={`${data.query} 전체 요약`} closeText="닫고 검색 결과로 돌아가기">
+        <p className="mt-3 t-small text-ink-2">
+          {data.scopeName}
           <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
           {data.rangeText}
+          <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
+          {data.scopeText}
         </p>
         <Rule className="mt-[19px]" />
         <div className="mt-5 flex flex-col gap-1 t-text">

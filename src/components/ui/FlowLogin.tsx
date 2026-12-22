@@ -7,9 +7,32 @@ import { readPrefs } from "@/store/prefs";
 
 const EVENT = "trandig:flow-login";
 
+/** 로그인 안내 문구와 로그인 후 할 일 */
+interface LoginRequest {
+  /** 로그인 후 갈 주소. onLogin 이 있으면 이동하지 않고 지금 화면에 머문다 */
+  next: string;
+  title: string;
+  description: string;
+  onLogin?: () => void;
+}
+
 /** 로그인하지 않은 사용자가 산업 흐름으로 가려 할 때 02 로그인 안내를 연다. next: 로그인 후 갈 주소 */
 export function openFlowLogin(next = "/timeline") {
-  window.dispatchEvent(new CustomEvent<string>(EVENT, { detail: next }));
+  openLogin({ next, title: "산업 흐름을 보려면 로그인하세요", description: "로그인 후 선택한 산업으로 이어져요." });
+}
+
+/** 18-A 비로그인 스크랩: 로그인하면 이 화면에 머문 채 바로 저장한다(onSave) */
+export function openScrapLogin(onSave: () => void) {
+  openLogin({
+    next: "",
+    title: "이 기사를 저장하려면 로그인하세요",
+    description: "로그인하면 이 기사가 바로 저장돼요.",
+    onLogin: onSave,
+  });
+}
+
+function openLogin(req: LoginRequest) {
+  window.dispatchEvent(new CustomEvent<LoginRequest>(EVENT, { detail: req }));
 }
 
 /** 로그인 후 갈 곳: 관심 산업이 없으면 20 관심 산업 설정(최초 저장 → 08), 있으면 원래 가려던 산업 흐름(03) */
@@ -24,11 +47,11 @@ export function afterLoginPath(next: string) {
  */
 export function FlowLoginHost() {
   const ref = useRef<HTMLDialogElement>(null);
-  const [next, setNext] = useState<string | null>(null);
+  const [next, setNext] = useState<LoginRequest | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const show = (e: Event) => setNext((e as CustomEvent<string>).detail || "/timeline");
+    const show = (e: Event) => setNext((e as CustomEvent<LoginRequest>).detail);
     window.addEventListener(EVENT, show);
     return () => window.removeEventListener(EVENT, show);
   }, []);
@@ -54,10 +77,11 @@ export function FlowLoginHost() {
   }, [next]);
 
   function login(provider: Provider) {
-    const target = next ?? "/timeline";
+    const req = next;
     signIn(provider);
     setNext(null);
-    router.push(afterLoginPath(target));
+    if (req?.onLogin) req.onLogin();
+    else router.push(afterLoginPath(req?.next || "/timeline"));
   }
 
   return (
@@ -78,9 +102,9 @@ export function FlowLoginHost() {
     >
       <div className="flex flex-col px-[21px] pt-[29px] pb-[42px]">
         <h2 id="flow-login-title" className="px-0.5 t-card">
-          산업 흐름을 보려면 로그인하세요
+          {next?.title}
         </h2>
-        <p className="mt-[21px] px-0.5 t-text text-ink-2">로그인 후 선택한 산업으로 이어져요.</p>
+        <p className="mt-[21px] px-0.5 t-text text-ink-2">{next?.description}</p>
         <div className="mt-[47px] flex flex-col gap-4">
           <LoginButton dark onClick={() => login("kakao")}>
             카카오로 시작하기

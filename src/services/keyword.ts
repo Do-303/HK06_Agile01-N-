@@ -32,6 +32,7 @@ export async function keywordResult(query: string, industryId: string | null, re
   const summary: KeywordSummaryData | null = events.length
     ? {
         query,
+        scopeName: industryId ? nameOf(industryId) : "전체 산업",
         scopeText: s.lines.length < events.length ? `최근 사건 ${s.lines.length}건` : "검색 결과 전체",
         rangeText: rangeLabel(s.lines.map((l) => l.month)),
         lines: s.lines,

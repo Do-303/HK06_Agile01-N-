@@ -34,7 +34,11 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   const industry = (await getIndustry(one(sp.industry) || "semiconductor")) ?? (await getIndustry("semiconductor"));
   if (!industry) return null;
   const home = `/timeline?industry=${encodeURIComponent(industry.id)}`;
-  const here = searchHref(industry.id, q || undefined);
+  // 검색 범위: 주소에 scope(산업)가 있으면 그 산업만, 없으면 전체 산업 (이동준 MVP 'AI와 자동차를 함께 검색하기')
+  const industries = await listIndustries();
+  const scope = industries.some((i) => i.id === one(sp.scope)) ? one(sp.scope) : null;
+  const here = searchHref(industry.id, q || undefined, undefined, scope);
+  const chipData = { industryId: industry.id, query: q, scope, industries: industries.map((i) => ({ id: i.id, name: i.name })) };
 
   if (!q) {
     return (
@@ -49,7 +53,17 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
           }
         />
         <main className="flex flex-1 flex-col px-5 pt-[21px]">
-          <KeywordForm industryId={industry.id} initial="" withButton />
+          <KeywordForm
+            industryId={industry.id}
+            initial=""
+            withButton
+            scope={scope}
+            between={
+              <div className="mt-[17px]">
+                <ScopeChips data={chipData} />
+              </div>
+            }
+          />
           <h2 className="mt-[55px] pb-4 t-item-lg">검색할 수 있는 내용</h2>
           <Rule />
           <p className="mt-[27px] t-text text-ink-2">
@@ -62,13 +76,9 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
     );
   }
 
-  // 검색 범위: 주소에 scope(산업)가 있으면 그 산업만, 없으면 전체 산업 (이동준 MVP 'AI와 자동차를 함께 검색하기')
-  const industries = await listIndustries();
-  const scope = industries.some((i) => i.id === one(sp.scope)) ? one(sp.scope) : null;
   const r = await keywordResult(q, scope, monthParam(one(sp.month) || null) ?? null);
   // 로그인 후 돌아올 주소: 보던 달·범위까지
   const resultHere = searchHref(industry.id, q, r.initialMonth ?? undefined, scope);
-  const chipData = { industryId: industry.id, query: q, scope, industries: industries.map((i) => ({ id: i.id, name: i.name })) };
 
   return (
     <MemberOnly next={resultHere}>

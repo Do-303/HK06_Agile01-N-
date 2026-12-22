@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
 import "./globals.css";
-import { LoginPromptHost } from "@/components/ui/LoginPrompt";
 import { FlowLoginHost } from "@/components/ui/FlowLogin";
 import { StorageWarning } from "@/components/layout/AppShellClient";
 import { SelectionGuard } from "@/components/analytics/Analytics";
@@ -58,7 +57,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         )}
         {/* 기준 화면 360×870 (와이어프레임). PC 에서는 가운데 393px 모바일 화면으로 보인다 */}
         <div className="mx-auto flex min-h-dvh w-full max-w-[393px] flex-col bg-paper">{children}</div>
-        <LoginPromptHost />
         <FlowLoginHost />
         <StorageWarning />
         <Suspense fallback={null}>

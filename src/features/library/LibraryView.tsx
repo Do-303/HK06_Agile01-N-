@@ -3,20 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { WfSheet } from "@/components/WfSheet";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { DarkButtonLink, Rule, darkButtonClass, grayButtonClass } from "@/components/wf";
-import { formatDate, normalizeQuery } from "@/lib/flow";
+import { DarkButtonLink, darkButtonClass, grayButtonClass } from "@/components/wf";
+import { normalizeQuery } from "@/lib/flow";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import {
   SCRAP_KIND_TEXT,
   createFolder,
   deleteFolder,
-  moveScrap,
-  removeScrap,
   renameFolder,
-  setMemo,
   useLibrary,
   type Folder,
   type Scrap,
@@ -26,7 +22,7 @@ import {
 export type EventStates = Record<string, { status: "published" | "withdrawn" | "corrected"; correctionNote: string | null }>;
 
 /** 폴더에 넣지 않은 스크랩이 모이는 곳의 이름 */
-const DEFAULT_FOLDER = "기본 보관함";
+export const DEFAULT_FOLDER = "기본 보관함";
 
 /** 보관함 (이동준 MVP '보관함', 원본 22): 저장한 기사·사건·단계를 메모 없이도 다시 찾는다 */
 export function LibraryView({ eventStates }: { eventStates: EventStates }) {
@@ -80,7 +76,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const [newestFirst, setNewestFirst] = useState(true);
   const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "folders" | "manage">(null);
   const [folderName, setFolderName] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
 
   const activeFolder = folders.find((f) => f.id === filter) ?? null;
   const folderLabel = filter === "all" ? "모든 폴더" : filter === "none" ? DEFAULT_FOLDER : (activeFolder?.name ?? "모든 폴더");
@@ -90,7 +85,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
     .filter((s) => tab === "all" || s.memo.trim().length > 0)
     .filter((s) => !q || [s.title, s.body, s.meta, s.memo].join(" ").toLowerCase().includes(q))
     .sort((a, b) => (newestFirst ? b.savedAt.localeCompare(a.savedAt) : a.savedAt.localeCompare(b.savedAt)));
-  const opened = scraps.find((s) => s.id === openId) ?? null;
   const folderOf = (s: Scrap) => folders.find((f) => f.id === s.folderId)?.name ?? DEFAULT_FOLDER;
 
   return (
@@ -184,12 +178,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               const date = itemDate(s);
               return (
                 <li key={s.id} className="border-b border-line">
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(s.id)}
-                    aria-haspopup="dialog"
-                    className="flex w-full flex-col pt-[33px] pb-[19px] text-left active:bg-surface"
-                  >
+                  <Link href={`/library/${s.id}`} className="flex w-full flex-col pt-[33px] pb-[19px] text-left active:bg-surface">
                     <span className="flex w-full items-baseline justify-between gap-3">
                       <span className="t-small text-ink-2">
                         {SCRAP_KIND_TEXT[s.kind]}
@@ -212,7 +201,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                       <span aria-hidden>&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;</span>
                       {s.memo.trim() || "메모 없음"}
                     </span>
-                  </button>
+                  </Link>
                 </li>
               );
             })}
@@ -366,129 +355,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </div>
       </BottomSheet>
 
-      {/* 저장 자료 상세 (원본 23 의 메모·폴더 이동·삭제를 시트로) */}
-      {opened && (
-        <ScrapSheet
-          key={opened.id}
-          scrap={opened}
-          folders={folders}
-          state={opened.eventId ? eventStates[opened.eventId] : undefined}
-          onClose={() => setOpenId(null)}
-        />
-      )}
     </>
-  );
-}
-
-function ScrapSheet({
-  scrap,
-  folders,
-  state,
-  onClose,
-}: {
-  scrap: Scrap;
-  folders: Folder[];
-  state: EventStates[string] | undefined;
-  onClose: () => void;
-}) {
-  const [memo, setMemoText] = useState(scrap.memo);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const eventGone = scrap.eventId !== null && (state === undefined || state.status === "withdrawn");
-  const target = scrap.articleId
-    ? { href: `/articles/${scrap.articleId}?from=${encodeURIComponent("/library")}`, label: "기사 보기" }
-    : scrap.eventId && !eventGone
-      ? { href: `/events/${scrap.eventId}`, label: "현재 사건 상세 보기" }
-      : null;
-
-  function close() {
-    if (memo !== scrap.memo) setMemo(scrap.id, memo);
-    onClose();
-  }
-
-  return (
-    <WfSheet open onClose={close} title="저장 자료" closeText="닫기">
-      <p className="mt-3 t-small text-ink-2">
-        {SCRAP_KIND_TEXT[scrap.kind]}
-        <span aria-hidden>&nbsp;&nbsp;·&nbsp;&nbsp;</span>저장 당시 {formatDate(scrap.savedAt.slice(0, 10))}
-        {scrap.aiSummary && " · AI 요약"}
-      </p>
-      <p className="mt-2 t-card">{scrap.title}</p>
-      {scrap.body && <p className="mt-2 t-text">{scrap.body}</p>}
-      {scrap.meta && (
-        <p className="mt-2 t-small text-ink-2">
-          {scrap.meta}
-          {scrap.sources.length > 0 && ` · ${scrap.sources.map((n) => `[${n}]`).join("")}`}
-        </p>
-      )}
-      {eventGone && <p className="mt-3 rounded-md bg-surface p-3 t-small">저장한 사건이 흐름에서 내려갔어요. 저장한 내용은 그대로 남아 있어요.</p>}
-      {state?.status === "corrected" && (
-        <p className="mt-3 rounded-md bg-surface p-3 t-small">저장한 뒤 사건이 정정되었어요. {state.correctionNote}</p>
-      )}
-
-      <Rule className="mt-5" />
-      <label className="mt-4 flex items-center justify-between gap-3">
-        <span className="t-item">폴더</span>
-        <select
-          value={scrap.folderId ?? ""}
-          onChange={(e) => moveScrap(scrap.id, e.target.value || null)}
-          className="h-11 min-w-0 rounded-md bg-surface px-2 t-text"
-        >
-          <option value="">{DEFAULT_FOLDER}</option>
-          {folders.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="mt-4 flex flex-col gap-2">
-        <span className="t-item">내 메모</span>
-        <textarea
-          value={memo}
-          maxLength={1000}
-          rows={3}
-          onChange={(e) => setMemoText(e.target.value)}
-          onBlur={() => memo !== scrap.memo && setMemo(scrap.id, memo)}
-          placeholder="면접에서 쓸 포인트를 적어 두세요"
-          className="rounded-[9px] bg-surface p-3 t-text outline-none focus-visible:ring-2 focus-visible:ring-ink"
-        />
-      </label>
-
-      <div className="mt-5 flex items-center justify-between gap-3">
-        {target ? (
-          <Link href={target.href} onClick={close} className="touch-48 t-item active:opacity-60">
-            {target.label} <span aria-hidden>&nbsp;›</span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {confirmDelete ? (
-          <span className="flex items-center gap-3">
-            <button type="button" onClick={() => setConfirmDelete(false)} className="touch-48 t-small font-bold text-ink-2">
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                removeScrap(scrap.id);
-                onClose();
-              }}
-              className="touch-48 t-small font-bold"
-            >
-              삭제할게요
-            </button>
-          </span>
-        ) : (
-          <button type="button" onClick={() => setConfirmDelete(true)} className="touch-48 t-small font-bold text-ink-2">
-            스크랩 삭제
-          </button>
-        )}
-      </div>
-      {scrap.url && (
-        <a href={scrap.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex t-small font-bold text-ink-2">
-          원문 ↗<span className="sr-only">(새 창)</span>
-        </a>
-      )}
-    </WfSheet>
   );
 }
