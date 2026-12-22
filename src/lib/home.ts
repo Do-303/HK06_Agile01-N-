@@ -98,9 +98,9 @@ export function eventUpdates(events: IssueEvent[]): EventUpdate[] {
     .sort((a, b) => b.changedAt.localeCompare(a.changedAt) || a.id.localeCompare(b.id));
 }
 
-/** since(YYYY-MM-DD) 이후에 바뀐 사건만 (그날은 포함하지 않는다: 그날 이미 봤다) */
-export function updatesSince(updates: EventUpdate[], since: string): EventUpdate[] {
-  return updates.filter((u) => u.changedAt > since);
+/** since(YYYY-MM-DD) 이후, today 까지 바뀐 사건만 (since 그날은 이미 봤으니 뺀다. 오늘 뒤의 날짜는 아직 일어나지 않은 일) */
+export function updatesSince(updates: EventUpdate[], since: string, today?: string): EventUpdate[] {
+  return updates.filter((u) => u.changedAt > since && (!today || u.changedAt <= today));
 }
 
 /** 오늘에서 days 일 전 YYYY-MM-DD */

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { ScreenView } from "@/components/analytics/Analytics";
+import { IfMember } from "@/components/ui/FlowLogin";
 import { MissedView } from "@/features/timeline/MissedView";
 import { eventUpdates } from "@/lib/home";
 import { getDataset } from "@/services/dataset";
@@ -28,7 +29,9 @@ async function Content({ searchParams }: Pick<PageProps<"/missed">, "searchParam
   const updates = eventUpdates(ds.events.filter((e) => e.industryId === industry.id));
   return (
     <>
-      <ScreenView type="missed" industryId={industry.id} />
+      <IfMember>
+        <ScreenView type="missed" industryId={industry.id} />
+      </IfMember>
       <MissedView industry={industry} updates={updates} />
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
@@ -26,6 +26,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
   const [period, setPeriod] = useState<Period>("last");
   const [tab, setTab] = useState<Tab>("all");
   const [picking, setPicking] = useState(false);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const t = localToday();
@@ -46,7 +47,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
   ];
   const current = options.find((o) => o.id === period) ?? options[0];
   const cutoff = period === "last" && since ? since : daysBefore(today, period === "30" ? 30 : 7);
-  const list = updatesSince(updates, cutoff);
+  const list = updatesSince(updates, cutoff, today);
   const fresh = list.filter((u) => u.kind === "new").length;
   const changed = list.length - fresh;
   const shown = tab === "all" ? list : list.filter((u) => u.kind === tab);
@@ -57,6 +58,20 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
     { id: "new", label: "새 사건", count: fresh },
     { id: "status", label: "상태 변화", count: changed },
   ];
+
+  // WAI-ARIA 탭: 방향키·Home·End 로 이동하며 바로 고른다
+  function onTabKey(e: KeyboardEvent<HTMLDivElement>) {
+    const i = tabs.findIndex((t) => t.id === tab);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(tabs[next].id);
+    tabRefs.current[tabs[next].id]?.focus();
+  }
 
   return (
     <>
@@ -72,7 +87,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
       </header>
 
       <main className="flex flex-1 flex-col px-5">
-        <div role="tablist" aria-label="유형" className="flex gap-[27px] border-b border-line pt-[19px]">
+        <div role="tablist" aria-label="유형" onKeyDown={onTabKey} className="flex gap-[27px] border-b border-line pt-[19px]">
           {tabs.map((t) => {
             const on = t.id === tab;
             return (
@@ -80,7 +95,11 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
                 key={t.id}
                 type="button"
                 role="tab"
+                ref={(el) => {
+                  tabRefs.current[t.id] = el;
+                }}
                 aria-selected={on}
+                tabIndex={on ? 0 : -1}
                 onClick={() => setTab(t.id)}
                 className={cn("relative pb-[14px] t-text", on ? "font-bold text-ink" : "text-ink-2")}
               >

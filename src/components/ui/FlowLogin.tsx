@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession, type Provider } from "@/store/session";
 import { readPrefs } from "@/store/prefs";
@@ -111,4 +111,14 @@ export function useMemberOnly(next: string): boolean {
     openFlowLogin(next);
   }, [session, member, router, next]);
   return member;
+}
+
+/** 회원일 때만 children 을 그린다 (서버 화면을 감싸는 용도). 아니면 01 + 02 로그인 안내 */
+export function MemberOnly({ next, children }: { next: string; children: ReactNode }) {
+  return useMemberOnly(next) ? <>{children}</> : null;
+}
+
+/** 회원일 때만 children 을 그린다. 돌려보내기는 하지 않는다 (같은 화면의 다른 부분이 이미 useMemberOnly 를 쓸 때. 예: 화면 조회 측정) */
+export function IfMember({ children }: { children: ReactNode }) {
+  return useSession()?.mode === "member" ? <>{children}</> : null;
 }

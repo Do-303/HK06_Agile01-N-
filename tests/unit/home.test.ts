@@ -74,6 +74,8 @@ test("같은 흐름에 앞선 사건이 있으면 상태 변화, 아니면 새 �
     ],
   );
   assert.deepEqual(updatesSince(list, "2026-12-15").map((u) => u.id), ["now"]);
+  // 오늘 뒤의 날짜는 넣지 않는다
+  assert.deepEqual(updatesSince(list, "2026-09-01", "2026-12-16").map((u) => u.id), ["other", "start"]);
 });
 
 test("방문 기록: 첫 방문 → 다음 날 방문 → 같은 날 다시", () => {

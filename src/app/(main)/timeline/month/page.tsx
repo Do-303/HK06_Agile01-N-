@@ -6,6 +6,7 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar, headerAsideClass } from "@/components/layout/TopBar";
 import { DarkButtonLink, Rule, SearchIconLink } from "@/components/wf";
 import { ScreenView } from "@/components/analytics/Analytics";
+import { MemberOnly } from "@/components/ui/FlowLogin";
 import { eventMonth, PERIOD_END, PERIOD_START } from "@/lib/flow";
 import { shortDate } from "@/lib/home";
 import { monthParam } from "@/lib/http";
@@ -48,8 +49,9 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
   const here = `/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}${oldFirst ? "&sort=old" : ""}`;
   const sortHref = `/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}${oldFirst ? "" : "&sort=old"}`;
 
+  // 산업 흐름 화면이라 회원만 본다 (비회원은 01 + 02 로그인 안내)
   return (
-    <>
+    <MemberOnly next={here}>
       <ScreenView type="month_articles" industryId={industry.id} flowYear={month.slice(0, 4)} />
       <TopBar
         back={{ href: home, label: `${n}월 기사 모아보기` }}
@@ -102,6 +104,6 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
       <div className="fixed inset-x-0 above-tabbar z-20 mx-auto w-full max-w-[393px] bg-paper px-5 pt-2 pb-[26px]">
         <DarkButtonLink href={home}>다른 달 선택하기</DarkButtonLink>
       </div>
-    </>
+    </MemberOnly>
   );
 }

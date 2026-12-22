@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { io } from "next/cache";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { ScreenView } from "@/components/analytics/Analytics";
+import { IfMember } from "@/components/ui/FlowLogin";
 import { IndustryHome } from "@/features/timeline/IndustryHome";
 import { eventUpdates, eventsByMonth, pickMonth, selectableMonths } from "@/lib/home";
 import { seoulToday } from "@/lib/today";
@@ -42,7 +43,10 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
 
   return (
     <>
-      <ScreenView type="timeline" industryId={industry.id} flowYear={initialMonth.slice(0, 4)} />
+      {/* 비회원은 01 로 돌아가므로 이 화면 조회를 세지 않는다 */}
+      <IfMember>
+        <ScreenView type="timeline" industryId={industry.id} flowYear={initialMonth.slice(0, 4)} />
+      </IfMember>
       <IndustryHome
         data={{
           industry,

@@ -96,7 +96,7 @@ function Home({ data }: { data: IndustryHomeData }) {
         ) : since === null ? (
           <FirstVisit />
         ) : (
-          <Missed industryId={industry.id} since={since} updates={updatesSince(data.updates, since)} />
+          <Missed industryId={industry.id} since={since} updates={updatesSince(data.updates, since, localToday())} />
         )}
 
         <Rule />
