@@ -13,12 +13,12 @@
 | 데이터베이스 | Supabase (PostgREST, `@supabase/supabase-js`) | 앱 서버(읽기), 팀원 PC 스크립트(쓰기) | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`(스크립트만) |
 | AI 요약 | Google Gemini API `generateContent` | 팀원 PC 스크립트(미리 만들기), 앱 서버(예비) | `GEMINI_API_KEY`, `GEMINI_MODEL`(선택), `GEMINI_API_BASE`(선택) |
 | 글꼴 | jsDelivr CDN (Pretendard) | 브라우저 | 없음 |
+| 이용 통계 | Google 태그 관리자·GA4 (`ga4-gtm-tracking-plan.md`) | 브라우저 | `GTM_ID`(없으면 꺼짐) |
 
 실제 연동이 **없는** 것:
 
 - **로그인:** 카카오·Google·이메일 버튼은 목업입니다. 외부 인증 API를 부르지 않고, 로그인 상태는 브라우저 sessionStorage 에만 둡니다 (`src/store/session.ts`).
 - **관심 산업·보관함:** 서버 API 없이 브라우저 localStorage 에 저장합니다.
-- **GA4·GTM:** 계획 문서만 있고 아직 붙이지 않았습니다 (`ga4-gtm-tracking-plan.md`).
 
 ## 1. 우리 앱 API (Next.js Route Handler)
 
