@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Newspaper, RouteArrowRight, ShoppingBag, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { openFlowLogin } from "@/components/ui/FlowLogin";
 import { useSession } from "@/store/session";
 
 type TabId = "articles" | "flow" | "library" | "my";
 
-const TABS: { id: TabId; label: string; href: string }[] = [
-  { id: "articles", label: "전체 기사", href: "/articles" },
-  { id: "flow", label: "월별 뉴스", href: "/timeline" },
-  { id: "library", label: "보관함", href: "/library" },
-  { id: "my", label: "내 설정", href: "/my" },
+const TABS: { id: TabId; label: string; href: string; icon: LucideIcon }[] = [
+  { id: "articles", label: "전체 기사", href: "/articles", icon: Newspaper },
+  { id: "flow", label: "월별 뉴스", href: "/timeline", icon: RouteArrowRight },
+  { id: "library", label: "보관함", href: "/library", icon: ShoppingBag },
+  { id: "my", label: "내 설정", href: "/my", icon: UserRound },
 ];
 
 /**
@@ -30,7 +31,7 @@ export function activeTab(pathname: string, from: string | null): TabId | null {
 
 /**
  * 하단 탭 바 (와이어프레임 v2): 종이 바탕 70px, 위쪽은 찢어진 종이 가장자리.
- * 탭 4칸 같은 폭, 글자 14px. 선택한 탭은 굵은 글자 + 74×3 파란 표시.
+ * 탭 4칸 같은 폭, 24px 루시드 아이콘만 보인다 (이름은 스크린 리더와 마우스 올렸을 때). 선택한 탭은 파란 아이콘 + 24×3 파란 표시.
  * 로그인하지 않았으면 '월별 뉴스'를 눌렀을 때 02 로그인 안내를 띄운다.
  */
 export function BottomTabBar() {
@@ -53,9 +54,10 @@ export function BottomTabBar() {
             const on = t.id === active;
             return (
               <li key={t.id} className="relative flex justify-center">
-                {on && <span aria-hidden className="pointer-events-none absolute top-[15px] h-[3px] w-[74px] bg-link" />}
+                {on && <span aria-hidden className="pointer-events-none absolute top-[15px] h-[3px] w-6 bg-link" />}
                 <Link
                   href={t.href}
+                  title={t.label}
                   aria-current={on ? "page" : undefined}
                   onClick={(e) => {
                     if (t.id === "flow" && session !== undefined && !member) {
@@ -64,11 +66,12 @@ export function BottomTabBar() {
                     }
                   }}
                   className={cn(
-                    "flex h-full w-full justify-center pt-[22px] text-[14px] leading-[20px] tracking-[-0.02em] active:text-link",
-                    on ? "font-bold text-link" : "text-ink-2",
+                    "flex h-full w-full justify-center pt-[25px] active:text-link",
+                    on ? "text-link" : "text-ink-2",
                   )}
                 >
-                  {t.label}
+                  <t.icon aria-hidden size={24} />
+                  <span className="sr-only">{t.label}</span>
                 </Link>
               </li>
             );
