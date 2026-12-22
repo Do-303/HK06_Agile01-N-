@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
 import { Chevron, DarkButtonLink, KeywordSearchLink, Rule, TitleRow } from "@/components/wf";
 import { TrackedLink } from "@/components/analytics/Analytics";
@@ -209,58 +208,90 @@ function Home({ data }: { data: IndustryHomeData }) {
   );
 }
 
-/** 헤더: 'AI 산업 흐름 ▾'. 누르면 산업을 바꾸는 바텀시트 */
+/** 헤더: 'AI 산업 흐름 ▾'. 누르면 제목 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
 function IndustrySwitcher({ industries, current }: { industries: Industry[]; current: Industry }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <>
+    <div
+      ref={box}
+      className="relative"
+      onBlur={(e) => {
+        // Tab 으로 목록을 벗어나면 닫는다
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
       <h1>
         <button
+          ref={trigger}
           type="button"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="industry-menu"
           className="touch-48 flex items-center gap-3 t-screen active:opacity-60"
         >
           {current.name} 산업 흐름
           <span aria-hidden className="text-[11px]">
-            ▾
+            {open ? "▴" : "▾"}
           </span>
         </button>
       </h1>
-      <BottomSheet open={open} onClose={() => setOpen(false)} title="산업 바꾸기">
-        <ul className="flex flex-col">
-          {industries.map((i) => {
-            const active = i.id === current.id;
-            return (
-              <li key={i.id}>
-                <button
-                  type="button"
-                  disabled={!i.hasFlow}
-                  aria-current={active}
-                  onClick={() => {
-                    setOpen(false);
-                    if (active) return;
-                    savePrefs({ ...readPrefs(), currentIndustry: i.id });
-                    router.push(`/timeline?industry=${encodeURIComponent(i.id)}`);
-                  }}
-                  className={cn(
-                    "flex h-12 w-full items-center justify-between rounded-md px-3 t-item active:bg-surface disabled:font-normal disabled:text-ink-3",
-                    active && "bg-surface",
-                  )}
-                >
-                  <span>
-                    {active && <span aria-hidden>✓ </span>}
-                    {i.name}
-                  </span>
-                  {!i.hasFlow && <span className="t-tiny text-ink-3">준비 중</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </BottomSheet>
-    </>
+      <ul
+        id="industry-menu"
+        hidden={!open}
+        aria-label="산업 바꾸기"
+        className="absolute top-full left-0 mt-2 max-h-[calc(100dvh-160px)] w-[220px] overflow-y-auto rounded-md border-[0.5px] border-card-line bg-card p-1 shadow-[0_6px_16px_#38362e33]"
+      >
+        {industries.map((i) => {
+          const active = i.id === current.id;
+          return (
+            <li key={i.id}>
+              <button
+                type="button"
+                disabled={!i.hasFlow}
+                aria-current={active}
+                onClick={() => {
+                  setOpen(false);
+                  trigger.current?.focus();
+                  if (active) return;
+                  savePrefs({ ...readPrefs(), currentIndustry: i.id });
+                  router.push(`/timeline?industry=${encodeURIComponent(i.id)}`);
+                }}
+                className={cn(
+                  "flex h-12 w-full items-center justify-between rounded-sm px-3 t-item focus-visible:-outline-offset-2! active:bg-surface disabled:font-normal disabled:text-ink-3",
+                  active && "bg-surface",
+                )}
+              >
+                {i.name}
+                {active && <span aria-hidden>✓</span>}
+                {!i.hasFlow && <span className="t-tiny text-ink-3">준비 중</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
