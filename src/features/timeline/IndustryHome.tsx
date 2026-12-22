@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { newsLink } from "@/features/timeline/newsLink";
 import { ScrollRestorer } from "./FlowClient";
 import { MonthStrip } from "./MonthStrip";
+import { NewsAlert, type NewsAlertItem } from "./NewsAlert";
 import { cn } from "@/lib/utils";
 import { CHANGE_KIND_TEXT, homeHref, shortDate, updatesSince, visitHome, type EventUpdate, type MonthEvent } from "@/lib/home";
 import { readPrefs, savePrefs, usePrefs } from "@/store/prefs";
@@ -31,6 +32,8 @@ export interface IndustryHomeData {
   initialExpanded: boolean;
   byMonth: Record<string, MonthEvent[]>;
   updates: EventUpdate[];
+  /** 맨 위 알림에 띄우는 최신 기사 */
+  news: NewsAlertItem[];
 }
 
 /** 놓친 소식 카드는 앞의 몇 장만 넘겨 본다. 나머지는 '전체 보기'(05) */
@@ -126,6 +129,7 @@ function Home({ data }: { data: IndustryHomeData }) {
       </header>
       <main className="flex flex-1 flex-col px-5 pt-5">
         <ScrollRestorer />
+        <NewsAlert industryId={industry.id} items={data.news} />
         <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />
 
         {since === undefined ? (

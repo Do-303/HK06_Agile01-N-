@@ -46,7 +46,7 @@ PRD 9장의 검증 지표를 실제 사용 데이터로 보조한다. **클릭 �
 
 | 이벤트 | 언제 | 파라미터 |
 | --- | --- | --- |
-| `page_view` | 화면이 표시될 때 1회. 같은 경로에서 달·탭·검색어처럼 쿼리만 바뀌면 다시 보내지 않는다. 로그인이 필요한 월별 뉴스·월 기사 모아보기·놓친 소식·사건·관련 기사·검색 화면은 회원에게 보일 때만 센다 | `screen_type`, `industry_id`(해당 화면만), `flow_year`(월별 뉴스·월 기사 모아보기만) |
+| `page_view` | 화면이 표시될 때 1회. 같은 경로에서 달·탭·검색어처럼 쿼리만 바뀌면 다시 보내지 않는다. 로그인이 필요한 월별 뉴스·월 기사 모아보기·놓친 소식·브리핑·사건·관련 기사·검색 화면은 회원에게 보일 때만 센다 | `screen_type`, `industry_id`(해당 화면만), `flow_year`(월별 뉴스·월 기사 모아보기만) |
 | `evidence_article_open` ★ | 월별 뉴스, 키워드 검색 결과, 사건, 관련 기사 화면에서 사건에 연결된 기사를 골라 기사 화면이 열릴 때 1회 | `news_event_id`, `article_id`, `origin` |
 | `flow_event_open` | 기사 화면의 '흐름에서 보기' 등으로 고른 사건 화면이 열릴 때 1회 | `industry_id`, `flow_year`, `news_event_id`, `event_month`, `origin`, `list_position`(월별 목록일 때만), `evidence_count` |
 | `month_events_expand` | 월별 주요 뉴스의 '더보기'로 펼칠 때. 접을 때는 보내지 않는다 | `industry_id`, `flow_year`, `event_month`, `hidden_count`, `hidden_individual_count` |
@@ -65,7 +65,7 @@ PRD 9장의 검증 지표를 실제 사용 데이터로 보조한다. **클릭 �
 
 | 파라미터 | 값 예 | 설명 |
 | --- | --- | --- |
-| `screen_type` | `login` `onboarding` `articles` `timeline` `month_articles` `missed` `event` `related_flow` `article` `search` `library` `my` | 화면 종류. `timeline` 은 하단 탭 '월별 뉴스'. `home` 은 코드에 이름만 남아 있고 쓰는 화면이 없다 |
+| `screen_type` | `login` `onboarding` `articles` `timeline` `month_articles` `missed` `briefing` `event` `related_flow` `article` `search` `library` `my` | 화면 종류. `timeline` 은 하단 탭 '월별 뉴스'. `home` 은 코드에 이름만 남아 있고 쓰는 화면이 없다 |
 | `industry_id` | `ai` / `auto` | 산업 |
 | `flow_year` | `2026` | 보고 있는 달의 연도. 기사 화면에서 사건으로 갈 때는 그 기사 날짜의 연도 |
 | `news_event_id` | `hk-T27` | 사건 ID |
