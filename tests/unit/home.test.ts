@@ -106,6 +106,10 @@ test("월 선택 밀기: 가까운 달에 맞추고 끝을 넘지 않는다", ()
   assert.equal(at(10), 5); // 조금 움직이면 그대로
   assert.equal(at(30), 4); // 짧게 튕기면 한 달
   assert.equal(at(-30), 6);
+  assert.equal(at(23), 5); // 튕기기 문턱 바로 앞뒤
+  assert.equal(at(24), 4);
+  assert.equal(at(-23), 5);
+  assert.equal(at(-24), 6);
   assert.equal(at(150), 3); // 길게 밀면 여러 달
   assert.equal(at(-220), 8);
   assert.equal(at(400, 1), 0);

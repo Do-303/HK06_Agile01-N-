@@ -32,7 +32,7 @@ export function MonthStrip({
   const start = useRef<{ x: number; id: number } | null>(null);
   // 민 직후 손을 뗀 칸의 click 이 고른 달을 덮어쓰지 않게 한다
   const swiped = useRef(false);
-  // 미는 중이면 움직인 거리(px)와 지금 가운데에 온 달, 아니면 null
+  // 미는 중이면 움직인 거리(px)와 지금 놓으면 고를 달, 아니면 null
   const [drag, setDrag] = useState<{ dx: number; over: number } | null>(null);
   const active = drag?.over ?? index;
 
@@ -43,7 +43,16 @@ export function MonthStrip({
     if (next) onSelect(next);
   };
 
-  function onKeyDown(e: KeyboardEvent) {
+  /** 밀기를 그만두고 고른 달로 돌아간다 */
+  function endDrag() {
+    start.current = null;
+    setDrag(null);
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    endDrag(); // 밀던 중이면 기준 달이 바뀌어 튀므로 밀기를 취소한다
+    e.currentTarget.focus({ preventScroll: true }); // 눌렀던 달이 띠 밖으로 나가도 포커스가 남게
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       go(-1);
@@ -60,6 +69,7 @@ export function MonthStrip({
   }
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     if (start.current?.id !== e.pointerId) return;
+    if (e.buttons === 0) return endDrag(); // 띠 밖에서 이미 버튼을 뗐다
     const dx = e.clientX - start.current.x;
     if (!swiped.current) {
       if (Math.abs(dx) < DRAG_START) return;
@@ -72,23 +82,25 @@ export function MonthStrip({
     const max = index * cell;
     setDrag({
       dx: dx < min ? min + (dx - min) * 0.25 : dx > max ? max + (dx - max) * 0.25 : dx,
-      over: cell > 0 ? Math.max(0, Math.min(last, Math.round(index - dx / cell))) : index,
+      over: monthIndexAfterDrag(index, dx, cell, months.length), // 지금 놓으면 고를 달
     });
   }
   function onPointerUp(e: PointerEvent) {
     if (start.current?.id !== e.pointerId) return;
     const dx = e.clientX - start.current.x;
-    start.current = null;
-    setDrag(null);
+    endDrag();
     if (swiped.current) go(monthIndexAfterDrag(index, dx, cellWidth(), months.length) - index);
   }
-  function onPointerCancel() {
-    start.current = null;
-    setDrag(null);
+  // 세로 스크롤로 바뀌는 등 밀기가 끊겼을 때. 다른 손가락의 취소는 무시한다
+  function onPointerCancel(e: PointerEvent) {
+    if (start.current?.id !== e.pointerId) return;
+    swiped.current = false;
+    endDrag();
   }
   function onClickCapture(e: MouseEvent) {
     if (!swiped.current) return;
     swiped.current = false;
+    if (e.detail === 0) return; // 스크린 리더·키보드로 누른 것은 민 직후의 click 이 아니다
     e.preventDefault();
     e.stopPropagation();
   }
@@ -103,6 +115,7 @@ export function MonthStrip({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
+      onLostPointerCapture={onPointerCancel}
       onClickCapture={onClickCapture}
       className={cn("relative -mx-1 h-[70px] touch-pan-y px-1 pb-1.5 select-none", drag === null ? "cursor-grab" : "cursor-grabbing")}
     >
@@ -128,6 +141,7 @@ export function MonthStrip({
               tabIndex={-1}
               aria-pressed={i === index}
               aria-label={label(m)}
+              aria-hidden={Math.abs(i - index) > 2 || undefined} // 띠 밖의 달은 읽지 않는다
               onClick={() => onSelect(m)}
               className={cn(
                 "flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center tracking-[-0.02em]",

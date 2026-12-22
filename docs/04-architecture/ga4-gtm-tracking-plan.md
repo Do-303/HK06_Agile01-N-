@@ -123,7 +123,7 @@ PRD 9장의 검증 지표를 실제 사용 데이터로 보조한다. **클릭 �
 
 1. **월별 뉴스를 누르면 사건이 아니라 기사가 열린다.** 와이어프레임 v2 부터 바뀌었다. 그래서 월별 목록에서 고른 것은 `flow_event_open` 이 아니라 `evidence_article_open`(`origin=monthly_list`)으로 세야 한다. 예전 계획대로 `flow_event_open`(`monthly_list`)만 보면 0건으로 나온다.
 2. **'더보기'로 펼친 뒤 4번째 이후 뉴스를 열었는지는 지금 알 수 없다.** `evidence_article_open` 에 `list_position` 과 `event_month` 가 없기 때문이다. 펼친 횟수까지만 볼 수 있다. 필요하면 8장 1번을 먼저 한다.
-3. **월별 뉴스와 키워드 검색 결과가 같은 `monthly_list` 로 온다.** 구분하려면 같은 세션의 바로 앞 `page_view` 가 `timeline` 인지 `search` 인지 본다.
+3. **월별 뉴스와 키워드 검색 결과가 같은 `monthly_list` 로 온다.** 구분하려면 같은 세션에서 그 기사의 `page_view`(`article`)보다 앞선 화면이 `timeline` 인지 `search` 인지 본다. 기사 화면의 `page_view` 가 `evidence_article_open` 보다 먼저 기록되므로 바로 앞 기록만 보면 `article` 이 나온다.
 4. **`screen_type` 이 있는 `page_view` 만 센다.** 12월 18일 점검 때 첫 로드에 `screen_type` 이 없는 자동 `page_view` 가 1건 더 들어온 적이 있다.
 5. 팀이 운영 주소에서 눌러 본 기록도 함께 쌓인다. 검수가 끝난 시각을 적어 두고 그 뒤에 시작한 세션만 분석한다.
 6. 프로젝트 기간이 짧아 비율보다 건수를 중심으로 본다. GA4 보고서는 24~48시간 늦게 반영된다.
