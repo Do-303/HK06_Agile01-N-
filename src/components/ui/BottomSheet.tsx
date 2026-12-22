@@ -20,10 +20,15 @@ export function BottomSheet({
   const ref = useRef<HTMLDialogElement>(null);
 
   // 화면을 떠날 때(링크로 이동 등) 열린 채 사라지면 보이지 않는 모달이 남아 화면을 막는다. 떠나기 전에 닫는다
+  // 정리 때 닫은 것은 사용자가 닫은 게 아니다 (개발 모드 이중 실행·화면 숨김에서 close 이벤트가 늦게 온다)
+  const skipClose = useRef(false);
   useEffect(() => {
     const d = ref.current;
     return () => {
-      if (d?.open) d.close();
+      if (d?.open) {
+        skipClose.current = true;
+        d.close();
+      }
     };
   }, []);
 
@@ -37,7 +42,13 @@ export function BottomSheet({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        if (skipClose.current) {
+          skipClose.current = false;
+          return;
+        }
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // 바깥(배경) 누르면 닫기
       }}

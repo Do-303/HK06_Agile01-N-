@@ -6,10 +6,10 @@ import { TopBar, headerAsideClass } from "@/components/layout/TopBar";
 import { ScreenView } from "@/components/analytics/Analytics";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { Rule } from "@/components/wf";
-import { KeywordFlow, KeywordForm, KeywordSummary } from "@/features/search/KeywordViews";
+import { KeywordFlow, KeywordForm, KeywordSummary, ScopeChips } from "@/features/search/KeywordViews";
 import { searchHref } from "@/lib/keyword";
 import { monthParam } from "@/lib/http";
-import { getIndustry } from "@/services/repository";
+import { getIndustry, listIndustries } from "@/services/repository";
 import { keywordResult } from "@/services/keyword";
 
 export const metadata: Metadata = { title: "키워드 검색" };
@@ -62,9 +62,13 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
     );
   }
 
-  const r = await keywordResult(q, industry.id, monthParam(one(sp.month) || null) ?? null);
-  // 로그인 후 돌아올 주소: 보던 달까지
-  const resultHere = searchHref(industry.id, q, r.initialMonth ?? undefined);
+  // 검색 범위: 주소에 scope(산업)가 있으면 그 산업만, 없으면 전체 산업 (이동준 MVP 'AI와 자동차를 함께 검색하기')
+  const industries = await listIndustries();
+  const scope = industries.some((i) => i.id === one(sp.scope)) ? one(sp.scope) : null;
+  const r = await keywordResult(q, scope, monthParam(one(sp.month) || null) ?? null);
+  // 로그인 후 돌아올 주소: 보던 달·범위까지
+  const resultHere = searchHref(industry.id, q, r.initialMonth ?? undefined, scope);
+  const chipData = { industryId: industry.id, query: q, scope, industries: industries.map((i) => ({ id: i.id, name: i.name })) };
 
   return (
     <MemberOnly next={resultHere}>
@@ -79,15 +83,13 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
       />
       <main className="flex flex-1 flex-col">
         <div className="px-5 pt-[19px]">
-          <KeywordForm key={q} industryId={industry.id} initial={q} withButton={false} />
+          <KeywordForm key={q} industryId={industry.id} initial={q} withButton={false} scope={scope} />
           {r.initialMonth ? (
             /* 검색어·산업이 바뀌면 고른 달·펼침을 새로 시작한다 */
             <KeywordFlow
-              key={`${industry.id}:${q}`}
+              key={`${industry.id}:${scope ?? "all"}:${q}`}
               data={{
-                industryId: industry.id,
-                industryName: industry.name,
-                query: q,
+                ...chipData,
                 months: r.months,
                 initialMonth: r.initialMonth,
                 eventsByMonth: r.eventsByMonth,
@@ -97,9 +99,13 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
               }}
             />
           ) : (
-            <div className="pt-10" aria-live="polite">
+            <div className="pt-[19px]" aria-live="polite">
+              <ScopeChips data={chipData} />
+              <div className="pt-10" />
               <p className="t-item-md">‘{q}’와 맞는 사건과 기사가 없어요.</p>
-              <p className="mt-3 t-text text-ink-2">다른 사건명이나 기업명으로 찾아보세요.</p>
+              <p className="mt-3 t-text text-ink-2">
+                {scope ? "전체 산업으로 넓히거나 " : ""}다른 사건명이나 기업명으로 찾아보세요.
+              </p>
             </div>
           )}
         </div>

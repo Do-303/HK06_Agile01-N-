@@ -9,7 +9,7 @@ import { Rule } from "@/components/wf";
 import { ArticleRows, KeywordSummary } from "@/features/search/KeywordViews";
 import { searchHref } from "@/lib/keyword";
 import { monthParam } from "@/lib/http";
-import { getIndustry } from "@/services/repository";
+import { getIndustry, listIndustries } from "@/services/repository";
 import { keywordResult } from "@/services/keyword";
 
 export const metadata: Metadata = { title: "관련 기사 모아보기" };
@@ -34,11 +34,12 @@ async function Content({ searchParams }: Pick<PageProps<"/search/month">, "searc
   const industry = await getIndustry(one(sp.industry) || "semiconductor");
   if (!q || !month || !industry) notFound();
 
-  const r = await keywordResult(q, industry.id, month);
+  const scope = (await listIndustries()).some((i) => i.id === one(sp.scope)) ? one(sp.scope) : null;
+  const r = await keywordResult(q, scope, month);
   const articles = r.articlesByMonth[month] ?? [];
   const n = Number(month.slice(5, 7));
-  const back = searchHref(industry.id, q, month);
-  const here = `/search/month?${new URLSearchParams({ q, industry: industry.id, month }).toString()}`;
+  const back = searchHref(industry.id, q, month, scope);
+  const here = `/search/month?${new URLSearchParams({ q, industry: industry.id, ...(scope ? { scope } : {}), month }).toString()}`;
 
   return (
     <MemberOnly next={here}>

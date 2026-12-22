@@ -73,7 +73,7 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
             <span className="sr-only">, 누르면 {oldFirst ? "최신순" : "오래된순"}으로 바꿔요</span>
           </Link>
         </div>
-        {eventCount === 0 && <p className="mt-[22px] t-text text-ink-2">이달에 선정된 주요 사건은 없어요.</p>}
+        {eventCount === 0 && <p className="mt-[22px] t-text text-ink-2">이달에 선정된 주요 뉴스는 없어요.</p>}
         <Rule className="mt-9" />
         {articles.length === 0 ? (
           <p className="py-8 t-text text-ink-2">{n}월에 발행된 기사가 없어요.</p>

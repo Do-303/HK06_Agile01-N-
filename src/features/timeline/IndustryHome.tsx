@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
-import { Chevron, DarkButtonLink, DateRow, KeywordSearchLink, Rule, TitleRow } from "@/components/wf";
+import { Chevron, DarkButtonLink, KeywordSearchLink, Rule, TitleRow } from "@/components/wf";
+import { TrackedLink } from "@/components/analytics/Analytics";
 import { ScrollRestorer } from "./FlowClient";
 import { MonthStrip } from "./MonthStrip";
 import { cn } from "@/lib/utils";
@@ -102,7 +103,7 @@ function Home({ data }: { data: IndustryHomeData }) {
         <Rule />
 
         <section aria-labelledby="monthly-title" className="pt-[19px]">
-          <TitleRow id="monthly-title" title="월별 주요 사건" aside={`${year}년`} />
+          <TitleRow id="monthly-title" title="월별 주요 뉴스" aside={`${year}년`} />
           <div className="mt-[18px]">
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
           </div>
@@ -112,7 +113,7 @@ function Home({ data }: { data: IndustryHomeData }) {
             titleClass="t-item-md"
             title={
               <>
-                {n}월 주요 사건&nbsp;&nbsp;{events.length}건
+                {n}월 주요 뉴스&nbsp;&nbsp;{events.length}건
               </>
             }
             aside="최신순"
@@ -120,7 +121,7 @@ function Home({ data }: { data: IndustryHomeData }) {
           <Rule />
           {events.length === 0 ? (
             <div className="flex flex-col items-center pt-12">
-              <p className="t-item-md">{n}월에 선정된 주요 사건이 없어요.</p>
+              <p className="t-item-md">{n}월에 선정된 주요 뉴스가 없어요.</p>
               <DarkButtonLink
                 href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}
                 className="mt-[38px]"
@@ -132,12 +133,21 @@ function Home({ data }: { data: IndustryHomeData }) {
             <ol onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: monthPath(), scrollY: window.scrollY })}>
               {events.map((e, i) => (
                 <li key={e.id} className="border-b border-line">
-                  <DateRow
-                    date={shortDate(e.date)}
-                    title={e.title}
+                  {/* 한 줄 (이동준 MVP 관심 산업 홈): 날짜 12 · 제목 14 굵게 · 아래 설명 11 · › */}
+                  <TrackedLink
                     href={`/events/${e.id}`}
                     select={{ kind: "event", id: e.id, origin: "monthly_list", listPosition: i + 1, flowYear: year }}
-                  />
+                    className="flex min-h-16 items-start gap-3 py-[9px] active:bg-surface"
+                  >
+                    <span className="w-[35px] shrink-0 pt-[3px] t-tiny text-ink-2">{shortDate(e.date)}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="t-text font-bold">{e.title}</span>
+                      {e.summary && <span className="mt-[3px] line-clamp-1 text-[11px] leading-4 tracking-[-0.02em] text-ink-2">{e.summary}</span>}
+                    </span>
+                    <span aria-hidden className="shrink-0 t-item-md">
+                      ›
+                    </span>
+                  </TrackedLink>
                 </li>
               ))}
             </ol>

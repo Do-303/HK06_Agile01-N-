@@ -11,6 +11,8 @@ export interface MonthEvent {
   title: string;
   /** 표시·정렬용 날짜: YYYY-MM-DD, 발생일이 달까지만 있으면 YYYY-MM */
   date: string;
+  /** 한 줄 설명 (홈 목록 제목 아래) */
+  summary: string;
 }
 
 /** 놓친 소식 카드 한 장 */
@@ -45,7 +47,7 @@ export function eventsByMonth(events: IssueEvent[]): Record<string, MonthEvent[]
   for (const e of events) {
     if (e.status === "withdrawn") continue;
     const m = eventMonth(e);
-    (out[m] ??= []).push({ id: e.id, title: e.title, date: eventDate(e) });
+    (out[m] ??= []).push({ id: e.id, title: e.title, date: eventDate(e), summary: e.description });
   }
   for (const list of Object.values(out)) {
     list.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));

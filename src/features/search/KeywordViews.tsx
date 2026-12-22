@@ -10,6 +10,7 @@ import { MonthStrip } from "@/features/timeline/MonthStrip";
 import { track } from "@/lib/analytics";
 import { shortDate } from "@/lib/home";
 import { KEYWORD_EVENTS_FIRST, searchHref, type KeywordEvidence } from "@/lib/keyword";
+import { usePrefs } from "@/store/prefs";
 import { cn } from "@/lib/utils";
 
 /** 화면으로 내려보내는 가벼운 기사 */
@@ -25,6 +26,7 @@ export interface KeywordEventLite {
   title: string;
   date: string;
   summary: string;
+  industryName: string;
 }
 
 export interface KeywordSummaryData {
@@ -41,7 +43,18 @@ export interface KeywordSummaryData {
 // ───────────── 검색칸 (07-A·07) ─────────────
 
 /** 회색 검색칸(320×48, 반경 9) + '지우기 ×'. 제출하면 키워드별 흐름(07)으로 */
-export function KeywordForm({ industryId, initial, withButton }: { industryId: string; initial: string; withButton: boolean }) {
+export function KeywordForm({
+  industryId,
+  initial,
+  withButton,
+  scope = null,
+}: {
+  industryId: string;
+  initial: string;
+  withButton: boolean;
+  /** 검색 범위 (null = 전체 산업). 새 검색어에도 유지 */
+  scope?: string | null;
+}) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
 
@@ -49,7 +62,7 @@ export function KeywordForm({ industryId, initial, withButton }: { industryId: s
     e.preventDefault();
     const q = value.trim().slice(0, 50);
     if (!q) return;
-    router.push(searchHref(industryId, q));
+    router.push(searchHref(industryId, q, undefined, scope));
   }
 
   return (
@@ -95,7 +108,10 @@ export function KeywordForm({ industryId, initial, withButton }: { industryId: s
 
 export interface KeywordFlowData {
   industryId: string;
-  industryName: string;
+  /** 검색 범위 (null = 전체 산업) */
+  scope: string | null;
+  /** 범위 칩에 쓸 산업 목록 */
+  industries: { id: string; name: string }[];
   query: string;
   months: string[];
   initialMonth: string;
@@ -118,8 +134,16 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
   const year = month.slice(0, 4);
   const shown = expanded ? events : events.slice(0, KEYWORD_EVENTS_FIRST);
   const hidden = events.length - KEYWORD_EVENTS_FIRST;
-  const here = searchHref(data.industryId, data.query, month);
-  const monthHref = `/search/month?${new URLSearchParams({ q: data.query, industry: data.industryId, month }).toString()}`;
+  const here = searchHref(data.industryId, data.query, month, data.scope);
+  const monthHref = `/search/month?${new URLSearchParams({
+    q: data.query,
+    industry: data.industryId,
+    ...(data.scope ? { scope: data.scope } : {}),
+    month,
+  }).toString()}`;
+  // 결과가 여러 해에 걸치면 달 앞에 연도를 붙인다 (월 선택 칸에는 연도가 없다)
+  const multiYear = data.months[0]?.slice(0, 4) !== data.months[data.months.length - 1]?.slice(0, 4);
+  const monthTitle = multiYear ? `${year}년 ${n}월` : `${n}월`;
   const otherMonths = data.months.filter((m) => m !== month && (data.eventsByMonth[m]?.length ?? 0) > 0).slice(-3);
 
   function selectMonth(m: string) {
@@ -133,32 +157,24 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
 
   return (
     <>
-      <section aria-labelledby="keyword-flow-title" className="pt-[26px]">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="keyword-flow-title" className="text-[20px] leading-[29px] font-bold tracking-[-0.02em]">
-            키워드 흐름
-          </h2>
-          <span className="t-small font-bold text-ink-2">
-            {data.industryName} 산업<span aria-hidden>&nbsp;&nbsp;·&nbsp;&nbsp;</span>
-            {year}년
-          </span>
-        </div>
-        <div className="mt-[21px]">
+      <section aria-label="키워드 흐름" className="pt-[19px]">
+        <ScopeChips data={data} />
+        <div className="mt-6">
           <MonthStrip months={data.months} selected={month} onSelect={selectMonth} variant="keyword" />
         </div>
       </section>
 
-      <section aria-labelledby="keyword-events-title" className="pt-[33px]">
-        <div className="flex items-baseline justify-between gap-3 pb-4">
+      <section aria-labelledby="keyword-events-title" className="pt-[26px]">
+        <div className="flex items-baseline justify-between gap-3 pb-[19px]">
           <h3 id="keyword-events-title" className="t-item-lg">
-            {n}월 주요 사건&nbsp;&nbsp;{events.length}건
+            {monthTitle} 주요 뉴스&nbsp;&nbsp;{events.length}건
           </h3>
           {events.length > 1 && <span className="t-small font-bold text-ink-2">최신순</span>}
         </div>
         <Rule />
         {events.length === 0 ? (
           <div className="pt-[25px]">
-            <p className="t-item-md">{n}월에 선정된 주요 사건이 없어요.</p>
+            <p className="t-item-md">{monthTitle}에 선정된 주요 뉴스가 없어요.</p>
             <p className="mt-[17px] t-text text-ink-2">
               {articleCount > 0 ? `‘${data.query}’ 관련 기사는 ${articleCount}건 있어요.` : `‘${data.query}’ 관련 기사도 없어요.`}
             </p>
@@ -176,16 +192,20 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
                   <TrackedLink
                     href={`/events/${e.id}`}
                     select={{ kind: "event", id: e.id, origin: "monthly_list", listPosition: i + 1, flowYear: year }}
-                    className="flex flex-col py-[18px] active:bg-surface"
+                    className="flex flex-col pt-[13px] pb-[18px] active:bg-surface"
                   >
-                    <span className="flex items-baseline gap-3">
-                      <span className="w-11 shrink-0 t-small text-ink-2">{shortDate(e.date)}</span>
-                      <span className="min-w-0 flex-1 t-item-lg">{e.title}</span>
+                    <span className="t-small text-ink-2">
+                      {shortDate(e.date)}
+                      <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
+                      {e.industryName}
+                    </span>
+                    <span className="mt-[9px] flex items-baseline gap-3">
+                      <span className="min-w-0 flex-1 t-item-md">{e.title}</span>
                       <span aria-hidden className="shrink-0 t-item-lg text-ink-2">
                         ›
                       </span>
                     </span>
-                    {e.summary && <span className="mt-3 line-clamp-2 t-small text-ink-2">{e.summary}</span>}
+                    {e.summary && <span className="mt-[11px] line-clamp-2 t-small text-ink-2">{e.summary}</span>}
                   </TrackedLink>
                 </li>
               ))}
@@ -266,6 +286,42 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
       </section>
       <div aria-hidden className="h-6" />
     </>
+  );
+}
+
+/**
+ * 검색 범위 칩 (이동준 MVP 키워드 검색): 전체 산업 + 관심 산업. 101×36, 반경 18, 고른 칩은 검정.
+ * 'AI와 자동차를 함께 검색하기'처럼 여러 관심 산업을 한 번에 찾는 게 기본(전체 산업).
+ */
+export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" | "query" | "scope" | "industries"> }) {
+  const prefs = usePrefs();
+  const subscribed = prefs?.subscriptions.map((s) => s.industryId) ?? [];
+  const ids = [...new Set([...subscribed, data.industryId, ...(data.scope ? [data.scope] : [])])];
+  const chips = [
+    { id: null, name: "전체 산업" },
+    ...ids.flatMap((id) => data.industries.filter((i) => i.id === id)),
+  ];
+  return (
+    <ul aria-label="검색 범위" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {chips.map((c) => {
+        const on = (c.id ?? null) === data.scope;
+        return (
+          <li key={c.id ?? "all"} className="shrink-0">
+            <Link
+              href={searchHref(data.industryId, data.query, undefined, c.id)}
+              aria-current={on ? "true" : undefined}
+              replace
+              className={cn(
+                "flex h-9 min-w-[101px] items-center justify-center rounded-[18px] px-4 t-text font-bold",
+                on ? "bg-inverse text-white" : "bg-surface text-ink active:bg-neutral-300",
+              )}
+            >
+              {c.name}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

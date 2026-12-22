@@ -8,15 +8,22 @@ import type { Article } from "@/types/domain";
 
 const lite = (a: Article): ArticleLite => ({ id: a.id, title: a.title, publisher: a.publisher, publishedAt: a.publishedAt });
 
-/** 키워드별 흐름(07)·관련 기사 모아보기(07-F)가 함께 쓰는 검색 결과 */
-export async function keywordResult(query: string, industryId: string, requestedMonth?: string | null) {
+/** 키워드별 흐름(07)·관련 기사 모아보기(07-F)가 함께 쓰는 검색 결과. industryId 가 null 이면 전체 산업 */
+export async function keywordResult(query: string, industryId: string | null, requestedMonth?: string | null) {
   const ds = await getDataset();
+  const nameOf = (id: string) => ds.industries.find((i) => i.id === id)?.name ?? "";
   const events = matchEvents(query, ds.events, industryId);
   const articles = searchArticles(query, ds.articles, ds.events, industryId);
   const byMonthArticles = articlesByMonth(articles);
   const eventsByMonth: Record<string, KeywordEventLite[]> = {};
   for (const e of events) {
-    (eventsByMonth[eventMonth(e)] ??= []).push({ id: e.id, title: e.title, date: eventDate(e), summary: e.description });
+    (eventsByMonth[eventMonth(e)] ??= []).push({
+      id: e.id,
+      title: e.title,
+      date: eventDate(e),
+      summary: e.description,
+      industryName: nameOf(e.industryId),
+    });
   }
   for (const list of Object.values(eventsByMonth)) list.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const months = keywordMonths([...Object.keys(eventsByMonth), ...Object.keys(byMonthArticles)]);

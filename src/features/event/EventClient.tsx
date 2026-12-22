@@ -130,10 +130,15 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
   }, [eventId]);
 
   // 화면을 떠날 때(링크로 이동 등) 열린 채 사라지면 보이지 않는 모달이 남아 화면을 막는다. 떠나기 전에 닫는다
+  // 정리 때 닫은 것은 사용자가 닫은 게 아니다 (개발 모드 이중 실행·화면 숨김에서 close 이벤트가 늦게 온다)
+  const skipClose = useRef(false);
   useEffect(() => {
     const d = ref.current;
     return () => {
-      if (d?.open) d.close();
+      if (d?.open) {
+        skipClose.current = true;
+        d.close();
+      }
     };
   }, []);
 
@@ -147,7 +152,13 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
   return (
     <dialog
       ref={ref}
-      onClose={() => setOpen(false)}
+      onClose={() => {
+        if (skipClose.current) {
+          skipClose.current = false;
+          return;
+        }
+        setOpen(false);
+      }}
       onClick={(e) => {
         if (e.target === ref.current) setOpen(false);
       }}
@@ -158,12 +169,12 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
         <span aria-hidden className="mx-auto block h-1 w-11 rounded-[2px] bg-[#bcbcbc]" />
         <div className="mt-[19px] flex items-center justify-between">
           <h2 id="summary-title" className="t-lead">
-            AI 요약
+            사건 AI 요약
           </h2>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="AI 요약 닫기"
+            aria-label="사건 AI 요약 닫기"
             className="touch-48 -mr-1 text-[26px] leading-[38px] active:opacity-60"
           >
             ×

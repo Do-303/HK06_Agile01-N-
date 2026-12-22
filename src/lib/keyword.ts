@@ -6,9 +6,17 @@ import type { Article, IssueEvent } from "../types/domain.ts";
 import { eventMonth, normalizeQuery, periodMonths } from "./flow.ts";
 import { eventDate } from "./home.ts";
 
-/** 키워드 검색 주소 (/search). 서버·화면 양쪽에서 쓴다 */
-export function searchHref(industryId: string, q?: string, month?: string) {
-  const p = new URLSearchParams({ ...(q ? { q } : {}), industry: industryId, ...(month ? { month } : {}) });
+/**
+ * 키워드 검색 주소 (/search). 서버·화면 양쪽에서 쓴다.
+ * industry = 들어온 관심 산업(돌아갈 홈), scope = 검색 범위(없으면 전체 산업, 있으면 그 산업만)
+ */
+export function searchHref(industryId: string, q?: string, month?: string, scope?: string | null) {
+  const p = new URLSearchParams({
+    ...(q ? { q } : {}),
+    industry: industryId,
+    ...(scope ? { scope } : {}),
+    ...(month ? { month } : {}),
+  });
   return `/search?${p.toString()}`;
 }
 
