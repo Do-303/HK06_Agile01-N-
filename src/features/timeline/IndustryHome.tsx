@@ -45,7 +45,10 @@ const MONTH_NEWS_SHOWN = 3;
 export function IndustryHome({ data }: { data: IndustryHomeData }) {
   const prefs = usePrefs();
   const router = useRouter();
-  const member = useMemberOnly(`/timeline?industry=${encodeURIComponent(data.industry.id)}`);
+  // 로그인하고 돌아와도 주소로 열었던 달과 펼친 상태를 유지한다
+  const member = useMemberOnly(
+    `/timeline?${new URLSearchParams({ industry: data.industry.id, month: data.initialMonth, ...(data.initialExpanded ? { more: "1" } : {}) }).toString()}`,
+  );
 
   // 주소에 산업이 없으면 마지막으로 보던 관심 산업으로 연다 (흐름이 있는 산업만)
   // 보던 산업이 없거나 목록에서 빠졌으면 관심 산업 중 첫 번째로
@@ -76,6 +79,7 @@ function Home({ data }: { data: IndustryHomeData }) {
   }, [industry.id]);
 
   function selectMonth(m: string) {
+    if (m === month) return; // 보던 달을 다시 눌러도 펼친 목록을 접지 않는다
     setMonth(m);
     setExpanded(false);
     // 고른 달을 주소에 남긴다: 사건을 보고 돌아오면 같은 달·위치로 (15 '복귀 시 월과 위치 유지')
@@ -116,10 +120,10 @@ function Home({ data }: { data: IndustryHomeData }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 bg-paper px-5 pt-[17px] pb-[14px]">
+      <header className="app-header torn-top">
         <IndustrySwitcher industries={data.industries} current={industry} />
       </header>
-      <main className="flex flex-1 flex-col px-5">
+      <main className="flex flex-1 flex-col px-5 pt-5">
         <ScrollRestorer />
         <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />
 

@@ -52,7 +52,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
     <>
       <ScreenView type="article" industryId={article.industryId} />
       <ArticleOpenTracker articleId={article.id} linkedEventIds={events.map((e) => e.id)} />
-      <header className="app-header">
+      <header className="app-header torn-top">
         <BackLink href={back} label="기사 목록" />
         <div className="flex shrink-0 items-center gap-4">
           <ScrapButton

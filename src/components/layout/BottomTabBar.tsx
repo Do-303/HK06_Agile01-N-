@@ -29,8 +29,8 @@ export function activeTab(pathname: string, from: string | null): TabId | null {
 }
 
 /**
- * 하단 탭 바 (와이어프레임 v2): 종이 바탕 70px, 위에 1px 회색 구분선(콘텐츠 폭 320).
- * 탭 4칸 같은 폭, 글자 14px. 선택한 탭은 굵은 글자 + 구분선 위 74×3 파란 표시. 산업 홈과 놓친 소식에서는 흰 바탕.
+ * 하단 탭 바 (와이어프레임 v2): 종이 바탕 70px, 위쪽은 찢어진 종이 가장자리.
+ * 탭 4칸 같은 폭, 글자 14px. 선택한 탭은 굵은 글자 + 74×3 파란 표시.
  * 로그인하지 않았으면 '월별 뉴스'를 눌렀을 때 02 로그인 안내를 띄운다.
  */
 export function BottomTabBar() {
@@ -46,17 +46,14 @@ export function BottomTabBar() {
       <div aria-hidden className="h-[calc(70px+env(safe-area-inset-bottom))] shrink-0" />
       <nav
         aria-label="주요 메뉴"
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[393px] px-5 pb-[env(safe-area-inset-bottom)]",
-          pathname === "/timeline" || pathname === "/missed" ? "bg-card" : "bg-paper",
-        )}
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[393px] torn-bottom px-5 pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="grid h-[70px] grid-cols-4 border-t border-line">
+        <ul className="grid h-[70px] grid-cols-4">
           {TABS.map((t) => {
             const on = t.id === active;
             return (
               <li key={t.id} className="relative flex justify-center">
-                {on && <span aria-hidden className="absolute -top-0.5 h-[3px] w-[74px] bg-link" />}
+                {on && <span aria-hidden className="absolute top-[15px] h-[3px] w-[74px] bg-link" />}
                 <Link
                   href={t.href}
                   aria-current={on ? "page" : undefined}
@@ -67,7 +64,7 @@ export function BottomTabBar() {
                     }
                   }}
                   className={cn(
-                    "flex h-full w-full justify-center pt-[22px] text-[14px] leading-[20px] tracking-[-0.02em] active:opacity-60",
+                    "flex h-full w-full justify-center pt-[22px] text-[14px] leading-[20px] tracking-[-0.02em] active:text-link",
                     on ? "font-bold text-link" : "text-ink-2",
                   )}
                 >

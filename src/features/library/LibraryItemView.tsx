@@ -42,7 +42,7 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
 
 function Header({ onDelete }: { onDelete?: () => void }) {
   return (
-    <header className="app-header">
+    <header className="app-header torn-top">
       <Link href="/library" className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60">
         <span aria-hidden>‹</span>
         <span>보관함</span>

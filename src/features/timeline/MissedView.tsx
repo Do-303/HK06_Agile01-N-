@@ -75,7 +75,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
 
   return (
     <>
-      <header className="app-header">
+      <header className="app-header torn-top">
         <Link href={home} className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60">
           <span aria-hidden>‹</span>
           <span>놓친 소식</span>

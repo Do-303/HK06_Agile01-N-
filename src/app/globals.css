@@ -348,8 +348,8 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (와이어프레임 v2): 높이 64 = 위 17 + 제목 28 + 아래 18 + 1px 회색 구분선.
- * 구분선은 콘텐츠 폭(좌우 20px 안쪽)에만 그린다.
+ * 화면 상단 헤더 (와이어프레임 v2): 높이 64 = 위 17 + 제목 28 + 아래 19.
+ * 아래 경계는 찢어진 종이(torn-top)로 그린다.
  */
 @utility app-header {
   position: sticky;
@@ -360,12 +360,37 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 17px 20px 18px;
+  padding: 17px 20px 19px;
+}
+
+/*
+ * 찢어진 종이 프레임 (Figma '원본' 1398:8580): 위 제목줄과 아래 탭 바가 화면을 위아래로 감싼다.
+ * 찢긴 가장자리와 그림자는 바 밖으로 약 20px 나온다. 누르기는 막지 않는다. sticky·fixed 이면서 z-index 가 있는 바에 쓴다.
+ */
+@utility torn-top {
   background-color: var(--color-paper);
-  background-image: linear-gradient(var(--color-line), var(--color-line));
-  background-repeat: no-repeat;
-  background-size: calc(100% - 40px) 1px;
-  background-position: 20px 100%;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 96px;
+    background: url("/wf/torn-top.png") 50% -8px / 393px auto no-repeat;
+    pointer-events: none;
+  }
+}
+@utility torn-bottom {
+  background-color: var(--color-paper);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 env(safe-area-inset-bottom);
+    z-index: -1;
+    height: 96px;
+    background: url("/wf/torn-bottom.png") 50% -32px / 393px auto no-repeat;
+    transform: rotate(180deg);
+    pointer-events: none;
+  }
 }
 
 /* 바닥 고정 버튼 영역: 하단 탭 바(70px) 바로 위에 붙는다 */

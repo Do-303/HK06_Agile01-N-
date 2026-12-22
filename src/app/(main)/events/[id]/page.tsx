@@ -87,7 +87,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
         eventMonth={month}
         evidenceCount={new Set(articles.map((a) => a.article.id)).size}
       />
-      <header className="app-header">
+      <header className="app-header torn-top">
         <BackLink href={`/timeline?industry=${event.industryId}&month=${month}`} label="사건 상세" toFlow />
         <div className="flex shrink-0 items-center gap-4">
           <span className={`${headerAsideClass} font-normal`}>{shortDate(event.basisDate)} 기준</span>

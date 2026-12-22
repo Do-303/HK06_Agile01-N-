@@ -33,7 +33,7 @@ export function LibraryView({ eventStates }: { eventStates: EventStates }) {
   if (session?.mode !== "member") {
     return (
       <>
-        <header className="app-header">
+        <header className="app-header torn-top">
           <h1 className="text-[20px] leading-[30px] font-bold tracking-[-0.02em]">보관함</h1>
         </header>
         <main className="flex flex-1 flex-col px-5 pt-8">
@@ -102,7 +102,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
 
   return (
     <>
-      <header className="app-header">
+      <header className="app-header torn-top">
         <h1 className="text-[20px] leading-[30px] font-bold tracking-[-0.02em]">보관함</h1>
         <button
           type="button"

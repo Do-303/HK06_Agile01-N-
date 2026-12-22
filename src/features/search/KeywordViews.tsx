@@ -293,7 +293,7 @@ export function KeywordSummary({ data }: { data: KeywordSummaryData }) {
   }
   return (
     <>
-      <div className="sticky above-tabbar z-10 mt-auto bg-paper px-5 pt-2 pb-4">
+      <div className="sticky above-tabbar z-10 mt-auto bg-paper px-5 pt-2 pb-5">
         <button type="button" onClick={() => setOpen(true)} className={darkButtonClass}>
           <span aria-hidden>↑&nbsp;&nbsp;&nbsp;</span>키워드 전체 흐름 AI 요약
         </button>

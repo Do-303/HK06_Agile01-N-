@@ -92,7 +92,7 @@ export function DarkButtonLink(props: ComponentProps<typeof Link>) {
 export function StickyActions({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="sticky bottom-[calc(70px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-auto pt-5">
-      <div className={cn("border-t border-line bg-paper px-5 py-[10px]", className)}>{children}</div>
+      <div className={cn("border-t border-line bg-paper px-5 pt-[10px] pb-5", className)}>{children}</div>
     </div>
   );
 }

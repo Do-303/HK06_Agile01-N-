@@ -53,7 +53,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
 
   return (
     <>
-      <header className="app-header">
+      <header className="app-header torn-top">
         <h1 className="text-[20px] leading-[30px] font-bold tracking-[-0.02em]">관심 산업 선택</h1>
       </header>
       <main className="flex flex-1 flex-col px-5 pt-[22px]">
