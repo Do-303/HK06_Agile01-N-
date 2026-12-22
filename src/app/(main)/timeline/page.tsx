@@ -11,10 +11,10 @@ import { seoulToday } from "@/lib/today";
 import { getDataset } from "@/services/dataset";
 import { getIndustryOrDefault, listIndustries } from "@/services/repository";
 
-export const metadata: Metadata = { title: "산업 흐름" };
+export const metadata: Metadata = { title: "월별 뉴스" };
 
 /**
- * 관심 산업 홈 (와이어프레임 v2 03·04·08·13~16). 하단 탭 '산업 흐름'의 첫 화면.
+ * 관심 산업 홈 (와이어프레임 v2 03·04·08·13~16). 하단 탭 '월별 뉴스'의 첫 화면.
  * 주소: /timeline?industry=ai&month=2026-11
  * 달 목록·사건·놓친 소식 후보를 한 번에 내려보내고, 달 바꾸기와 방문 기록은 화면에서 처리한다.
  */

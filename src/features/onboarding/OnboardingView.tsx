@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { darkButtonClass } from "@/components/wf";
+import { darkButtonClass, StickyActions } from "@/components/wf";
 import { cn } from "@/lib/utils";
 import { readPrefs, savePrefs, type Subscription } from "@/store/prefs";
 import { useSession } from "@/store/session";
@@ -110,7 +110,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
           </ul>
         )}
 
-        <section aria-labelledby="picked-title" className="mt-[66px]">
+        <section aria-labelledby="picked-title" className="mt-10">
           <h2 id="picked-title" className="t-item-md">
             선택한 산업
           </h2>
@@ -141,11 +141,11 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
           )}
         </section>
 
-        <div className="mt-auto pt-[86px] pb-6">
+        <StickyActions>
           <button type="button" onClick={save} disabled={subs.length === 0} className={cn(darkButtonClass, "disabled:opacity-40")}>
             저장하고 관심 산업 홈 보기
           </button>
-        </div>
+        </StickyActions>
       </main>
     </>
   );

@@ -18,7 +18,7 @@ interface LoginRequest {
 
 /** 로그인하지 않은 사용자가 산업 흐름으로 가려 할 때 02 로그인 안내를 연다. next: 로그인 후 갈 주소 */
 export function openFlowLogin(next = "/timeline") {
-  openLogin({ next, title: "산업 흐름을 보려면 로그인하세요", description: "로그인 후 선택한 산업으로 이어져요." });
+  openLogin({ next, title: "월별 뉴스와 흐름을 보려면 로그인하세요", description: "로그인 후 선택한 산업으로 이어져요." });
 }
 
 /** 18-A 비로그인 스크랩: 로그인하면 이 화면에 머문 채 바로 저장한다(onSave) */

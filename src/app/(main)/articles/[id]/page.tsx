@@ -6,13 +6,18 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
 import { FlowEntryLink } from "@/components/FlowEntryLink";
 import { ScrapButton } from "@/components/ui/ScrapButton";
-import { Rule, SearchIconLink, darkButtonClass } from "@/components/wf";
+import { Rule, SearchIconLink, StickyActions, darkButtonClass } from "@/components/wf";
 import { safeReturnPath } from "@/lib/http";
 import { formatDate, monthLabel } from "@/lib/flow";
 import { getArticleDetail } from "@/services/repository";
+import { cn } from "@/lib/utils";
 import { ArticleOpenTracker, ScreenView } from "@/components/analytics/Analytics";
 
 export const metadata: Metadata = { title: "기사" };
+
+/** 원문 보기: '흐름에서 보기'(검정) 옆의 회색 보조 버튼 */
+const sourceButtonClass =
+  "flex h-12 flex-1 items-center justify-center gap-1 rounded-md bg-surface t-item active:bg-neutral-300";
 
 const PARTS = [
   { key: "fact", title: "사실" },
@@ -21,7 +26,8 @@ const PARTS = [
 ] as const;
 
 /**
- * 18 기사 상세 (와이어프레임 v2): 산업 / 달 / 사건 경로, 제목·매체·발행일, 사실·맥락·영향, 원문 보기, 흐름에서 보기.
+ * 18 기사 상세 (와이어프레임 v2): 산업 / 달 / 사건 경로, 제목·매체·발행일, 사실·맥락·영향.
+ * 원문 보기(회색)·흐름에서 보기(검정, 강조)는 하단 탭 바 위에 고정해 스크롤하지 않아도 보인다.
  * 기사 본문은 보여주지 않는다. 뒤로 가면 들어온 화면(기간·검색어 포함)으로 돌아간다.
  */
 export default function ArticlePage({ params, searchParams }: PageProps<"/articles/[id]">) {
@@ -68,7 +74,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           <SearchIconLink href={`/search?industry=${encodeURIComponent(article.industryId)}`} />
         </div>
       </header>
-      <main className="flex flex-1 flex-col px-5 pt-6">
+      <main className="flex flex-1 flex-col px-5 pt-[18px]">
         {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}
         <p className="t-small text-ink-2">
           {industryName}
@@ -81,23 +87,23 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
             </>
           )}
         </p>
-        <h1 className="mt-5 text-[23px] leading-[34px] font-bold tracking-[-0.02em]">{article.title}</h1>
-        <p className="mt-[11px] t-text text-ink-2">
+        <h1 className="mt-3 text-[21px] leading-[30px] font-bold tracking-[-0.02em]">{article.title}</h1>
+        <p className="mt-2 t-text text-ink-2">
           {article.publisher}
           <span aria-hidden>&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
           {formatDate(article.publishedAt)}
           {article.dateFromArticleKey && " (기사 키 기준)"}
         </p>
-        <Rule className="mt-5" />
+        <Rule className="mt-[14px]" />
 
         {hasSummary ? (
-          <section aria-label="기사 요약" className="flex flex-col gap-[22px] pt-[22px]">
+          <section aria-label="기사 요약" className="flex flex-col gap-4 pt-4">
             {PARTS.map(
               (p) =>
                 article[p.key] && (
                   <div key={p.key}>
                     <h2 className="t-item-lg">{p.title}</h2>
-                    <p className="mt-[10px] t-text">{article[p.key]}</p>
+                    <p className="mt-[6px] t-text">{article[p.key]}</p>
                   </div>
                 ),
             )}
@@ -109,7 +115,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
 
         {/* 사건이 하나면 아래 '흐름에서 보기'와 같은 곳이라 여러 건일 때만 보여준다 */}
         {events.length > 1 && (
-          <details className="group mt-9 border-b border-line">
+          <details className="group mt-6 border-b border-line">
             <summary className="flex cursor-pointer list-none items-center justify-between pb-4 [&::-webkit-details-marker]:hidden">
               <span className="t-item">이 기사가 근거인 사건 {events.length}건</span>
               <span className="t-small font-bold text-ink-2">
@@ -135,14 +141,14 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           </details>
         )}
 
-        <div className="mt-5 flex flex-col items-center gap-[13px] pb-6">
+        <StickyActions className="flex gap-2">
           {article.url ? (
-            <a href={article.url} target="_blank" rel="noopener noreferrer" className={darkButtonClass}>
+            <a href={article.url} target="_blank" rel="noopener noreferrer" className={flowEventId ? sourceButtonClass : darkButtonClass}>
               원문 보기 <span aria-hidden>&nbsp;↗</span>
               <span className="sr-only">(새 창)</span>
             </a>
           ) : (
-            <button type="button" disabled className={`${darkButtonClass} opacity-40`}>
+            <button type="button" disabled className={cn(flowEventId ? sourceButtonClass : darkButtonClass, "opacity-40")}>
               원문 링크 준비 중
             </button>
           )}
@@ -150,12 +156,12 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
             <FlowEntryLink
               href={`/events/${flowEventId}`}
               select={{ kind: "event", id: flowEventId, origin: "article_detail", flowYear: article.publishedAt.slice(0, 4) }}
-              className="touch-48 flex h-12 items-center t-item-md active:opacity-60"
+              className={cn(darkButtonClass, "flex-[1.6]")}
             >
               흐름에서 보기 <span aria-hidden>&nbsp;›</span>
             </FlowEntryLink>
           )}
-        </div>
+        </StickyActions>
       </main>
     </>
   );

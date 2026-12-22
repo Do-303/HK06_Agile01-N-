@@ -88,6 +88,15 @@ export function DarkButtonLink(props: ComponentProps<typeof Link>) {
   return <Link {...props} className={cn(darkButtonClass, props.className)} />;
 }
 
+/** 하단 탭 바(70px) 바로 위에 붙어 있는 버튼 줄. 스크롤하지 않아도 보인다. main 의 마지막에 둔다 */
+export function StickyActions({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className="sticky bottom-[calc(70px+env(safe-area-inset-bottom))] z-10 -mx-5 mt-auto pt-5">
+      <div className={cn("border-t border-line bg-paper px-5 py-[10px]", className)}>{children}</div>
+    </div>
+  );
+}
+
 /** 회색 보조 버튼 (더보기·접기) */
 export const grayButtonClass =
   "flex h-[46px] w-full items-center justify-center gap-1 rounded-[10px] bg-surface t-text font-bold text-ink active:bg-neutral-300";

@@ -39,7 +39,7 @@ const CAROUSEL_MAX = 5;
 const MONTH_NEWS_SHOWN = 3;
 
 /**
- * 관심 산업 홈 (와이어프레임 v2 03·04·08·13~16). 하단 탭 '산업 흐름'의 첫 화면.
+ * 관심 산업 홈 (와이어프레임 v2 03·04·08·13~16). 하단 탭 '월별 뉴스'의 첫 화면.
  * 로그인한 사람만 본다. 아니면 01 전체 기사로 돌려보내고 02 로그인 안내를 띄운다.
  */
 export function IndustryHome({ data }: { data: IndustryHomeData }) {
