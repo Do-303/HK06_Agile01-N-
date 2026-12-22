@@ -111,7 +111,7 @@ function readSeen(): string[] {
 
 /**
  * AI 요약 시트 (와이어프레임 v2 09): 사건을 처음 열 때만 저절로 열린다. 닫으면 타임라인(10).
- * 파란 막(48%) + 흰 시트(위 모서리 16, 손잡이 44×4). 'AI 요약 다시 보기'로 다시 연다.
+ * 회색 막(38%) + 흰 시트(위 모서리 16, 손잡이 44×4). 'AI 요약 다시 보기'로 다시 연다.
  */
 export function SummarySheet({ eventId, children }: { eventId: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
