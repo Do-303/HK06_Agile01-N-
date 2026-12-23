@@ -329,24 +329,26 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (v1.15 §06 상단 제목): 높이 72 = 위 24 + 제목 32 + 아래 16.
- * 아래 경계는 찢어진 종이(torn-top)로 그린다.
+ * 화면 상단 헤더 (Figma '바뀐 새 섹션' 상단 제목): 높이 88 = 위 40 + 제목 32 + 아래 16, 본문과는 64(헤더 아래 40 + 본문 위 24) 띄운다.
+ * 아래 경계는 찢어진 종이(torn-top)로 그린다. 찢긴 가장자리는 위에서 약 110px.
  */
 @utility app-header {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  min-height: 72px;
+  min-height: 88px;
+  margin-bottom: 40px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 24px 20px 16px;
+  padding: 40px 20px 16px;
 }
 
 /*
- * 찢어진 종이 프레임 (Figma '원본' 1398:8580): 위 제목줄과 아래 탭 바가 화면을 위아래로 감싼다.
- * 찢긴 가장자리와 그림자는 바 밖으로 약 20px 나온다. 누르기는 막지 않는다. sticky·fixed 이면서 z-index 가 있는 바에 쓴다.
+ * 찢어진 종이 프레임 (Figma '바뀐 새 섹션' 프레임이미지): 위 제목줄과 아래 탭 바가 화면을 위아래로 감싼다.
+ * 위 210px(가운데 기준으로 덮기), 아래 146px(늘려 채우고 뒤집기), 둘 다 불투명도 80%.
+ * 찢긴 가장자리가 제목·아이콘·글자보다 넉넉히 바깥에 오게 한다. 누르기는 막지 않는다. sticky·fixed 이면서 z-index 가 있는 바에 쓴다.
  */
 @utility torn-top {
   background-color: var(--color-paper);
@@ -355,8 +357,9 @@ body {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    height: 96px;
-    background: url("/wf/torn-top.png") 50% -8px / 393px auto no-repeat;
+    height: 210px;
+    background: url("/wf/torn-top.png") 50% 50% / cover no-repeat;
+    opacity: 0.8;
     pointer-events: none;
   }
 }
@@ -367,16 +370,17 @@ body {
     position: absolute;
     inset: auto 0 env(safe-area-inset-bottom);
     z-index: -1;
-    height: 96px;
-    background: url("/wf/torn-bottom.png") 50% -32px / 393px auto no-repeat;
+    height: 146px;
+    background: url("/wf/torn-bottom.png") 0 0 / 100% 100% no-repeat;
+    opacity: 0.8;
     transform: rotate(180deg);
     pointer-events: none;
   }
 }
 
-/* 바닥 고정 버튼 영역: 하단 탭 바(본체 56 + 아래 20 = 76px) 바로 위에 붙는다 */
+/* 바닥 고정 버튼 영역: 하단 탭 바(81px)와 그 위 찢긴 종이 가장자리(바닥에서 약 112px)보다 위에 붙는다 */
 @utility above-tabbar {
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(120px + env(safe-area-inset-bottom));
 }
 
 /* 헤더 오른쪽 아이콘 버튼 (24px 아이콘, 누르는 영역 48px) */
@@ -437,6 +441,70 @@ dialog.sheet-slide[open]::backdrop {
   dialog.sheet-slide::backdrop {
     transition: none;
   }
+}
+
+/*
+ * 가운데 팝업 (사건 AI 요약): 살짝 작고 투명한 상태에서 커지며 떠오른다. 뒤 막은 서서히 짙어진다.
+ */
+dialog.popup-pop {
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 240ms ease,
+    scale 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+dialog.popup-pop[open] {
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  dialog.popup-pop[open] {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+dialog.popup-pop::backdrop {
+  opacity: 0;
+  transition:
+    opacity 320ms ease,
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+dialog.popup-pop[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.popup-pop[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.popup-pop,
+  dialog.popup-pop::backdrop {
+    transition: none;
+  }
+}
+
+/*
+ * AI 요약 카드의 찢어진 종이 테 (Figma AI_Summary 프레임이미지, public/wf/torn-card.webp 1536×1024).
+ * 카드(353)보다 넓은 393 폭으로 가운데 두고, 위는 97px, 아래는 94px 를 좌우로 뒤집어 쓴다. 본문과 32px 겹친다.
+ */
+@utility torn-card-top {
+  height: 97px;
+  width: 393px;
+  margin: 0 -20px -32px;
+  background: url("/wf/torn-card.webp") -70.8px -0.9px / 627.4px 417.8px no-repeat;
+  pointer-events: none;
+}
+@utility torn-card-bottom {
+  height: 94px;
+  width: 393px;
+  margin: -32px -20px 0;
+  background: url("/wf/torn-card.webp") -174px -284.1px / 567px 378.2px no-repeat;
+  transform: scaleX(-1);
+  pointer-events: none;
 }
 
 /*

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import { SCRAP_KIND_TEXT, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
 import { DEFAULT_FOLDER, type EventStates } from "./LibraryView";
+import { Mole } from "@/components/ui/Mole";
 
 /**
  * 23 저장 자료 상세 (이동준 MVP): 저장 당시 내용, 폴더 이동, 내 메모, 현재 사건 상세로 돌아가기.
@@ -110,7 +111,9 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
           </div>
         </section>
 
-        <div className="mt-8 flex h-[52px] items-center justify-between rounded-md bg-card px-4 shadow-default">
+        <div className="relative mt-20 flex h-[52px] items-center justify-between rounded-md bg-card px-4 shadow-default">
+          {/* Figma 21-A: 폴더 칸 위에 걸터앉아 사과를 든 두더지 */}
+          <Mole pose="apple" height={88} className="absolute -top-[84px] left-[152px]" />
           <span className="t-label-lg">{folderName}</span>
           <button type="button" onClick={() => setSheet("folder")} className="touch-48 t-label-md text-link active:text-link-pressed">
             폴더 이동 <span aria-hidden>&nbsp;›</span>

@@ -21,6 +21,7 @@ import { readPrefs, savePrefs, usePrefs } from "@/store/prefs";
 import { localToday, readVisit, saveVisit } from "@/store/visits";
 import { readFlowPosition, saveFlowPosition } from "@/store/flowPosition";
 import type { Industry } from "@/types/domain";
+import { Mole } from "@/components/ui/Mole";
 
 export interface IndustryHomeData {
   industry: Industry;
@@ -159,8 +160,10 @@ function Home({ data }: { data: IndustryHomeData }) {
           >
             월별 주요 뉴스
           </SectionTitle>
-          <div className="mt-8">
+          <div className="relative mt-8">
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
+            {/* Figma 13: 달 다이얼 위에 걸터앉은 두더지 (뉴스가 2건 이상인 달) */}
+            {events.length > 1 && <Mole pose="peek" height={60} className="absolute -top-[56px] right-12" />}
           </div>
           <div className="mt-4">
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />
@@ -204,6 +207,12 @@ function Home({ data }: { data: IndustryHomeData }) {
             >
               {expanded ? "접기" : `더보기 (${hidden}건)`}
             </button>
+          )}
+          {/* Figma 15: 뉴스가 1건 이하인 달에는 목록 끝 오른쪽에서 갸웃하는 두더지 */}
+          {events.length <= 1 && (
+            <div className="relative z-[1] -mt-6 flex justify-end">
+              <Mole pose="question" height={90} />
+            </div>
           )}
         </section>
         <div className="h-6" />

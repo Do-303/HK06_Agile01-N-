@@ -9,6 +9,7 @@ import { Notice, SectionTitle } from "@/components/ui";
 import { shortDate } from "@/lib/home";
 import { getArticleList, getIndustryOrDefault } from "@/services/repository";
 import { ScreenView } from "@/components/analytics/Analytics";
+import { Mole } from "@/components/ui/Mole";
 
 export const metadata: Metadata = { title: "전체 기사" };
 
@@ -83,6 +84,10 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
               ))}
             </ul>
           )}
+          {/* Figma 01: 목록 끝 오른쪽에서 돋보기 든 두더지 */}
+          <div className="relative z-[1] -mt-2 flex justify-end pr-1">
+            <Mole pose="magnifier" height={94} />
+          </div>
           {total > n && (
             <Link href={`/articles?n=${n + PAGE}`} scroll={false} className={`${grayButtonClass} mt-6`}>
               기사 더보기 ({(total - n).toLocaleString()}건 남음) <span aria-hidden>+</span>
