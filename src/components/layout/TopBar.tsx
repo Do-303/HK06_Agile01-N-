@@ -10,7 +10,7 @@ export function TopBar({ back, title, right }: { back?: { href: string; label: s
   return (
     <header className="app-header torn-top">
       {back ? (
-        <Link href={back.href} className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60">
+        <Link href={back.href} className="touch-48 flex min-w-0 items-center gap-3 t-screen active:text-action-pressed">
           <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
           <span className="truncate">{back.label}</span>
         </Link>
@@ -22,5 +22,5 @@ export function TopBar({ back, title, right }: { back?: { href: string; label: s
   );
 }
 
-/** 헤더 오른쪽 보조 글자 (13px 굵게, 보조 색) */
-export const headerAsideClass = "t-small font-bold text-ink-2";
+/** 헤더 오른쪽 보조 글자 (label/small 12, 보조 색) */
+export const headerAsideClass = "t-label-sm text-ink-2";

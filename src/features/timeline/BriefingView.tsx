@@ -43,7 +43,7 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
       <header className="app-header torn-top">
         <Link
           href={`/timeline?industry=${encodeURIComponent(industry.id)}`}
-          className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60"
+          className="touch-48 flex min-w-0 items-center gap-3 t-screen active:text-action-pressed"
         >
           <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
           <h1>브리핑</h1>
@@ -57,7 +57,7 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
           <p className="py-8 t-text text-ink-2">아직 정리할 기사가 없어요.</p>
         ) : (
           <>
-            <h2 className="text-[15px] leading-[22px] font-bold">
+            <h2 className="t-heading-section">
               {industry.name} 최신 뉴스 {items.length}건
             </h2>
             <p className="mt-[3px] t-tiny text-ink-2">기사마다 사실·맥락·영향을 한 문장씩 보여줘요</p>
@@ -88,12 +88,12 @@ function BriefingCard({ item: a, from }: { item: BriefingItem; from: string }) {
           {a.publisher} · {a.date}
         </span>
       </span>
-      <h3 className="text-[16px] leading-[23px] font-bold tracking-[-0.02em]">{a.title}</h3>
+      <h3 className="t-heading-xs">{a.title}</h3>
       {a.parts.length > 0 ? (
         <dl className="mt-1 flex flex-col gap-2">
           {a.parts.map((p) => (
             <div key={p.label} className="flex gap-3">
-              <dt className="shrink-0 t-small font-bold">{p.label}</dt>
+              <dt className="shrink-0 t-label-sm">{p.label}</dt>
               <dd className="min-w-0 t-small text-ink-2">{p.text}</dd>
             </div>
           ))}
@@ -104,7 +104,7 @@ function BriefingCard({ item: a, from }: { item: BriefingItem; from: string }) {
       <Link
         href={`/articles/${a.id}?from=${encodeURIComponent(from)}`}
         aria-label={`기사 보기: ${a.title}`}
-        className="touch-48 mt-1 self-start t-tiny font-bold text-link active:opacity-60"
+        className="touch-48 mt-1 self-start t-tiny font-bold text-link active:text-action-pressed"
       >
         기사 보기 <span aria-hidden>&nbsp;›</span>
       </Link>

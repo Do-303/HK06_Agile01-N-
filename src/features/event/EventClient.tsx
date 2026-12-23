@@ -5,6 +5,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { darkButtonClass } from "@/components/wf";
+import { SectionTitle, sectionActionClass } from "@/components/ui";
+import { ChevronUp, X } from "lucide-react";
 import { readJSON, writeJSON } from "@/store/storage";
 import { prefsArea, readSession } from "@/store/session";
 import type { ScrapContent } from "@/store/library";
@@ -56,7 +58,7 @@ export function EventTabs({
         role="tablist"
         onKeyDown={onKeyDown}
         aria-label="사건 보기 방식"
-        className="sticky top-[72px] z-10 mx-5 grid grid-cols-2 border-b border-line bg-paper"
+        className="sticky top-[72px] z-10 flex justify-center gap-[60px] bg-paper px-5"
       >
         {tabs.map((t) => {
           const on = tab === t.id;
@@ -74,13 +76,13 @@ export function EventTabs({
               aria-controls={`panel-${t.id}`}
               onClick={() => select(t.id)}
               className={cn(
-                // 화면 위에 붙었을 때 포커스 선이 찢어진 종이에 가리지 않게 글자 가까이 그린다
-                "relative h-[50px] text-[15px] focus-visible:-outline-offset-10! leading-[22px] tracking-[-0.02em]",
-                on ? "font-bold text-ink" : "text-ink-2",
+                // v1.15 '탭 종류': 레이블 + 8px + 48×4 밑줄. 선택됨은 코발트, 선택 안됨은 text/tertiary
+                "flex flex-col items-center gap-2 pt-3 pb-2 t-label-lg focus-visible:-outline-offset-4!",
+                on ? "font-bold text-link" : "text-ink-3",
               )}
             >
               {t.label}
-              {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-[3px] bg-link" />}
+              <span aria-hidden className={cn("h-1 w-12", on ? "bg-link" : "bg-ink-3")} />
             </button>
           );
         })}
@@ -167,22 +169,23 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
       className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-[393px] rounded-t-[16px] bg-card p-0 text-ink backdrop:bg-scrim"
     >
       <div className="relative px-5 pt-3 pb-[calc(28px+env(safe-area-inset-bottom))]">
-        <span aria-hidden className="mx-auto block h-1 w-11 rounded-[2px] bg-link" />
-        <div className="mt-[19px] flex items-center justify-between">
-          <h2 id="summary-title" className="t-lead text-link">
+        <span aria-hidden className="mx-auto block h-1 w-11 rounded-full bg-neutral-300" />
+        <div className="mt-4 flex items-center justify-between">
+          <h2 id="summary-title" className="flex items-center gap-3 t-lead">
+            <span aria-hidden className="h-1 w-6 shrink-0 bg-link" />
             사건 AI 요약
           </h2>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="사건 AI 요약 닫기"
-            className="touch-48 -mr-1 text-[26px] leading-[38px] active:opacity-60"
+            className="touch-48 -mr-1 flex size-8 items-center justify-center active:text-action-pressed"
           >
-            ×
+            <X aria-hidden size={24} strokeWidth={2} />
           </button>
         </div>
         {children}
-        <button type="button" onClick={() => setOpen(false)} className={cn(darkButtonClass, "mt-[34px]")}>
+        <button type="button" onClick={() => setOpen(false)} className={cn(darkButtonClass, "mt-8")}>
           요약 닫고 타임라인 보기
         </button>
       </div>
@@ -194,7 +197,8 @@ export function SummarySheet({ eventId, children }: { eventId: string; children:
 export function ReopenSummaryButton() {
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className={darkButtonClass}>
-      <span aria-hidden>↑&nbsp;&nbsp;&nbsp;</span>AI 요약 다시 보기
+      <ChevronUp aria-hidden size={24} strokeWidth={2} />
+      AI 요약 다시 보기
     </button>
   );
 }
@@ -215,63 +219,58 @@ export interface TimelineStepView {
 }
 
 /**
- * 사건 타임라인 (와이어프레임 v2 10): 왼쪽 5px 홈 모양 세로선, 12px 구슬 점(현재 단계는 노랑).
- * 단계마다 '날짜  단계' 19px 굵게, 오른쪽 '기사 n건 ›', 아래 17px 설명.
+ * 사건 타임라인 (v1.15 §04 뉴스 흐름 타임라인): 차콜 2px 선과 12px 표식(현재 단계는 코발트),
+ * 단계마다 종이색 패널(현재 단계는 노란 '선택됨')에 '단계 날짜', 오른쪽 코발트 '뉴스 n', 제목과 12px 설명.
  * '단계 저장'을 누르면 단계마다 '저장' 버튼이 나온다.
  */
 export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
   const [saving, setSaving] = useState(false);
   return (
-    <section aria-labelledby="timeline-title" className="pt-[19px]">
-      <div className="flex items-baseline justify-between">
-        <h2 id="timeline-title" className="text-[23px] leading-[34px] font-bold tracking-[-0.02em]">
-          사건 타임라인
-        </h2>
-        {steps.length > 0 && (
-          <button
-            type="button"
-            aria-pressed={saving}
-            onClick={() => setSaving((v) => !v)}
-            className="touch-48 t-small font-bold text-ink-2 active:opacity-60"
-          >
-            {saving ? "완료" : "단계 저장"}
-          </button>
-        )}
-      </div>
+    <section aria-labelledby="timeline-title" className="pt-8">
+      <SectionTitle
+        id="timeline-title"
+        aside={
+          steps.length > 0 && (
+            <button type="button" aria-pressed={saving} onClick={() => setSaving((v) => !v)} className={sectionActionClass}>
+              {saving ? "완료" : "단계 저장"}
+            </button>
+          )
+        }
+      >
+        사건 타임라인
+      </SectionTitle>
       {steps.length === 0 ? (
-        <p className="py-8 t-text text-ink-2">아직 확인된 후속 기사가 없어요.</p>
+        <p className="mt-8 rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 확인된 후속 기사가 없어요.</p>
       ) : (
-        <ol className="mt-7">
+        // v1.15 뉴스 흐름 타임라인: 흰 패널(안쪽 16) 안에 차콜 12px 표식·2px 연결선 + 종이색 뉴스흐름 패널
+        <ol className="mt-8 rounded-md bg-card p-4 shadow-default">
           {steps.map((s, i) => (
-            <li key={i} className="group relative flex gap-[17px] pb-[41px] last:pb-[30px]">
+            <li key={i} className="group relative flex gap-4 pb-3 last:pb-0">
               {/* 세로선: 이 점 가운데에서 다음 단계의 점까지 이어진다 (마지막 단계는 없음) */}
-              <span aria-hidden className="absolute top-[14px] -bottom-[14px] left-[5px] w-[2px] timeline-rail group-last:hidden" />
-              <span aria-hidden className="relative flex w-3 shrink-0 justify-center pt-2">
+              <span aria-hidden className="absolute top-[18px] -bottom-[18px] left-[5px] w-[2px] timeline-rail group-last:hidden" />
+              <span aria-hidden className="relative flex w-3 shrink-0 justify-center pt-3">
                 <span className={cn("relative z-[1] size-3 timeline-dot", s.current && "timeline-dot-now")} />
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="t-screen">
+              <div className={cn("min-w-0 flex-1 rounded-md p-3", s.current ? "bg-highlight-soft" : "bg-paper")}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="t-caption text-ink-2">
                     {/* 형광펜은 앱에서 여기만: 고른 뉴스(현재 단계)의 날짜와 '현재' */}
-                    <span className={cn(s.current && "hl-underline")}>
-                      {s.date}
-                      <span aria-hidden>&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                      <span className="sr-only">, </span>
-                      {s.label}
-                    </span>
+                    <span className={cn("font-medium text-ink", s.current && "hl-underline")}>{s.label}</span>
+                    <span aria-hidden>&nbsp;&nbsp;</span>
+                    <span className="sr-only">, </span>
+                    {s.date}
                   </p>
-                  <Link href={s.href} className="touch-48 shrink-0 t-small font-bold text-ink-2 active:opacity-60">
-                    기사 {s.articleCount}건 <span aria-hidden>&nbsp;›</span>
+                  <Link href={s.href} className="touch-48 shrink-0 t-caption text-link active:text-link-pressed">
+                    뉴스 {s.articleCount}
+                    <span className="sr-only">건, 관련 기사 보기</span>
                   </Link>
                 </div>
-                <div className="mt-[13px] flex items-start justify-between gap-3">
+                <div className="mt-2 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[17px] leading-[25px] tracking-[-0.02em]">
-                      {s.headline ?? s.text}
-                    </p>
-                    {s.headline && <p className="mt-2 t-text text-ink-2">{s.text}</p>}
+                    <p className="t-label-md">{s.headline ?? s.text}</p>
+                    {s.headline && <p className="mt-1 t-caption text-ink-2">{s.text}</p>}
                   </div>
-                  {saving && <ScrapButton content={s.scrap} label="저장" className="mt-0.5" />}
+                  {saving && <ScrapButton content={s.scrap} label="저장" className="-mt-1" />}
                 </div>
               </div>
             </li>

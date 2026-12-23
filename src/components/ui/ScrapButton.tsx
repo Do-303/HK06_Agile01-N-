@@ -63,7 +63,7 @@ export function ScrapButton({
       onClick={onClick}
       aria-pressed={saved}
       aria-label={saved ? `${kindText} 스크랩 취소` : `${kindText} ${label}`}
-      className={cn("touch-48 shrink-0 t-small font-bold active:opacity-60", saved ? "text-ink" : "text-ink-2", className)}
+      className={cn("touch-48 shrink-0 t-label-sm active:text-action-pressed", saved ? "text-ink" : "text-ink-2", className)}
     >
       {saved ? "저장됨" : label}
     </button>
@@ -101,10 +101,10 @@ export function ScrapButton({
             <p className="t-card">보관함에 저장했어요</p>
             <p className="mt-[9px] t-small text-ink-2">폴더나 메모는 나중에 추가할 수 있어요.</p>
             <div className="mt-[22px] flex items-center justify-between gap-2">
-              <Link href={`/library/${savedId}`} className="touch-48 t-text font-bold text-link active:opacity-60">
+              <Link href={`/library/${savedId}`} className="touch-48 t-text font-bold text-link active:text-action-pressed">
                 폴더·메모 정리
               </Link>
-              <Link href="/library" className="touch-48 t-text font-bold text-link active:opacity-60">
+              <Link href="/library" className="touch-48 t-text font-bold text-link active:text-action-pressed">
                 보관함 보기
               </Link>
               <button
@@ -114,7 +114,7 @@ export function ScrapButton({
                   setSavedId(null);
                   setMessage(`${kindText} 저장을 취소했어요`);
                 }}
-                className="touch-48 t-small font-bold text-link active:opacity-60"
+                className="touch-48 t-label-sm text-link active:text-link-pressed"
               >
                 실행 취소
               </button>

@@ -181,7 +181,7 @@ export function SourceRefs({ numbers }: { numbers: number[] }) {
 }
 
 /**
- * 액션 가이드 (v1.7 §02): 24×4 코발트 직각 마커 + 12px 간격 + 16/700/26 차콜 문구.
+ * 액션 가이드 (v1.15 §02): 24×4 코발트 직각 마커 + 12px 간격 + 16/700/26 차콜 문구.
  * 다음 행동을 해야 하는 영역이나 산업·섹션 소제목의 시작점에 둔다.
  */
 export function ActionGuide({
@@ -210,16 +210,20 @@ export function SectionTitle({
   children,
   aside,
   marker = true,
+  as,
   id,
+  className,
 }: {
   children: ReactNode;
   aside?: ReactNode;
   marker?: boolean;
+  as?: "h1" | "h2" | "h3" | "p";
   id?: string;
+  className?: string;
 }) {
   return (
-    <div className="relative flex items-center justify-between gap-3">
-      <ActionGuide marker={marker} id={id}>
+    <div className={cn("relative flex items-center justify-between gap-3", className)}>
+      <ActionGuide marker={marker} id={id} as={as}>
         {children}
       </ActionGuide>
       {aside}

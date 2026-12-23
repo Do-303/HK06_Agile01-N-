@@ -24,14 +24,14 @@ export function NewsAlert({ industryId, items }: { industryId: string; items: Ne
   const drag = useDragScroll<HTMLUListElement>();
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="news-alert-title" className="pb-4">
+    <section aria-labelledby="news-alert-title" className="mt-6">
       <h2 id="news-alert-title">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="news-alert"
           onClick={() => setOpen((v) => !v)}
-          className="-mt-3 flex h-11 w-full items-center gap-1.5 t-item active:opacity-60"
+          className="flex h-11 w-full items-center gap-1.5 t-item active:text-action-pressed"
         >
           <Bot aria-hidden size={18} className="text-link" />
           <span className="flex-1 text-left">
