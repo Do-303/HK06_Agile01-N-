@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Newspaper, RouteArrowRight, ShoppingBag, UserRound, type LucideIcon } from "lucide-react";
@@ -33,6 +34,7 @@ export function activeTab(pathname: string, from: string | null): TabId | null {
  * 하단 탭 바 (v1.15 §06): 본체 300×56 을 가운데, 화면 아래에서 20px 위에 둔다. 바탕은 종이색, 위쪽은 찢어진 종이 가장자리.
  * 탭 4칸 같은 폭, 24px 루시드 아이콘만 보인다 (이름은 스크린 리더와 마우스 올렸을 때).
  * v1.15 §06 하단바: 선택한 탭은 코발트 아이콘 + 아이콘 8px 위 24×4 코발트 표식, 나머지는 회색 아이콘.
+ * 표식은 하나만 두고, 탭을 누르면 누른 탭 위로 미끄러져 따라간다 (화면이 바뀌기 전에 먼저 움직인다).
  * 로그인하지 않았으면 '월별 뉴스'를 눌렀을 때 02 로그인 안내를 띄운다.
  */
 export function BottomTabBar() {
@@ -40,7 +42,11 @@ export function BottomTabBar() {
   const from = useSearchParams().get("from");
   const session = useSession();
   const active = activeTab(pathname, from);
+  // 누른 탭: 주소가 바뀌기 전에 표식을 먼저 옮긴다. 주소가 바뀌면(from 이 달라지면) 실제 탭을 따른다
+  const [pressed, setPressed] = useState<{ id: TabId; from: string } | null>(null);
   if (!active) return null;
+  const shown = pressed && pressed.from === pathname ? pressed.id : active;
+  const shownIndex = TABS.findIndex((t) => t.id === shown);
   const member = session?.mode === "member";
   return (
     <>
@@ -50,12 +56,17 @@ export function BottomTabBar() {
         aria-label="주요 메뉴"
         className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[393px] torn-bottom px-5 pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto mb-5 grid h-14 w-[300px] grid-cols-4">
+        <ul className="relative mx-auto mb-5 grid h-14 w-[300px] grid-cols-4">
+          {/* 칸 폭 75px, 표식 24px → 칸 가운데는 25.5px. 칸 사이를 미끄러져 옮긴다 */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-[10px] left-[25.5px] h-1 w-6 bg-link transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${shownIndex * 75}px)` }}
+          />
           {TABS.map((t) => {
             const on = t.id === active;
             return (
-              <li key={t.id} className="relative flex justify-center">
-                {on && <span aria-hidden className="pointer-events-none absolute top-[10px] h-1 w-6 bg-link" />}
+              <li key={t.id} className="flex justify-center">
                 <Link
                   href={t.href}
                   title={t.label}
@@ -64,11 +75,14 @@ export function BottomTabBar() {
                     if (t.id === "flow" && session !== undefined && !member) {
                       e.preventDefault();
                       openFlowLogin("/timeline");
+                      return;
                     }
+                    setPressed({ id: t.id, from: pathname });
                   }}
                   className={cn(
                     "flex h-full w-full justify-center pt-[22px] active:text-link",
-                    on ? "text-link" : "text-ink-2",
+                    "transition-colors duration-300 motion-reduce:transition-none",
+                    t.id === shown ? "text-link" : "text-ink-2",
                   )}
                 >
                   <t.icon aria-hidden size={24} />

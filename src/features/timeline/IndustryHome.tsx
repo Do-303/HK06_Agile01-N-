@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
@@ -128,12 +129,11 @@ function Home({ data }: { data: IndustryHomeData }) {
   return (
     <>
       <header className="app-header torn-top">
-        <h1 className="min-w-0 t-screen">{industry.name} 산업 흐름</h1>
+        <IndustrySwitcher industries={data.industries} current={industry} />
       </header>
-      {/* v1.15 03 관심 산업 홈: 산업 드롭다운 → 놓친 소식 → 월별 주요 뉴스. 구역 사이 80px */}
+      {/* v1.15 03 관심 산업 홈: 제목 드롭다운 → 놓친 소식 → 월별 주요 뉴스. 구역 사이 80px */}
       <main className="flex flex-1 flex-col px-5 pt-6">
         <ScrollRestorer />
-        <IndustrySwitcher industries={data.industries} current={industry} />
         <NewsAlert industryId={industry.id} items={data.news} />
 
         {since === undefined ? (
@@ -215,7 +215,7 @@ function Home({ data }: { data: IndustryHomeData }) {
 /** 산업 드롭다운 첫 항목 '전체 산업' (서버의 ALL_INDUSTRIES 와 같은 id) */
 const ALL: Industry = { id: "all", name: "전체", hasFlow: true };
 
-/** 산업 드롭다운 (v1.15 드롭다운 353×52). 누르면 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
+/** 헤더 제목이 곧 산업 드롭다운: 제목 옆 ▾ 를 누르면 헤더 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
 function IndustrySwitcher({ industries, current }: { industries: Industry[]; current: Industry }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -243,32 +243,38 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
   return (
     <div
       ref={box}
-      className="relative"
+      className="min-w-0"
       onBlur={(e) => {
         // Tab 으로 목록을 벗어나면 닫는다
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {/* v1.15 드롭다운: 353×52, 흰 배경·그림자, 오른쪽 20px chevron-down */}
-      <button
-        ref={trigger}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="industry-menu"
-        className="flex h-[52px] w-full items-center justify-between gap-3 rounded-md bg-card px-4 t-label-lg shadow-default active:bg-surface"
-      >
-        <span className="min-w-0 truncate">
-          <span className="sr-only">산업 바꾸기: </span>
-          {current.id === ALL.id ? "전체 산업" : `${current.name} 산업 흐름`}
-        </span>
-        <Chevron up={open} />
-      </button>
+      {/* 제목(24px) 바로 옆에 같은 크기의 chevron. 펼치면 위로 돌아간다 */}
+      <h1 className="min-w-0">
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="industry-menu"
+          className="touch-48 flex min-w-0 items-center gap-1.5 t-screen active:text-action-pressed"
+        >
+          <span className="min-w-0 truncate">{current.id === ALL.id ? "전체 산업 흐름" : `${current.name} 산업 흐름`}</span>
+          <span className="sr-only">, 산업 바꾸기</span>
+          <ChevronDown
+            aria-hidden
+            size={24}
+            strokeWidth={2.5}
+            className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
+          />
+        </button>
+      </h1>
+      {/* 목록은 헤더(sticky) 기준으로 좌우 20px 안쪽, 헤더 바로 아래에 펼친다 */}
       <ul
         id="industry-menu"
         hidden={!open}
         aria-label="산업 바꾸기"
-        className="absolute top-full right-0 left-0 z-20 mt-2 max-h-[calc(100dvh-160px)] overflow-y-auto rounded-md bg-card p-1 shadow-[0_6px_16px_#3155d91f]"
+        className="absolute top-full right-5 left-5 z-20 mt-1 max-h-[calc(100dvh-160px)] overflow-y-auto rounded-md bg-card p-1 shadow-[0_6px_16px_#3155d91f]"
       >
         {[ALL, ...industries].map((i) => {
           const active = i.id === current.id;
