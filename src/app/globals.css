@@ -438,3 +438,253 @@ dialog.sheet-slide[open]::backdrop {
     transition: none;
   }
 }
+
+/*
+ * 스플래시 (components/Splash): 신문 0.5초 → 사선 띠 세 장을 0.25초 간격으로 말아 뜯음(0.5~1.9초) → 로고. 로고를 누르면 0.4초 동안 사라진다.
+ * 뜯는 순서 위 → 아래 → 가운데. 위·가운데는 왼쪽→오른쪽, 아래는 오른쪽→왼쪽.
+ * 평평한 종이를 clip-path 로 걷어 내는 선과 말린 종이(splash-roll)가 같은 속도로 움직인다.
+ * 움직임 줄이기를 켠 사람에게는 움직임 없이 로고 화면을 보여준다.
+ */
+html[data-splash="go"] .splash {
+  animation: splash-out 400ms ease forwards;
+}
+.splash-enter {
+  position: absolute;
+  z-index: 5;
+  left: 6.1%;
+  top: 31.7%;
+  width: 87.8%;
+  height: 45.8%;
+  cursor: pointer;
+}
+/* 다 뜯긴 뒤 로고가 천천히 숨 쉬듯 커졌다 작아지며 누를 수 있음을 알린다 */
+.splash-logo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-tap-me 1700ms ease-in-out 2000ms infinite;
+}
+@keyframes splash-tap-me {
+  50% {
+    transform: scale(1.04);
+  }
+}
+html[data-splash="seen"] .splash {
+  display: none;
+}
+/* 393×852 비율을 지키며 화면을 덮는다. 그래야 clip-path 의 % 가 그림 좌표와 맞는다 */
+.splash-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100dvh * 393 / 852));
+  aspect-ratio: 393 / 852;
+  translate: -50% -50%;
+}
+.splash-shadow {
+  filter: drop-shadow(0 3px 8px #191b2140);
+}
+.splash-piece,
+.splash-flat {
+  position: absolute;
+  inset: 0;
+}
+.splash-piece-a {
+  z-index: 3;
+}
+.splash-piece-c {
+  z-index: 2;
+}
+.splash-piece-b {
+  z-index: 1;
+}
+.splash-flat,
+.splash-roll,
+.splash-curl {
+  animation-duration: 2000ms;
+  animation-fill-mode: both;
+}
+.splash-flat-a {
+  animation-name: splash-peel-a;
+}
+.splash-flat-c {
+  animation-name: splash-peel-c;
+}
+.splash-flat-b {
+  animation-name: splash-peel-b;
+}
+/* 말리는 종이는 감길수록 굵어진다 */
+.splash-curl {
+  transform-origin: 0 426px;
+}
+.splash-roll-a {
+  animation-name: splash-roll-a;
+}
+.splash-roll-c {
+  animation-name: splash-roll-c;
+}
+.splash-roll-b {
+  animation-name: splash-roll-b;
+}
+.splash-roll-a .splash-curl {
+  animation-name: splash-curl-a;
+}
+.splash-roll-c .splash-curl {
+  animation-name: splash-curl-c;
+}
+.splash-roll-b .splash-curl {
+  animation-name: splash-curl-b;
+}
+/* 뜯기 전에는 그림자와 흰 섬유를 숨겨 온전한 한 장으로 보이게 한다 */
+.splash-lift,
+.splash-edge-1,
+.splash-edge-2 {
+  animation: splash-lift 250ms linear 500ms both;
+}
+.splash-piece-c .splash-lift,
+.splash-edge-2 {
+  animation-delay: 750ms;
+}
+.splash-piece-b .splash-lift {
+  animation-delay: 1000ms;
+}
+/* 첫 띠가 움직이는 순간 치운다 */
+.splash-whole {
+  z-index: 4;
+  animation: splash-whole 1ms linear 520ms forwards;
+}
+@keyframes splash-whole {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes splash-peel-a {
+  0%,
+  25% {
+    clip-path: polygon(0% -10%, 200% -10%, 200% 110%, -28% 110%);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  70%,
+  100% {
+    clip-path: polygon(146.3% -10%, 200% -10%, 200% 110%, 118.3% 110%);
+  }
+}
+@keyframes splash-roll-a {
+  0%,
+  25% {
+    transform: translateX(-55px);
+    visibility: visible;
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  70%,
+  100% {
+    transform: translateX(520px);
+    visibility: hidden;
+  }
+}
+@keyframes splash-curl-a {
+  0%,
+  25% {
+    transform: scaleX(0.3);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  70%,
+  100% {
+    transform: scaleX(1.5);
+  }
+}
+@keyframes splash-peel-c {
+  0%,
+  37.5% {
+    clip-path: polygon(-100% -10%, 100% -10%, 128% 110%, -100% 110%);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  82.5%,
+  100% {
+    clip-path: polygon(-100% -10%, -46.3% -10%, -18.3% 110%, -100% 110%);
+  }
+}
+@keyframes splash-roll-c {
+  0%,
+  37.5% {
+    transform: translateX(-55px);
+    visibility: visible;
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  82.5%,
+  100% {
+    transform: translateX(520px);
+    visibility: hidden;
+  }
+}
+@keyframes splash-curl-c {
+  0%,
+  37.5% {
+    transform: scaleX(0.3);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  82.5%,
+  100% {
+    transform: scaleX(1.5);
+  }
+}
+@keyframes splash-peel-b {
+  0%,
+  50% {
+    clip-path: polygon(0% -10%, 200% -10%, 200% 110%, -28% 110%);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  95%,
+  100% {
+    clip-path: polygon(146.3% -10%, 200% -10%, 200% 110%, 118.3% 110%);
+  }
+}
+@keyframes splash-roll-b {
+  0%,
+  50% {
+    transform: translateX(-55px);
+    visibility: visible;
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  95%,
+  100% {
+    transform: translateX(520px);
+    visibility: hidden;
+  }
+}
+@keyframes splash-curl-b {
+  0%,
+  50% {
+    transform: scaleX(0.3);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.7, 0.75);
+  }
+  95%,
+  100% {
+    transform: scaleX(1.5);
+  }
+}
+@keyframes splash-lift {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-splash="go"] .splash {
+    animation-duration: 0s;
+  }
+  .splash-piece,
+  .splash-whole {
+    display: none;
+  }
+  .splash-logo {
+    animation: none;
+  }
+}
