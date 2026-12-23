@@ -22,6 +22,8 @@ export interface ArticleLite {
   title: string;
   publisher: string;
   publishedAt: string;
+  /** 제목·사건명이 아니라 요약에만 검색어가 언급된 기사 */
+  mention?: boolean;
 }
 
 export interface KeywordEventLite {
