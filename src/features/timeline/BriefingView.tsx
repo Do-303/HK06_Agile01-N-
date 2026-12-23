@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { useEffect } from "react";
 import Link from "next/link";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -44,7 +45,7 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
           href={`/timeline?industry=${encodeURIComponent(industry.id)}`}
           className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60"
         >
-          <span aria-hidden>‹</span>
+          <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
           <h1>브리핑</h1>
           {items.some((a) => a.fresh) && <span className="ml-1 rounded-sm bg-inverse px-1.5 py-px t-tag text-white">NEW</span>}
         </Link>
@@ -78,9 +79,9 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
 /** 기사 카드 (흰 종이): 시점 칩 + 매체·날짜, 제목, 사실·맥락·영향, 기사 보기 */
 function BriefingCard({ item: a, from }: { item: BriefingItem; from: string }) {
   return (
-    <article className="flex flex-col gap-1.5 rounded-[2px] border-[0.5px] border-card-line bg-card px-4 pt-[14px] pb-3 shadow-default">
+    <article className="flex flex-col gap-2 bg-card p-4 shadow-default">
       <span className="flex items-center gap-1.5">
-        <span className={cn("rounded-[10px] border border-ink px-2 py-0.5 t-tag", a.fresh ? "bg-inverse text-white" : "bg-card text-ink")}>
+        <span className={cn("inline-flex h-[22px] items-center rounded-sm px-1.5 t-tag text-ink", a.fresh ? "bg-highlight" : "bg-paper")}>
           {a.age}
         </span>
         <span className="t-tiny text-ink-2">

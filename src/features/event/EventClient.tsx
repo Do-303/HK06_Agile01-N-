@@ -56,7 +56,7 @@ export function EventTabs({
         role="tablist"
         onKeyDown={onKeyDown}
         aria-label="사건 보기 방식"
-        className="sticky top-16 z-10 mx-5 grid grid-cols-2 border-b border-line bg-paper"
+        className="sticky top-[72px] z-10 mx-5 grid grid-cols-2 border-b border-line bg-paper"
       >
         {tabs.map((t) => {
           const on = tab === t.id;
@@ -245,7 +245,7 @@ export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
           {steps.map((s, i) => (
             <li key={i} className="group relative flex gap-[17px] pb-[41px] last:pb-[30px]">
               {/* 세로선: 이 점 가운데에서 다음 단계의 점까지 이어진다 (마지막 단계는 없음) */}
-              <span aria-hidden className="absolute top-[14px] -bottom-[14px] left-[3.5px] w-[5px] timeline-rail group-last:hidden" />
+              <span aria-hidden className="absolute top-[14px] -bottom-[14px] left-[5px] w-[2px] timeline-rail group-last:hidden" />
               <span aria-hidden className="relative flex w-3 shrink-0 justify-center pt-2">
                 <span className={cn("relative z-[1] size-3 timeline-dot", s.current && "timeline-dot-now")} />
               </span>

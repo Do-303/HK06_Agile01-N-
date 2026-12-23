@@ -97,7 +97,7 @@ export function ScrapButton({
           role="status"
           className="fixed inset-x-0 above-tabbar z-40 mx-auto w-full max-w-[393px] px-[11px] pb-[18px]"
         >
-          <div className="rounded-[2px] border-[0.5px] border-card-line bg-card px-4 pt-5 pb-5 shadow-default">
+          <div className="bg-card px-4 pt-5 pb-5 shadow-default">
             <p className="t-card">보관함에 저장했어요</p>
             <p className="mt-[9px] t-small text-ink-2">폴더나 메모는 나중에 추가할 수 있어요.</p>
             <div className="mt-[22px] flex items-center justify-between gap-2">

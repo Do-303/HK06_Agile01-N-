@@ -31,7 +31,8 @@ export function activeTab(pathname: string, from: string | null): TabId | null {
 
 /**
  * 하단 탭 바 (와이어프레임 v2): 종이 바탕 70px, 위쪽은 찢어진 종이 가장자리.
- * 탭 4칸 같은 폭, 24px 루시드 아이콘만 보인다 (이름은 스크린 리더와 마우스 올렸을 때). 선택한 탭은 파란 아이콘 + 24×3 파란 표시.
+ * 탭 4칸 같은 폭, 24px 루시드 아이콘만 보인다 (이름은 스크린 리더와 마우스 올렸을 때).
+ * v1.15 §06 하단바: 선택한 탭은 코발트 아이콘 + 아이콘 8px 위 24×4 코발트 표식, 나머지는 회색 아이콘.
  * 로그인하지 않았으면 '월별 뉴스'를 눌렀을 때 02 로그인 안내를 띄운다.
  */
 export function BottomTabBar() {
@@ -54,7 +55,7 @@ export function BottomTabBar() {
             const on = t.id === active;
             return (
               <li key={t.id} className="relative flex justify-center">
-                {on && <span aria-hidden className="pointer-events-none absolute top-[15px] h-[3px] w-6 bg-link" />}
+                {on && <span aria-hidden className="pointer-events-none absolute top-[17px] h-1 w-6 bg-link" />}
                 <Link
                   href={t.href}
                   title={t.label}
@@ -66,7 +67,7 @@ export function BottomTabBar() {
                     }
                   }}
                   className={cn(
-                    "flex h-full w-full justify-center pt-[25px] active:text-link",
+                    "flex h-full w-full justify-center pt-[29px] active:text-link",
                     on ? "text-link" : "text-ink-2",
                   )}
                 >

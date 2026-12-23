@@ -10,8 +10,9 @@ const DRAG_START = 6;
 const CELLS = 5;
 
 /**
- * 월 선택 (와이어프레임 v2 03·13~16): 휘어진 흰 종이 띠(328×70) 위로 달이 미끄러진다.
- * 손가락·마우스로 밀면 달 이름이 따라 움직이고, 놓으면 가장 가까운 달이 가운데 파란 탭에 맞춰진다.
+ * 월 선택 (v1.15 '월, 사건 다이얼' 가로형): 흰 패널(모서리 8·그림자·안쪽 16) 안에 52px 월 버튼 다섯 칸.
+ * 가운데 고른 달은 차콜 프라이머리, 바로 옆 달은 종이색, 그 바깥 달은 흐린 글자.
+ * 손가락·마우스로 밀면 달 이름이 따라 움직이고, 놓으면 가장 가까운 달이 가운데에 맞춰진다.
  * 달을 누르거나 좌우 화살표로도 고른다. 가장 최근 달을 골랐으면 오른쪽 빈칸에 '← 이전 달' 안내를 둔다.
  */
 export function MonthStrip({
@@ -117,13 +118,11 @@ export function MonthStrip({
       onPointerCancel={onPointerCancel}
       onLostPointerCapture={onPointerCancel}
       onClickCapture={onClickCapture}
-      className={cn("relative -mx-1 h-[70px] touch-pan-y px-1 pb-1.5 select-none", drag === null ? "cursor-grab" : "cursor-grabbing")}
+      className={cn(
+        "relative h-[84px] touch-pan-y rounded-md bg-card p-4 shadow-default select-none",
+        drag === null ? "cursor-grab" : "cursor-grabbing",
+      )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/wf/month-ribbon.svg" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 block size-full max-w-none" />
-      {/* 가운데에 고정된 파란 탭: 달이 이 아래로 지나간다 */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/wf/month-tab.svg" alt="" aria-hidden draggable={false} width={74} height={64} className="pointer-events-none absolute top-0 left-1/2 block max-w-none -translate-x-1/2" />
       {/* 띠 밖으로 나간 달은 가린다. 움직임은 transform 으로만 하므로 스크롤되지 않는 clip 을 쓴다 */}
       <div className="relative h-full overflow-clip">
         <div
@@ -143,12 +142,20 @@ export function MonthStrip({
               aria-label={label(m)}
               aria-hidden={Math.abs(i - index) > 2 || undefined} // 띠 밖의 달은 읽지 않는다
               onClick={() => onSelect(m)}
-              className={cn(
-                "flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center tracking-[-0.02em]",
-                i === active ? "text-[22px] leading-[32px] font-bold text-link-strong" : "text-[14px] leading-[20px] text-ink-2",
-              )}
+              className="flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center px-0.5"
             >
-              {Number(m.slice(5, 7))}월
+              <span
+                className={cn(
+                  "flex h-[52px] w-full items-center justify-center rounded-md t-label-lg transition-colors",
+                  i === active
+                    ? "bg-inverse text-white"
+                    : Math.abs(i - active) === 1
+                      ? "bg-paper text-ink"
+                      : "text-ink-3",
+                )}
+              >
+                {Number(m.slice(5, 7))}월
+              </span>
             </button>
           ))}
           {variant === "home" && index === last && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlowPosition } from "@/store/flowPosition";
@@ -25,7 +26,7 @@ export function BackLink({ href, label, toFlow = false }: { href: string; label:
       }}
       className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60"
     >
-      <span aria-hidden>‹</span>
+      <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
       <span className="truncate">{label}</span>
     </Link>
   );

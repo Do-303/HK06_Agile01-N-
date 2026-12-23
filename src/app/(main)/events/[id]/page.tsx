@@ -122,7 +122,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
         </div>
 
         {event.status !== "published" && (
-          <div className="mx-5 mb-4 rounded-[2px] border-[0.5px] border-card-line bg-card p-4 t-text shadow-default" role="note">
+          <div className="mx-5 mb-4 bg-card p-4 t-text shadow-default" role="note">
             <strong className="font-bold">
               {event.status === "withdrawn" ? "이 사건은 흐름에서 내려갔어요." : "이 사건은 정정되었어요."}
             </strong>

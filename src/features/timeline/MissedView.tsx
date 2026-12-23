@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -77,7 +78,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
     <>
       <header className="app-header torn-top">
         <Link href={home} className="touch-48 flex min-w-0 items-center gap-3 t-screen active:opacity-60">
-          <span aria-hidden>‹</span>
+          <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
           <span>놓친 소식</span>
           {list.length > 0 && (
             <span className="ml-1 rounded-sm bg-inverse px-1.5 py-px t-tag text-white">NEW</span>
@@ -126,7 +127,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
           </button>
         </div>
         {picking && (
-          <ul id="period-options" className="rounded-[2px] border-[0.5px] border-card-line bg-card py-1 shadow-default">
+          <ul id="period-options" className="bg-card py-1 shadow-default">
             {options.map((o) => {
               const on = o.id === current.id;
               return (
@@ -187,12 +188,12 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
 /** 사건 카드 (흰 종이): 유형 칩 + 날짜, 제목, 요약, 근거 기사 */
 function UpdateCard({ update: u }: { update: EventUpdate }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-[2px] border-[0.5px] border-card-line bg-card shadow-default px-4 pt-[14px] pb-3">
+    <div className="flex flex-col gap-2 bg-card p-4 shadow-default">
       <span className="flex items-center gap-1.5">
         <span
           className={cn(
-            "rounded-[10px] border border-ink px-2 py-0.5 t-tag",
-            u.kind === "status" ? "bg-inverse text-white" : "bg-card text-ink",
+            "inline-flex h-[22px] items-center rounded-sm px-1.5 t-tag text-ink",
+            u.kind === "status" ? "bg-highlight" : "bg-paper",
           )}
         >
           {CHANGE_KIND_TEXT[u.kind]}

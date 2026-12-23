@@ -266,7 +266,7 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
         id="industry-menu"
         hidden={!open}
         aria-label="산업 바꾸기"
-        className="absolute top-full left-0 mt-2 max-h-[calc(100dvh-160px)] w-[220px] overflow-y-auto rounded-md border-[0.5px] border-card-line bg-card p-1 shadow-[0_6px_16px_#38362e33]"
+        className="absolute top-full left-0 mt-2 max-h-[calc(100dvh-160px)] w-[220px] overflow-y-auto rounded-md bg-card p-1 shadow-[0_6px_16px_#38362e33]"
       >
         {industries.map((i) => {
           const active = i.id === current.id;
@@ -411,9 +411,9 @@ function MissedCarousel({ id, cards }: { id: string; cards: EventUpdate[] }) {
       </ul>
       <div className="mt-[6px] flex items-center justify-between">
         <span className="w-12" />
-        <span aria-hidden className="flex gap-[9px]">
+        <span aria-hidden className="flex items-center gap-2">
           {cards.map((c, i) => (
-            <span key={c.id} className={cn("size-[9px] rounded-full border border-ink", i === index && "bg-ink")} />
+            <span key={c.id} className={cn("h-1 rounded-full bg-ink transition-[width]", i === index ? "w-6" : "w-1")} />
           ))}
         </span>
         <span className="w-12 text-right t-small font-bold text-ink-2">

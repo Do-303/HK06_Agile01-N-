@@ -99,14 +99,15 @@ export function FlowLoginHost() {
         if (e.target === ref.current) setNext(null);
       }}
       aria-labelledby="flow-login-title"
-      className="m-auto w-[calc(100%-28px)] max-w-[332px] rounded-[18px] paper-stack p-0 text-ink backdrop:bg-scrim"
+      className="mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-xl bg-card p-0 text-ink backdrop:bg-scrim"
     >
-      <div className="flex flex-col px-[21px] pt-[29px] pb-[42px]">
-        <h2 id="flow-login-title" className="px-0.5 t-card">
+      {/* v1.15 하단 시트: 흰 표면, 좌우 20·상하 24, 설명 슬롯과 버튼 슬롯 */}
+      <div className="flex flex-col px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))]">
+        <h2 id="flow-login-title" className="t-lead">
           {next?.title}
         </h2>
-        <p className="mt-[21px] px-0.5 t-text text-ink-2">{next?.description}</p>
-        <div className="mt-[47px] flex flex-col gap-4">
+        <p className="mt-3 t-body-sm text-ink-2">{next?.description}</p>
+        <div className="mt-8 flex flex-col gap-3">
           <LoginButton dark onClick={() => login("kakao")}>
             카카오로 시작하기
           </LoginButton>
@@ -116,7 +117,7 @@ export function FlowLoginHost() {
         <button
           type="button"
           onClick={() => setNext(null)}
-          className="touch-48 mt-[47px] self-center t-text font-bold active:opacity-60"
+          className="touch-48 mt-4 self-center t-label-md text-ink-3 active:text-ink"
         >
           취소하고 계속 읽기
         </button>
@@ -132,8 +133,8 @@ function LoginButton({ dark = false, onClick, children }: { dark?: boolean; onCl
       onClick={onClick}
       className={
         dark
-          ? "h-[50px] w-full rounded-[9px] bg-inverse t-item text-white active:bg-action-pressed"
-          : "h-[50px] w-full rounded-[9px] paper-button t-item text-ink"
+          ? "h-[52px] w-full rounded-md bg-action px-4 t-label-lg text-white shadow-default active:bg-action-pressed"
+          : "h-[52px] w-full rounded-md paper-button px-4 t-label-lg text-ink"
       }
     >
       {children}
