@@ -10,7 +10,7 @@ import { eventUpdates, eventsByMonth, pickMonth, selectableMonths } from "@/lib/
 import { BRIEFING_SIZE, newsAge } from "@/lib/briefing";
 import { seoulToday } from "@/lib/today";
 import { getDataset } from "@/services/dataset";
-import { getArticleList, getIndustryOrDefault, listIndustries } from "@/services/repository";
+import { getArticleList, getIndustryScope, inIndustry, listIndustries } from "@/services/repository";
 
 export const metadata: Metadata = { title: "월별 뉴스" };
 
@@ -31,11 +31,11 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline">, "searchPar
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
   const requested = one(sp.industry);
-  const industry = await getIndustryOrDefault(requested);
+  const industry = await getIndustryScope(requested);
   if (!industry) notFound();
 
   const ds = await getDataset();
-  const events = ds.events.filter((e) => e.industryId === industry.id);
+  const events = ds.events.filter((e) => inIndustry(industry.id, e.industryId));
   const byMonth = eventsByMonth(events, ds.articles);
   const { articles: latest } = await getArticleList(industry.id, BRIEFING_SIZE);
   // 오늘 날짜는 요청마다 읽는다 (프리렌더에 굳히지 않는다)

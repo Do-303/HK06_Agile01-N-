@@ -13,7 +13,7 @@ import { PERIOD_END, PERIOD_START } from "@/lib/flow";
 import { eventsByMonth, shortDate } from "@/lib/home";
 import { monthParam } from "@/lib/http";
 import { getDataset } from "@/services/dataset";
-import { getIndustryOrDefault } from "@/services/repository";
+import { getIndustryScope, inIndustry } from "@/services/repository";
 
 export const metadata: Metadata = { title: "월 기사 모아보기" };
 
@@ -33,15 +33,15 @@ export default function MonthArticlesPage({ searchParams }: PageProps<"/timeline
 async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "searchParams">) {
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
-  const industry = await getIndustryOrDefault(one(sp.industry));
+  const industry = await getIndustryScope(one(sp.industry));
   const month = monthParam(one(sp.month));
   if (!industry || !month || month < PERIOD_START || month > PERIOD_END) notFound();
   const oldFirst = one(sp.sort) === "old";
 
   const ds = await getDataset();
-  const newsCount = (eventsByMonth(ds.events.filter((e) => e.industryId === industry.id), ds.articles)[month] ?? []).length;
+  const newsCount = (eventsByMonth(ds.events.filter((e) => inIndustry(industry.id, e.industryId)), ds.articles)[month] ?? []).length;
   const articles = ds.articles
-    .filter((a) => a.industryId === industry.id && !a.offTopic && a.publishedAt.slice(0, 7) === month)
+    .filter((a) => inIndustry(industry.id, a.industryId) && !a.offTopic && a.publishedAt.slice(0, 7) === month)
     .sort((a, b) => (oldFirst ? -1 : 1) * (b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id)));
 
   const n = Number(month.slice(5, 7));

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import { readLibrary, removeScrap, toggleScrap, useLibrary, SCRAP_KIND_TEXT, type ScrapContent } from "@/store/library";
@@ -15,7 +15,7 @@ const SAVED_CARD_MS = 8000;
  * 스크랩 버튼. 누르면 바로 저장한다(이동준 MVP '스크랩은 기사에서 즉시 저장하고 보관함에서 확인').
  * - 로그인하지 않았으면 18-A 로그인 안내. 로그인하면 이 화면에 머문 채 바로 저장한다.
  * - 저장하면 21 '보관함에 저장했어요' 카드(폴더·메모 정리 / 보관함 보기 / 실행 취소)를 탭 바 위에 띄운다.
- * label 이 있으면 글자 버튼('스크랩'·'저장' → '저장됨'), 없으면 북마크 아이콘.
+ * 모양은 루시드 북마크 아이콘(저장하면 코발트로 채움). label('스크랩'·'저장')은 스크린 리더 이름과 툴팁에 쓴다.
  */
 export function ScrapButton({
   content,
@@ -57,29 +57,26 @@ export function ScrapButton({
     save();
   }
 
-  const button = label ? (
+  // v1.15 아이콘: 루시드 북마크 24px. 저장하면 코발트로 채운 북마크. label 은 스크린 리더 이름에 쓴다
+  const name = saved ? `${kindText} 스크랩 취소` : `${kindText} ${label ?? "스크랩"}`;
+  const button = (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={saved}
-      aria-label={saved ? `${kindText} 스크랩 취소` : `${kindText} ${label}`}
-      className={cn("touch-48 shrink-0 t-label-sm active:text-action-pressed", saved ? "text-ink" : "text-ink-2", className)}
-    >
-      {saved ? "저장됨" : label}
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={saved}
-      aria-label={saved ? `${kindText} 스크랩 취소` : `${kindText} 스크랩`}
+      aria-label={name}
+      title={saved ? "저장됨" : (label ?? "스크랩")}
       className={cn(
-        "flex size-12 shrink-0 items-center justify-center rounded-md active:bg-neutral-200",
-        saved ? "text-ink" : "text-ink-2",
+        "touch-48 flex size-8 shrink-0 items-center justify-center rounded-md active:bg-surface",
+        saved ? "text-link" : "text-ink",
         className,
       )}
     >
-      {saved ? <BookmarkCheck aria-hidden size={20} /> : <Bookmark aria-hidden size={20} />}
+      {saved ? (
+        <Bookmark aria-hidden size={24} strokeWidth={2} fill="currentColor" />
+      ) : (
+        <Bookmark aria-hidden size={24} strokeWidth={2} />
+      )}
     </button>
   );
 
@@ -97,7 +94,7 @@ export function ScrapButton({
           role="status"
           className="fixed inset-x-0 above-tabbar z-40 mx-auto w-full max-w-[393px] px-[11px] pb-[18px]"
         >
-          <div className="bg-card px-4 pt-5 pb-5 shadow-default">
+          <div className="rounded-md bg-card p-4 shadow-default">
             <p className="t-card">보관함에 저장했어요</p>
             <p className="mt-[9px] t-small text-ink-2">폴더나 메모는 나중에 추가할 수 있어요.</p>
             <div className="mt-[22px] flex items-center justify-between gap-2">

@@ -212,7 +212,10 @@ function Home({ data }: { data: IndustryHomeData }) {
   );
 }
 
-/** 헤더: 'AI 산업 흐름 ▾'. 누르면 제목 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
+/** 산업 드롭다운 첫 항목 '전체 산업' (서버의 ALL_INDUSTRIES 와 같은 id) */
+const ALL: Industry = { id: "all", name: "전체", hasFlow: true };
+
+/** 산업 드롭다운 (v1.15 드롭다운 353×52). 누르면 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
 function IndustrySwitcher({ industries, current }: { industries: Industry[]; current: Industry }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -257,7 +260,7 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
       >
         <span className="min-w-0 truncate">
           <span className="sr-only">산업 바꾸기: </span>
-          {current.name} 산업 흐름
+          {current.id === ALL.id ? "전체 산업" : `${current.name} 산업 흐름`}
         </span>
         <Chevron up={open} />
       </button>
@@ -267,7 +270,7 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
         aria-label="산업 바꾸기"
         className="absolute top-full right-0 left-0 z-20 mt-2 max-h-[calc(100dvh-160px)] overflow-y-auto rounded-md bg-card p-1 shadow-[0_6px_16px_#3155d91f]"
       >
-        {industries.map((i) => {
+        {[ALL, ...industries].map((i) => {
           const active = i.id === current.id;
           return (
             <li key={i.id}>
@@ -279,7 +282,8 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
                   setOpen(false);
                   trigger.current?.focus();
                   if (active) return;
-                  savePrefs({ ...readPrefs(), currentIndustry: i.id });
+                  // 전체 산업은 '보고 있는 산업 없음'(null)으로 저장한다
+                  savePrefs({ ...readPrefs(), currentIndustry: i.id === ALL.id ? null : i.id });
                   router.push(`/timeline?industry=${encodeURIComponent(i.id)}`);
                 }}
                 className={cn(
@@ -287,7 +291,7 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
                   active && "bg-surface",
                 )}
               >
-                {i.name}
+                {i.id === ALL.id ? "전체 산업" : i.name}
                 {active && <span aria-hidden>✓</span>}
                 {!i.hasFlow && <span className="t-tiny text-ink-3">준비 중</span>}
               </button>

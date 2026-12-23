@@ -101,7 +101,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
                     aria-pressed={on}
                     onClick={() => toggle(i.id)}
                     className={cn(
-                      "flex min-h-[46px] w-full flex-col items-center justify-center rounded-sm px-1 py-1",
+                      "touch-48 flex min-h-[46px] w-full flex-col items-center justify-center rounded-sm px-1 py-1",
                       on ? "bg-inverse t-label-md text-paper active:bg-action-pressed" : "bg-paper t-body-sm text-ink active:bg-surface",
                     )}
                   >

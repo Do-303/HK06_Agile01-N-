@@ -374,9 +374,9 @@ body {
   }
 }
 
-/* 바닥 고정 버튼 영역: 하단 탭 바(70px) 바로 위에 붙는다 */
+/* 바닥 고정 버튼 영역: 하단 탭 바(본체 56 + 아래 20 = 76px) 바로 위에 붙는다 */
 @utility above-tabbar {
-  bottom: calc(70px + env(safe-area-inset-bottom));
+  bottom: calc(76px + env(safe-area-inset-bottom));
 }
 
 /* 헤더 오른쪽 아이콘 버튼 (24px 아이콘, 누르는 영역 48px) */
@@ -395,5 +395,46 @@ body {
     content: "";
     position: absolute;
     inset: -8px;
+  }
+}
+
+/*
+ * 하단 시트가 아래에서 스르륵 올라오고, 닫으면 스르륵 내려간다 (로그인 안내·AI 요약·폴더 등 <dialog> 시트).
+ * 뒤의 회색 막은 같이 서서히 짙어진다. 움직임 줄이기를 켠 사람에게는 바로 뜬다.
+ */
+dialog.sheet-slide {
+  translate: 0 100%;
+  transition:
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+dialog.sheet-slide[open] {
+  translate: 0 0;
+}
+@starting-style {
+  dialog.sheet-slide[open] {
+    translate: 0 100%;
+  }
+}
+dialog.sheet-slide::backdrop {
+  opacity: 0;
+  transition:
+    opacity 320ms ease,
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+dialog.sheet-slide[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.sheet-slide[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet-slide,
+  dialog.sheet-slide::backdrop {
+    transition: none;
   }
 }

@@ -99,7 +99,7 @@ export function FlowLoginHost() {
         if (e.target === ref.current) setNext(null);
       }}
       aria-labelledby="flow-login-title"
-      className="mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-xl bg-card p-0 text-ink backdrop:bg-scrim"
+      className="sheet-slide mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-xl bg-card p-0 text-ink backdrop:bg-scrim"
     >
       {/* v1.15 하단 시트: 흰 표면, 좌우 20·상하 24, 설명 슬롯과 버튼 슬롯 */}
       <div className="flex flex-col px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))]">

@@ -56,7 +56,7 @@ export function WfSheet({
         if (e.target === ref.current) onClose();
       }}
       aria-label={title}
-      className="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-[393px] rounded-t-[16px] bg-card p-0 text-ink backdrop:bg-scrim"
+      className="sheet-slide mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-[393px] rounded-t-[16px] bg-card p-0 text-ink backdrop:bg-scrim"
     >
       <div className="relative px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))]">
         <span aria-hidden className="mx-auto block h-1 w-11 rounded-full bg-neutral-300" />

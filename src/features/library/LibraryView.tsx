@@ -1,8 +1,8 @@
 "use client";
 
 import { SectionTitle } from "@/components/ui";
-import { ChevronDown, Search } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Plus, Search } from "lucide-react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -26,6 +26,12 @@ export type EventStates = Record<string, { status: "published" | "withdrawn" | "
 export const DEFAULT_FOLDER = "기본 보관함";
 
 /** 보관함 (이동준 MVP '보관함', 원본 22): 저장한 기사·사건·단계를 메모 없이도 다시 찾는다 */
+const VIEW_TABS = [
+  { id: "all", label: "전체" },
+  { id: "event", label: "사건 흐름" },
+  { id: "article", label: "기사" },
+] as const;
+
 export function LibraryView({ eventStates }: { eventStates: EventStates }) {
   const session = useSession();
   const library = useLibrary();
@@ -78,6 +84,7 @@ function savedDate(s: Scrap) {
 function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folders: Folder[]; eventStates: EventStates }) {
   const [filter, setFilter] = useState<FolderFilter>("all");
   const [tab, setTab] = useState<Tab>("all");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [memoOnly, setMemoOnly] = useState(false);
   const [deleteMode, setDeleteMode] = useState<"keep" | "delete" | null>(null);
   const [query, setQuery] = useState("");
@@ -106,16 +113,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
     <>
       <header className="app-header torn-top">
         <h1 className="t-screen">보관함</h1>
-        <button
-          type="button"
-          onClick={() => {
-            setFolderName("");
-            setSheet("create");
-          }}
-          className="touch-48 t-label-md text-ink-2 active:text-ink"
-        >
-          ＋ 새 폴더
-        </button>
       </header>
 
       {/* 22-A 빈 보관함: 저장한 자료도 폴더도 없을 때 */}
@@ -132,6 +129,18 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </main>
       ) : (
         <main className="flex flex-1 flex-col px-5 pt-6">
+          {/* Figma 22: 새 폴더는 본문 첫 줄, 검색 위 */}
+          <button
+            type="button"
+            onClick={() => {
+              setFolderName("");
+              setSheet("create");
+            }}
+            className="touch-48 flex items-center gap-1 self-start t-label-md text-ink-2 active:text-ink"
+          >
+            <Plus aria-hidden size={16} />
+            새 폴더
+          </button>
           <form
             role="search"
             onSubmit={(e) => e.preventDefault()}
@@ -177,23 +186,39 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             </button>
           </div>
 
-          <div role="tablist" aria-label="보기" className="mt-6 flex justify-center gap-10">
-            {(
-              [
-                { id: "all", label: "전체" },
-                { id: "event", label: "사건 흐름" },
-                { id: "article", label: "기사" },
-              ] as const
-            ).map((t) => {
+          <div
+            role="tablist"
+            aria-label="보기"
+            onKeyDown={(e) => {
+              // 방향키·Home·End 로 탭을 옮긴다 (roving tabindex)
+              const i = VIEW_TABS.findIndex((t) => t.id === tab);
+              const next =
+                e.key === "ArrowRight" ? (i + 1) % VIEW_TABS.length
+                : e.key === "ArrowLeft" ? (i - 1 + VIEW_TABS.length) % VIEW_TABS.length
+                : e.key === "Home" ? 0
+                : e.key === "End" ? VIEW_TABS.length - 1
+                : -1;
+              if (next < 0) return;
+              e.preventDefault();
+              setTab(VIEW_TABS[next].id);
+              tabRefs.current[next]?.focus();
+            }}
+            className="mt-6 flex justify-center gap-10"
+          >
+            {VIEW_TABS.map((t, i) => {
               const on = tab === t.id;
               return (
                 <button
                   key={t.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={on}
+                  tabIndex={on ? 0 : -1}
                   onClick={() => setTab(t.id)}
-                  className={cn("flex flex-col items-center gap-2 t-label-lg", on ? "font-bold text-link" : "text-ink-3")}
+                  className={cn("touch-48 flex min-h-12 flex-col items-center justify-center gap-2 t-label-lg", on ? "font-bold text-link" : "text-ink-3")}
                 >
                   {t.label}
                   <span aria-hidden className={cn("h-1 w-12", on ? "bg-link" : "bg-ink-3")} />
