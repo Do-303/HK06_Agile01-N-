@@ -216,12 +216,12 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
 
 /**
  * 검색 범위 칩 (이동준 MVP 키워드 검색): 전체 산업 + 흐름이 있는 산업·관심 산업. 높이 36, 모서리 4, 고른 칩은 차콜.
- * 'AI와 자동차를 함께 검색하기'처럼 여러 관심 산업을 한 번에 찾는 게 기본(전체 산업).
+ * 'AI와 모빌리티를 함께 검색하기'처럼 여러 관심 산업을 한 번에 찾는 게 기본(전체 산업).
  */
 export function ScopeChips({ data }: { data: Pick<KeywordFlowData, "industryId" | "query" | "scope" | "industries"> }) {
   const prefs = usePrefs();
   const subscribed = prefs?.subscriptions.map((s) => s.industryId) ?? [];
-  // 흐름이 있는 산업은 관심 산업이 아니어도 견줘 볼 수 있게 함께 둔다 (07-H AI ↔ 07-I 자동차)
+  // 흐름이 있는 산업은 관심 산업이 아니어도 견줘 볼 수 있게 함께 둔다 (07-H AI ↔ 07-I 모빌리티)
   const withFlow = data.industries.filter((i) => i.hasFlow).map((i) => i.id);
   const ids = [...new Set([...withFlow, ...subscribed, data.industryId, ...(data.scope ? [data.scope] : [])])];
   const chips = [

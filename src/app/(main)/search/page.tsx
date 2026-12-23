@@ -35,7 +35,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   const industry = await getIndustryOrDefault(one(sp.industry));
   if (!industry) return null;
   const home = `/timeline?industry=${encodeURIComponent(industry.id)}`;
-  // 검색 범위: 주소에 scope(산업)가 있으면 그 산업만, 없으면 전체 산업 (이동준 MVP 'AI와 자동차를 함께 검색하기')
+  // 검색 범위: 주소에 scope(산업)가 있으면 그 산업만, 없으면 전체 산업 (이동준 MVP 'AI와 모빌리티를 함께 검색하기')
   const industries = await listIndustries();
   const scope = industries.some((i) => i.id === one(sp.scope)) ? one(sp.scope) : null;
   const here = searchHref(industry.id, q || undefined, undefined, scope);
