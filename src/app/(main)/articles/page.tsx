@@ -77,9 +77,6 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
                       {a.publisher} · {shortDate(a.publishedAt)}
                     </span>
                   </Link>
-                  {(a.fact ?? a.context) && (
-                    <p className="mt-2 line-clamp-2 t-body-sm text-ink-2">{a.fact ?? a.context}</p>
-                  )}
                 </li>
               ))}
             </ul>
