@@ -5,7 +5,6 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
 import { FlowEntryLink } from "@/components/FlowEntryLink";
 import { ScrapButton } from "@/components/ui/ScrapButton";
-import { darkButtonClass } from "@/components/wf";
 import { Divider, SectionTitle, buttonClass } from "@/components/ui";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { safeReturnPath } from "@/lib/http";
@@ -133,16 +132,16 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           {more}
         </section>
 
-        {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히, 하단 탭 바 위에 떠 있다.
+        {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히 44px, 하단 탭 바 찢긴 가장자리보다 위(132px)에 떠 있다.
             뒤 글이 비치지 않게 종이색 그라데이션을 깐다 */}
-        <div className="fixed inset-x-0 bottom-[calc(112px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-70% to-transparent px-5 pt-6 pb-3">
+        <div className="fixed inset-x-0 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-5 pb-8">
           {article.url ? (
-            <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "lg", "min-w-0 flex-1")}>
-              원문 보기 <ArrowUpRight aria-hidden size={20} />
+            <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "md", "min-w-0 flex-1")}>
+              원문 보기 <ArrowUpRight aria-hidden size={18} />
               <span className="sr-only">(새 창)</span>
             </a>
           ) : (
-            <button type="button" disabled className={buttonClass("outline", "lg", "min-w-0 flex-1")}>
+            <button type="button" disabled className={buttonClass("outline", "md", "min-w-0 flex-1")}>
               원문 링크 준비 중
             </button>
           )}
@@ -150,7 +149,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
             <FlowEntryLink
               href={`/events/${flowEventId}`}
               select={{ kind: "event", id: flowEventId, origin: "article_detail", flowYear: article.publishedAt.slice(0, 4) }}
-              className={`${darkButtonClass} min-w-0 flex-1`}
+              className={buttonClass("primary", "md", "min-w-0 flex-1")}
             >
               흐름에서 보기
             </FlowEntryLink>
