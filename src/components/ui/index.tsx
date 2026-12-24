@@ -11,7 +11,7 @@ import { LABEL_TEXT, type ClaimLabel } from "@/types/domain";
  * - 버튼: 프라이머리 차콜 / CTA 코발트 / 세컨더리 흰색 / 텍스트(투명, text/tertiary). 높이 52·모서리 8·좌우 16.
  */
 
-type ButtonVariant = "primary" | "cta" | "secondary" | "outline" | "gray" | "ghost" | "text" | "highlight";
+type ButtonVariant = "primary" | "cta" | "danger" | "secondary" | "outline" | "gray" | "ghost" | "text" | "highlight";
 type ButtonSize = "lg" | "md" | "sm";
 
 const buttonBase =
@@ -20,6 +20,8 @@ const buttonVariant: Record<ButtonVariant, string> = {
   primary:
     "bg-action text-white shadow-default active:bg-action-pressed disabled:bg-action-disabled disabled:text-ink-3",
   cta: "bg-link text-white shadow-default active:bg-link-pressed disabled:bg-action-disabled disabled:text-ink-3",
+  /** 삭제처럼 되돌릴 수 없는 행동: semantic negative(#A73D3A) 바탕 + 흰 글자 (대비 약 6:1) */
+  danger: "bg-negative text-white shadow-default active:bg-[#8c3330] disabled:bg-action-disabled disabled:text-ink-3",
   secondary: "bg-card text-ink shadow-default active:bg-surface disabled:text-ink-3",
   /** Figma BTN Type=Outline (1478:10340): 투명 배경 + 2px 차콜 테두리. 누르면 차콜 */
   outline: "border-2 border-ink text-ink active:bg-action active:text-white disabled:border-action-disabled disabled:text-action-disabled",

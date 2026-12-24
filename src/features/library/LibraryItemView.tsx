@@ -177,7 +177,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
 
         <section aria-labelledby="manage-title" className="flex flex-col gap-8">
           <SectionTitle id="manage-title">{kind} 관리하기</SectionTitle>
-          <button type="button" onClick={() => setSheet("delete")} className={buttonClass("cta")}>
+          <button type="button" onClick={() => setSheet("delete")} className={buttonClass("danger")}>
             삭제하기
           </button>
         </section>
@@ -231,7 +231,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
               setSheet(null);
               router.replace("/library");
             }}
-            className={buttonClass("cta")}
+            className={buttonClass("danger")}
           >
             삭제
           </button>

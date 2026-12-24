@@ -637,7 +637,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                   setOpen(null);
                   setSheet(null);
                 }}
-                className={buttonClass("cta")}
+                className={buttonClass("danger")}
               >
                 폴더와 스크랩 모두 삭제
               </button>

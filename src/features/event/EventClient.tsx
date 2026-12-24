@@ -96,6 +96,8 @@ export function EventTabs({
 // ───────────── 09 AI 요약 (가운데 팝업) ─────────────
 
 const OPEN_EVENT = "trandig:open-summary";
+/** 요약 카드가 두더지에게 빨려 들어가기 시작할 때 (두더지가 꿀꺽 움찔한다) */
+const SUCK_EVENT = "trandig:summary-suck";
 
 /**
  * AI 요약 팝업 (Figma AI_Summary_cardnews 1839:31600 · 'AI 요약 · 본문형' 2063:10749 / '근거형' 2063:10824).
@@ -120,6 +122,7 @@ export function SummarySheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
 
@@ -155,6 +158,85 @@ export function SummarySheet({
     if (!open && d.open) d.close();
   }, [open]);
 
+  // 닫을 때 카드 한 장이 오른쪽 아래 우체부 두더지(.mole-fab)의 편지 봉투로 빨려 들어간다 (오너 요청 2026-12-24).
+  // 카드를 쪼개지 않고 통째로: 두더지가 든 편지 봉투를 중심으로 줄어들고(그 점이 화면 안이라 화면 밖으로 나가지 않음),
+  // 윤곽(clip-path)은 두더지 쪽으로 깔때기처럼 오므라들며, 원근으로 구멍 안쪽으로 기울어 들어간다.
+  // 움직임 줄이기거나 두더지가 없으면 바로 닫는다.
+  const closing = useRef(false);
+  function requestClose() {
+    const d = ref.current;
+    const el = card.current;
+    if (!d || !d.open || !el || closing.current) return;
+    const fab = document.querySelector<HTMLElement>(".mole-fab");
+    if (!fab || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(false);
+      return;
+    }
+    closing.current = true;
+    const c = el.getBoundingClientRect();
+    const f = fab.getBoundingClientRect();
+    // 두더지가 들고 있는 편지 봉투(그림 왼쪽 22%·위 32%)를 흡입 중심으로, 카드 기준 좌표로
+    const ox = f.left + f.width * 0.22 - c.left;
+    const oy = f.top + f.height * 0.32 - c.top;
+    el.style.transformOrigin = `${ox}px ${oy}px`;
+    const DURATION = 620;
+    const suck = el.animate(
+      [
+        {
+          transform: "perspective(700px) rotateX(0deg) rotateY(0deg) scale(1, 1)",
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+          opacity: 1,
+        },
+        // 버티기: 살짝 부풀었다가
+        {
+          transform: "perspective(700px) rotateX(0deg) rotateY(0deg) scale(1.02, 1.02)",
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+          opacity: 1,
+          offset: 0.12,
+        },
+        // 끌려감: 두더지 쪽(아래·오른쪽) 모서리부터 오므라든다
+        {
+          transform: "perspective(700px) rotateX(14deg) rotateY(-10deg) scale(0.78, 0.86)",
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 34% 100%)",
+          opacity: 1,
+          offset: 0.45,
+        },
+        {
+          transform: "perspective(700px) rotateX(26deg) rotateY(-18deg) scale(0.36, 0.5)",
+          clipPath: "polygon(22% 0%, 100% 0%, 100% 100%, 74% 100%)",
+          opacity: 1,
+          offset: 0.78,
+        },
+        // 삼킴
+        {
+          transform: "perspective(700px) rotateX(34deg) rotateY(-24deg) scale(0.02, 0.06)",
+          clipPath: "polygon(70% 0%, 100% 0%, 100% 100%, 96% 100%)",
+          opacity: 0,
+        },
+      ],
+      { duration: DURATION, easing: "cubic-bezier(0.5, 0, 0.8, 0.35)", fill: "forwards" },
+    );
+    try {
+      d.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
+        duration: DURATION,
+        easing: "ease-in",
+        pseudoElement: "::backdrop",
+        fill: "forwards",
+      });
+    } catch {
+      // ::backdrop 애니메이션을 못 하는 브라우저는 막이 그냥 사라진다
+    }
+    window.dispatchEvent(new Event(SUCK_EVENT));
+    suck.finished
+      .catch(() => undefined)
+      .then(() => {
+        closing.current = false;
+        d.close(); // onClose 가 open 을 false 로 바꾼다
+        d.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // 다시 열 때 원래 모양으로 (막 포함)
+        el.style.transformOrigin = "";
+      });
+  }
+
   function goTo(i: number) {
     const t = track.current;
     if (!t) return;
@@ -173,8 +255,13 @@ export function SummarySheet({
         setOpen(false);
         setPage(0);
       }}
+      onCancel={(e) => {
+        // Esc: 바로 닫지 않고 빨려 들어가는 효과 뒤에 닫는다
+        e.preventDefault();
+        requestClose();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) setOpen(false);
+        if (e.target === ref.current) requestClose();
       }}
       aria-labelledby="summary-title"
       className="popup-pop m-auto w-[calc(100%-40px)] max-w-[353px] overflow-visible bg-transparent p-0 text-ink backdrop:bg-ink/80"
@@ -182,7 +269,7 @@ export function SummarySheet({
       <h2 id="summary-title" className="sr-only">
         사건 AI 요약
       </h2>
-      <div className="relative flex flex-col items-center overflow-hidden rounded-md bg-card shadow-default">
+      <div ref={card} className="relative flex flex-col items-center overflow-hidden rounded-md bg-card shadow-default">
         <div aria-hidden className="torn-card-top shrink-0" />
         <div
           ref={track}
@@ -210,7 +297,7 @@ export function SummarySheet({
         {/* Figma: 왼쪽 위 X 24px (닫기), 오른쪽 위 북마크 */}
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={requestClose}
           aria-label="AI 요약 닫기"
           className="touch-48 absolute top-3.5 left-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
         >
@@ -241,16 +328,35 @@ export function SummarySheet({
  * AI 요약 다시 보기 — 편지·소포를 든 우체부 두더지 버튼 (오너 요청 2026-12-24, 그림 public/figma/mole-mail.webp).
  * 하단 탭 바(찢긴 종이 가장자리 포함) 위에 온전히 보이게 그 위(z-30, 바닥에서 124px)에 늘 떠 있다. 크기 68×64.
  * 움직임만 준다: 3초마다 통통 뛰어 누르라고 알린다 (움직임 줄이기 설정이면 멈춤).
+ * 요약 팝업을 닫으면 카드가 이 두더지에게 빨려 들어가고, 두더지가 꿀꺽 움찔한다.
  */
 export function ReopenSummaryButton({ label }: { label: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // 요약 카드를 삼키는 순간 꿀꺽: 카드가 거의 다 들어간 0.56초 뒤 몸을 움찔
+  useEffect(() => {
+    function gulp() {
+      ref.current?.animate(
+        [
+          { transform: "scale(1, 1)" },
+          { transform: "scale(1.18, 0.86)", offset: 0.35 },
+          { transform: "scale(0.94, 1.08)", offset: 0.7 },
+          { transform: "scale(1, 1)" },
+        ],
+        { duration: 440, delay: 560, easing: "ease-out" },
+      );
+    }
+    window.addEventListener(SUCK_EVENT, gulp);
+    return () => window.removeEventListener(SUCK_EVENT, gulp);
+  }, []);
   return (
     <button
+      ref={ref}
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className="mole-fab fixed right-[max(12px,calc(50%-184.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
+      className="mole-fab fixed origin-bottom right-[max(12px,calc(50%-184.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- 68×64 고정 크기 꾸밈 그림 */}
       <img src="/figma/mole-mail.webp" alt="" width={68} height={64} className="mole-fab-hop block h-full w-full drop-shadow-[0_4px_6px_#292d3226]" />
