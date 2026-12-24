@@ -63,7 +63,7 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
             aside={
               <Link href={sortHref} replace scroll={false} className={sectionActionClass}>
                 {oldFirst ? "오래된순" : "최신순"}
-                <ChevronDown aria-hidden size={24} strokeWidth={2} />
+                <ChevronDown aria-hidden size={16} strokeWidth={2} />
                 <span className="sr-only">, 누르면 {oldFirst ? "최신순" : "오래된순"}으로 바꿔요</span>
               </Link>
             }
