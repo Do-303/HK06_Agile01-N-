@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
@@ -56,21 +55,21 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
       {/* 사건이 하나면 아래 '흐름에서 보기'와 같은 곳이라 여러 건일 때만 보여준다 */}
       {events.length > 1 && (
         <details className="group">
-          <p className="mb-3 t-body-sm text-ink-2">이 기사가 근거인 사건 {events.length}건</p>
           {/* v1.15 드롭다운 모양 (펼치기 ⌄) */}
           <summary className="flex h-[52px] cursor-pointer list-none items-center justify-between rounded-md bg-card px-4 t-label-lg shadow-default active:bg-surface [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">펼치기</span>
             <span className="hidden group-open:inline">접기</span>
             <ChevronDown aria-hidden size={20} className="transition-transform group-open:rotate-180" />
           </summary>
+          <p className="mb-3 t-body-sm text-ink-2">이 기사가 근거인 사건 {events.length}건</p>
           <ul className="mt-2 rounded-md bg-card px-4 py-1 shadow-default">
             {events.map((e) => (
               <li key={e.id}>
-                <Link href={`/events/${e.id}`} className="flex min-h-12 items-center gap-3 active:bg-surface">
+                <FlowEntryLink href={`/events/${e.id}`} select={{ kind: "event", id: e.id, origin: "article_detail", flowYear: article.publishedAt.slice(0, 4) }} className="flex min-h-12 items-center gap-3 active:bg-surface">
                   <span className="w-11 shrink-0 t-meta text-ink-2">{monthLabel(e.month)}</span>
                   <span className="min-w-0 flex-1 t-label-md">{e.title}</span>
                   {e.number && <span className="t-meta text-ink-2">[{e.number}]</span>}
-                </Link>
+                </FlowEntryLink>
               </li>
             ))}
           </ul>

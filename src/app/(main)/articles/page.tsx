@@ -37,7 +37,13 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
   if (!industry) return <Notice>산업 정보를 불러오지 못했어요.</Notice>;
   const n = Math.min(Math.max(Number(one(sp.n)) || PAGE, PAGE), 3000);
   const { articles, total } = await getArticleList(industry.id, n);
-  const here = n > PAGE ? `/articles?n=${n}` : "/articles";
+  function listHref(count: number) {
+    const params = new URLSearchParams();
+    if (one(sp.industry)) params.set("industry", industry!.id);
+    if (count > PAGE) params.set("n", String(count));
+    return params.size ? `/articles?${params}` : "/articles";
+  }
+  const here = listHref(n);
   const flowHref = `/timeline?industry=${encodeURIComponent(industry.id)}`;
 
   return (
@@ -114,7 +120,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
               <Mole pose="magnifier" height={94} className="-scale-x-100" />
             </div>
             {total > n && (
-              <Link href={`/articles?n=${n + PAGE}`} scroll={false} className={`${grayButtonClass} mt-6`}>
+              <Link href={listHref(n + PAGE)} scroll={false} className={`${grayButtonClass} mt-6`}>
                 기사 더보기 ({(total - n).toLocaleString()}건 남음) <span aria-hidden>+</span>
               </Link>
             )}

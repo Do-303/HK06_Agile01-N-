@@ -29,6 +29,16 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
   const [period, setPeriod] = useState<Period>("last");
   const [tab, setTab] = useState<Tab>("all");
   const [picking, setPicking] = useState(false);
+  const periodBox = useRef<HTMLDivElement>(null);
+  const periodButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!picking) return;
+    function outside(e: PointerEvent) {
+      if (!periodBox.current?.contains(e.target as Node)) setPicking(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [picking]);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -92,11 +102,23 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
           <SectionTitle as="h2">조회 기간</SectionTitle>
           <div className="flex flex-col gap-4">
             {/* DROPDOWN (454:120): 353×52, 흰 바탕·그림자, label/large, 20px chevron */}
-            <div>
+            <div
+              ref={periodBox}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setPicking(false);
+              }}
+              onKeyDown={(e) => {
+                if (picking && e.key === "Escape") {
+                  setPicking(false);
+                  periodButton.current?.focus();
+                }
+              }}
+            >
               <button
+                ref={periodButton}
                 type="button"
                 aria-expanded={picking}
-                aria-controls="period-options"
+                aria-controls={picking ? "period-options" : undefined}
                 onClick={() => setPicking((v) => !v)}
                 className="flex h-[52px] w-full items-center justify-between gap-3 rounded-md bg-card px-4 t-label-lg text-ink shadow-default active:bg-surface"
               >
@@ -115,6 +137,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
                           onClick={() => {
                             setPeriod(o.id);
                             setPicking(false);
+                            periodButton.current?.focus();
                           }}
                           className={cn(
                             "flex h-12 w-full items-center justify-between rounded-sm px-3 t-body-md active:bg-surface",

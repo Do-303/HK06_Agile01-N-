@@ -8,14 +8,12 @@ import { TopBar } from "@/components/layout/TopBar";
 import { ButtonLink, Chip, SectionTitle, buttonClass } from "@/components/ui";
 import { Mole } from "@/components/ui/Mole";
 import { readPrefs, savePrefs, usePrefs, type Prefs } from "@/store/prefs";
-import { signOut, useSession, type Provider } from "@/store/session";
+import { signOut, useSession } from "@/store/session";
 import type { Industry } from "@/types/domain";
 
-const PROVIDER_TEXT: Record<Provider, string> = { kakao: "카카오", google: "Google", email: "이메일" };
-
 /**
- * 19 내 설정 (Figma 2063:9531): 로그아웃(세컨더리) → 구독 산업(선택 칩 패널, 칩을 누르면 구독 해제·다시 구독)
- * → 수정하기(아웃라인, 20 관심 산업 설정) → 계정(아웃라인 상자). 내용물 직계 간격 16.
+ * 19 내 설정 (Figma 2063:9531): 구독 산업(선택 칩 패널, 칩을 누르면 구독 해제·다시 구독)
+ * → 수정하기(아웃라인, 20 관심 산업 설정) → 서비스 안내 → 맨 아래 로그아웃(오너 요청으로 계정 상자 삭제·로그아웃 이동).
  * 아래 서비스 안내는 Figma 에 없지만 데이터 출처·측정 고지라 남긴다.
  */
 export function MyView({ industries, analytics }: { industries: Industry[]; analytics: boolean }) {
@@ -39,19 +37,17 @@ export function MyView({ industries, analytics }: { industries: Industry[]; anal
     );
   }
 
-  return <MemberSettings industries={industries} analytics={analytics} prefs={prefs} provider={session.provider} />;
+  return <MemberSettings industries={industries} analytics={analytics} prefs={prefs} />;
 }
 
 function MemberSettings({
   industries,
   analytics,
   prefs,
-  provider,
 }: {
   industries: Industry[];
   analytics: boolean;
   prefs: Prefs;
-  provider: Provider;
 }) {
   const router = useRouter();
   // 처음 연 때의 구독 산업을 칩으로 늘어놓는다. 칩을 눌러 해제해도 그 자리에 남아 다시 누르면 구독된다 (Figma 칩 토글)
@@ -85,17 +81,6 @@ function MemberSettings({
       <TopBar title="내 설정" />
       <main className="flex flex-1 flex-col px-5 pt-6 pb-8">
         <div className="flex flex-col gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              signOut();
-              router.replace("/articles");
-            }}
-            className={buttonClass("secondary")}
-          >
-            로그아웃
-          </button>
-
           {/* SLOT_Section: 소제목 → 32 → 흰 패널(안쪽 16) 안 선택 칩 */}
           <section aria-labelledby="my-interest" className="relative flex flex-col gap-8">
             <SectionTitle id="my-interest">구독 산업</SectionTitle>
@@ -127,14 +112,6 @@ function MemberSettings({
           <Link href="/onboarding" className={buttonClass("outline")}>
             수정하기
           </Link>
-
-          <section aria-labelledby="my-account" className="flex flex-col gap-8">
-            <SectionTitle id="my-account">계정</SectionTitle>
-            {/* Figma '개인 정보 관리' 아웃라인 상자 자리. 관리 화면이 없어 로그인 방법을 보여준다 */}
-            <p className="flex h-[52px] items-center justify-center gap-2 rounded-md border-2 border-ink px-4 t-label-lg text-ink">
-              로그인 방법 · {PROVIDER_TEXT[provider]}
-            </p>
-          </section>
         </div>
 
         <section aria-labelledby="my-about" className="mt-16 flex flex-col gap-4">
@@ -149,6 +126,18 @@ function MemberSettings({
             {analytics && <li>이용 통계를 위해 Google 애널리틱스를 사용해요. 검색어·메모·기사 내용은 보내지 않아요.</li>}
           </ul>
         </section>
+
+        {/* 로그아웃은 맨 아래 (오너 요청 2026-12-24: 계정·로그인 방법 상자 삭제, 로그아웃을 맨 밑으로) */}
+        <button
+          type="button"
+          onClick={() => {
+            signOut();
+            router.replace("/articles");
+          }}
+          className={buttonClass("secondary", "lg", "mt-16")}
+        >
+          로그아웃
+        </button>
       </main>
     </>
   );

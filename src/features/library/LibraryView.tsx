@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonLink, SectionTitle, TitleText, buttonClass, flowLinkClass } from "@/components/ui";
-import { Check, ChevronDown, ChevronLeft, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Pencil, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -386,7 +386,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
       </header>
 
       {listing ? (
-        // 22 폴더 결과: 검색·구분선 → 32 → 제목(폴더 이름) → 32 → 카드(사이 16) → 32 → 수정하기
+        // 22 폴더 결과: 검색·구분선 → 32 → 제목(폴더 이름 + 연필) → 32 → 카드(사이 16)
         <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-[84px]">
           <div className="flex flex-col gap-4">
             {searchBox}
@@ -408,7 +408,28 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                 </button>
               }
             >
-              {q ? "검색 결과" : openTitle}
+              {q ? (
+                "검색 결과"
+              ) : (
+                <span className="inline-flex items-center gap-1.5">
+                  {openTitle}
+                  {/* 내가 만든 폴더는 이름 옆 작은 연필(Lucide pencil)로 이름 바꾸기 (오너 요청 2026-12-24: 아래 수정하기 버튼 대신) */}
+                  {openFolder && (
+                    <button
+                      type="button"
+                      aria-label={`${openFolder.name} 폴더 이름 바꾸기`}
+                      onClick={() => {
+                        setTarget(openFolder.id);
+                        setFolderName(openFolder.name);
+                        setSheet("rename");
+                      }}
+                      className="touch-48 flex size-6 items-center justify-center text-ink-3 active:text-ink"
+                    >
+                      <Pencil aria-hidden size={18} strokeWidth={2} />
+                    </button>
+                  )}
+                </span>
+              )}
             </TitleText>
             {shown.length === 0 ? (
               <p className="rounded-md bg-card p-4 t-body-sm text-ink-2">
@@ -428,25 +449,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               </ul>
             )}
           </div>
-          {openFolder ? (
-            <button
-              type="button"
-              onClick={() => {
-                setTarget(openFolder.id);
-                setFolderName(openFolder.name);
-                setSheet("rename");
-              }}
-              className={buttonClass("primary")}
-            >
-              수정하기
-            </button>
-          ) : (
-            !q && (
-              <p className="t-body-sm text-ink-2">
-                {open === "none" ? `‘${DEFAULT_FOLDER}’은` : "‘모든 자료’는"} 기본 폴더라 이름을 바꾸거나 삭제할 수 없어요. 내가 만든 폴더만 바꿀 수 있어요.
-              </p>
-            )
-          )}
         </main>
       ) : (
         // 22 보관함 / 22-A 빈 보관함: 내용물 직계 간격 64
@@ -550,8 +552,8 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (sheet === "rename" && targetFolder) renameFolder(targetFolder.id, folderName);
-            else createFolder(folderName);
+            if (sheet === "create") createFolder(folderName);
+            else if (targetFolder) renameFolder(targetFolder.id, folderName);
             setSheet(null);
           }}
           className="flex flex-col gap-3"

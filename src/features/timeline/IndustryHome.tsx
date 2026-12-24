@@ -93,23 +93,27 @@ function Home({ data }: { data: IndustryHomeData }) {
       block: "start",
     });
   }, [expanded]);
-  // 08 첫 방문: 지난 방문 기록이 없으면(since === null) 놓친 소식 대신 '다음 방문부터 표시' 안내.
+  // 08 첫 방문 여부는 놓친 소식의 기준일과 별개다. 당일 재방문에도 기준일은 null일 수 있다.
   // undefined = 기기 저장소를 아직 안 읽음. 그동안은 놓친 소식을 그대로 그려 돌아올 때 스크롤 위치가 밀리지 않게 한다
   const [firstVisit, setFirstVisit] = useState<boolean | undefined>(undefined);
+  const recorded = useRef(false);
   // 방문 기록은 계속 남긴다 (놓친 소식 전체 화면이 지난 방문일을 쓴다)
   useEffect(() => {
-    const { since, next } = visitHome(readVisit(industry.id), localToday());
+    if (recorded.current) return;
+    recorded.current = true;
+    const previous = readVisit(industry.id);
+    const { next } = visitHome(previous, localToday());
     saveVisit(industry.id, next);
-    setFirstVisit(since === null); // eslint-disable-line react-hooks/set-state-in-effect -- 기기 저장소는 하이드레이션 뒤에만 읽을 수 있다
+    setFirstVisit(previous === null);
   }, [industry.id]);
 
   // 이 화면에서 달을 직접 골랐는지 (첫 방문이라도 고른 뒤에는 목록을 보여 준다)
-  const [picked, setPicked] = useState(false);
+  const [picked, setPicked] = useState(data.monthFromUrl || data.initialExpanded);
 
   function selectMonth(m: string) {
+    setPicked(true);
     if (m === month) return; // 보던 달을 다시 눌러도 펼친 목록을 접지 않는다
     setMonth(m);
-    setPicked(true);
     setExpanded(false);
     // 고른 달을 주소에 남긴다: 사건을 보고 돌아오면 같은 달·위치로 (15 '복귀 시 월과 위치 유지')
     const url = new URL(window.location.href);

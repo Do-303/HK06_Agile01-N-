@@ -114,47 +114,6 @@ export interface ScopeIndustry {
   hasFlow: boolean;
 }
 
-/** 검색 범위 태그 (Figma TAG 흰색, 간격 16): '전체 산업' + 산업들. 고른 범위는 차콜 바탕 */
-function ScopeTags({
-  industryId,
-  query,
-  scope,
-  industries,
-}: {
-  industryId: string;
-  query: string;
-  scope: string | null;
-  industries: ScopeIndustry[];
-}) {
-  // Figma 07: '전체 산업' + 흐름이 있는 산업만 (지금 고른 범위는 항상 보인다)
-  const items = [
-    { id: null as string | null, name: "전체 산업" },
-    ...industries.filter((i) => i.hasFlow || i.id === scope).map((i) => ({ id: i.id as string | null, name: i.name })),
-  ];
-  return (
-    <ul aria-label="검색 범위" className="flex flex-wrap gap-4">
-      {items.map((it) => {
-        const on = it.id === scope;
-        return (
-          <li key={it.id ?? "all"}>
-            <Link
-              href={searchHref(industryId, query || undefined, undefined, it.id)}
-              replace
-              aria-current={on ? "true" : undefined}
-              className={cn(
-                "touch-48 flex items-start whitespace-nowrap rounded-sm px-1.5 py-0.5 t-label-sm",
-                on ? "bg-inverse text-white" : "bg-card text-ink active:bg-surface",
-              )}
-            >
-              {it.name}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 /**
  * 연도 다이얼 (Figma 1839:27616): 흰 패널(안쪽 16·모서리 8) 안 100×46 칩 3칸.
  * 고른 해는 차콜 바탕·종이색 14 Medium, 나머지는 종이색 바탕·차콜 14 Regular. 결과가 없는 해는 누를 수 없다.
@@ -175,11 +134,13 @@ function YearDial({ months, selected, onSelect }: { months: string[]; selected: 
               aria-pressed={on}
               onClick={() => last && !on && onSelect(last)}
               className={cn(
-                "flex h-[46px] w-[100px] items-center justify-center rounded-sm",
+                "flex h-[46px] w-[100px] flex-col items-center justify-center rounded-sm",
                 on ? "bg-inverse t-label-md text-paper" : "bg-paper t-body-sm text-ink disabled:text-ink-3",
               )}
             >
               {n}
+              {/* 데이터가 없는 해는 관심 산업 홈 연도 칸처럼 '준비 중' (오너 요청 2026-12-24) */}
+              {!on && !last && <span className="text-[10px] leading-3 text-ink-3">준비 중</span>}
             </button>
           </li>
         );
@@ -196,7 +157,6 @@ function KeywordTop({
   industryId,
   query,
   scope,
-  industries,
   months,
   month,
   onSelectMonth,
@@ -218,7 +178,7 @@ function KeywordTop({
     <div className="relative flex flex-col gap-9">
       <div className="flex flex-col gap-[18px]">
         <KeywordForm key={query} industryId={industryId} initial={query} scope={scope} month={formMonth} />
-        <ScopeTags industryId={industryId} query={query} scope={scope} industries={industries} />
+        {/* 검색 범위 태그('전체 산업'·산업들)는 오너 요청으로 뺐다 (2026-12-24). 범위는 주소의 scope 로만 유지 */}
       </div>
       {mole && <Mole pose="wave" height={77} className="absolute top-[64.67px] left-[238px]" />}
       {month && onSelectMonth && months.length > 0 && (
