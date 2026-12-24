@@ -298,6 +298,12 @@ function Home({ data }: { data: IndustryHomeData }) {
   );
 }
 
+/** 검색 화면에서 산업을 바꿀 때: 화면에서 고른 달(주소에 바로 반영됨)을 처음 받은 값보다 우선한다 */
+function keepFromUrl(): Record<string, string> {
+  const month = new URLSearchParams(window.location.search).get("month");
+  return month ? { month } : {};
+}
+
 /** 산업 드롭다운 첫 항목 '전체 산업' (서버의 ALL_INDUSTRIES 와 같은 id) */
 const ALL: Industry = { id: "all", name: "전체", hasFlow: true };
 
@@ -397,7 +403,7 @@ export function IndustrySwitcher({
                   });
                   router.push(
                     target
-                      ? `${target.path}?${new URLSearchParams({ ...target.keep, industry: i.id }).toString()}`
+                      ? `${target.path}?${new URLSearchParams({ ...target.keep, ...keepFromUrl(), industry: i.id }).toString()}`
                       : `/timeline?industry=${encodeURIComponent(i.id)}`,
                   );
                 }}

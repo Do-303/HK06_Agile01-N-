@@ -340,7 +340,7 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 60(헤더 아래 36 + 본문 위 24) 띄워 첫 내용이 위에서 148 에 온다 (오너 요청 2026-12-25: 프레임을 얇게).
+ * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 28(헤더 아래 4 + 본문 위 24) 띄워 첫 내용이 위에서 116 에 온다 (오너 요청 2026-12-25).
  * 아래 경계는 찢어진 종이(torn-top)로 그린다. 찢긴 가장자리는 위에서 약 110px.
  */
 @utility app-header {
@@ -349,7 +349,7 @@ body {
   z-index: 20;
   display: flex;
   min-height: 88px;
-  margin-bottom: 36px;
+  margin-bottom: 4px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;

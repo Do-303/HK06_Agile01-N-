@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
 import { FlowEntryLink } from "@/components/FlowEntryLink";
@@ -73,16 +73,8 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
         </FlowEntryLink>
 
         <div className="flex flex-col gap-4">
-          <TitleText
-            aside={
-              <span className="flex shrink-0 items-center gap-1 t-label-sm text-link">
-                최신순
-                <ChevronDown aria-hidden size={16} strokeWidth={2} />
-              </span>
-            }
-          >
-            최신 기사
-          </TitleText>
+          {/* 최신순 표시는 오너 요청으로 뺐다 (2026-12-25, 정렬은 늘 최신순) */}
+          <TitleText>최신 기사</TitleText>
           <p className="t-caption text-ink-2">편집자 검토 전 기사예요. 월별 흐름은 검토 후 한 달에 한 번 정리해요.</p>
         </div>
 
