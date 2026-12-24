@@ -11,7 +11,7 @@ import { DarkButtonLink, Rule } from "@/components/wf";
 import { formatDate } from "@/lib/flow";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
-import { SCRAP_KIND_TEXT, folderAccepts, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
+import { SCRAP_KIND_TEXT, folderAccepts, folderKindOf, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
 import { DEFAULT_FOLDER, type EventStates } from "./LibraryView";
 
 /**
@@ -40,7 +40,7 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
       </>
     );
   }
-  return <Item key={scrap.id} scrap={scrap} folders={library.folders.filter((f) => f.id === scrap.folderId || folderAccepts(f, scrap.kind, library.scraps.filter((s) => s.id !== scrap.id)))} state={scrap.eventId ? eventStates[scrap.eventId] : undefined} />;
+  return <Item key={scrap.id} scrap={scrap} folders={library.folders.filter((f) => f.id === scrap.folderId || folderAccepts(f, folderKindOf(scrap.kind), library.scraps.filter((s) => s.id !== scrap.id)))} state={scrap.eventId ? eventStates[scrap.eventId] : undefined} />;
 }
 
 function Header() {

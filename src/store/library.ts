@@ -160,20 +160,21 @@ export function setMemo(id: string, memo: string) {
 }
 
 /** 이 스크랩을 넣을 수 있는 폴더인가: 종류가 맞거나, 종류 없는 예전 폴더 중 비었거나 같은 종류 자료가 든 폴더 */
-export function folderAccepts(folder: Folder, kind: ScrapKind, scraps: Scrap[]): boolean {
-  const fk = folderKindOf(kind);
+export function folderAccepts(folder: Folder, fk: FolderKind, scraps: Scrap[]): boolean {
   if (folder.kind) return folder.kind === fk;
   const inside = scraps.filter((s) => s.folderId === folder.id);
   return inside.every((s) => folderKindOf(s.kind) === fk);
 }
 
-export function moveScrap(id: string, folderId: string | null) {
+/** 옮겼으면 true. 종류가 다른 폴더면 옮기지 않고 false */
+export function moveScrap(id: string, folderId: string | null): boolean {
   const lib = readLibrary();
   const scrap = lib.scraps.find((s) => s.id === id);
   const folder = folderId ? lib.folders.find((f) => f.id === folderId) : null;
   // 기사는 기사 폴더에만, 사건·요약·단계는 흐름 폴더에만 넣는다
-  if (!scrap || (folderId && (!folder || !folderAccepts(folder, scrap.kind, lib.scraps.filter((s) => s.id !== id))))) return;
+  if (!scrap || (folderId && (!folder || !folderAccepts(folder, folderKindOf(scrap.kind), lib.scraps.filter((s) => s.id !== id))))) return false;
   save({ ...lib, scraps: lib.scraps.map((s) => (s.id === id ? { ...s, folderId } : s)) });
+  return true;
 }
 
 /** 새 폴더. kind 를 주면 기사 폴더·흐름 폴더로 나뉘어 그 탭에 보인다 */

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import {
   createFolder,
-  folderIsKind,
+  folderAccepts,
   folderKindOf,
   type FolderKind,
   moveScrap,
@@ -60,8 +60,8 @@ export function ScrapButton({
     toggleScrap(content);
     const id = readLibrary().scraps.find((s) => s.key === content.key)?.id ?? null;
     if (!id) return;
-    if (folderId) moveScrap(id, folderId);
-    const folderName = folderId ? (readLibrary().folders.find((f) => f.id === folderId)?.name ?? DEFAULT_FOLDER) : DEFAULT_FOLDER;
+    const moved = folderId ? moveScrap(id, folderId) : false;
+    const folderName = moved && folderId ? (readLibrary().folders.find((f) => f.id === folderId)?.name ?? DEFAULT_FOLDER) : DEFAULT_FOLDER;
     setMessage(`${kindText}을(를) ${folderName}에 저장했어요`);
     setToast({ id, title: content.title });
   }
@@ -216,8 +216,8 @@ function FolderPicker({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const library = useLibrary();
-  // 그 종류 폴더 + 종류 없는 예전 폴더
-  const folders = (library?.folders ?? []).filter((f) => !f.kind || folderIsKind(f, kind, library?.scraps ?? []));
+  // 그 종류 폴더 + 종류 없는 예전 폴더 중 비었거나 같은 종류 자료만 든 폴더
+  const folders = (library?.folders ?? []).filter((f) => folderAccepts(f, kind, library?.scraps ?? []));
   const [picked, setPicked] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");

@@ -8,7 +8,7 @@ import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/u
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useSession } from "@/store/session";
-import { SCRAP_KIND_TEXT, createFolder, folderIsKind, folderKindOf, moveScrap, useLibrary, type Folder, type Scrap, type ScrapKind } from "@/store/library";
+import { SCRAP_KIND_TEXT, createFolder, folderAccepts, folderKindOf, moveScrap, useLibrary, type Folder, type Scrap, type ScrapKind } from "@/store/library";
 import { DEFAULT_FOLDER, FolderTile } from "./LibraryView";
 
 /** 'OO를 저장할 폴더 위치를 정해주세요' 의 목적격 조사 */
@@ -64,7 +64,9 @@ export function LibraryOrganizeView({ id }: { id: string }) {
   }
   // 이 자료 종류(기사/흐름) 폴더만 고를 수 있다. 이미 들어 있는 폴더는 종류가 달라도 보인다
   const fk = folderKindOf(scrap.kind);
-  const folders = library.folders.filter((f) => f.id === scrap.folderId || folderIsKind(f, fk, library.scraps) || !f.kind);
+  const folders = library.folders.filter(
+    (f) => f.id === scrap.folderId || folderAccepts(f, fk, library.scraps.filter((s) => s.id !== scrap.id)),
+  );
   return <Organize key={scrap.id} scrap={scrap} folders={folders} />;
 }
 
