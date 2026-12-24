@@ -65,8 +65,9 @@ export function IndustryArticles({
       {ready ? (
         <div className="relative">
           <ArticleCards articles={articles.slice(0, SECTION_SHOWN)} from={from} />
-          {/* 마지막 카드 오른쪽 아래: 카드 아래 여백(12)에만 걸치고 나머지는 구역 사이 64 안에 둔다 → 글자를 가리지 않는다 */}
-          <Mole pose="magnifier" height={76} className="absolute top-full right-0 z-[1] -mt-3 -scale-x-100" />
+          {/* 마지막 카드 오른쪽 아래: 카드 아래쪽 16px 에 걸치고 나머지 28px 는 구역 사이 간격(32) 안에 둔다 → 다음 제목을 가리지 않는다.
+              간격이 32 로 줄어 높이 76 → 44 (오너 요청 2026-12-25) */}
+          <Mole pose="magnifier" height={44} className="absolute top-full right-0 z-[1] -mt-4 -scale-x-100" />
         </div>
       ) : (
         <Notice>{industry.name} 산업 기사는 준비 중이에요.</Notice>

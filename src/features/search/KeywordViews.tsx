@@ -299,7 +299,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
         ) : (
           <>
             {/* Figma 07: 구분선 왼쪽 위에 걸터앉은 물음표 두더지 */}
-            <Mole pose="question" height={56} className="absolute top-[-35.33px] left-[-10px]" />
+            <Mole pose="question" height={44} className="absolute top-[-28px] left-[-6px]" />
             <TitleText as="h3" id="keyword-events-title" aside={events.length > 1 && <LatestFirst />}>
               <span className="sr-only">{monthTitle} </span>
               {events.length}건의 뉴스가 발견되었어요

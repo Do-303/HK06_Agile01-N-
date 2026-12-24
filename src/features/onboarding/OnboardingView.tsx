@@ -166,9 +166,9 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
             )}
           </div>
         </section>
-        {/* Figma 20: 산업 칸 아래 오른쪽에서 전구 든 두더지 (111px, 패널 아래 끝에 20px 걸친다) */}
+        {/* Figma 20: 산업 칸 아래 오른쪽에서 전구 든 두더지 (간격 축소에 맞춰 88px, 패널 아래 끝에 20px 걸친다) */}
         <div className="relative z-[1] -mt-5 flex justify-end">
-          <Mole pose="idea" height={111} />
+          <Mole pose="idea" height={88} />
         </div>
 
         <StickyActions>

@@ -85,7 +85,7 @@ function MemberSettings({
           <section aria-labelledby="my-interest" className="relative flex flex-col gap-8">
             <SectionTitle id="my-interest">구독 산업</SectionTitle>
             {/* Figma 19: 소제목 오른쪽에서 사과 든 두더지가 패널 위로 고개를 내민다 (좌우 반전, 41×55) */}
-            <Mole pose="apple" height={55} className="absolute top-[19px] right-4 z-[1] -scale-x-100" />
+            <Mole pose="apple" height={44} className="absolute top-[24px] right-4 z-[1] -scale-x-100" />
             {shown.length === 0 ? (
               <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 고른 산업이 없어요.</p>
             ) : (

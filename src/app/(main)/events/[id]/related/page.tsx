@@ -104,15 +104,15 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
                   <Item key={a.article.id} a={a} eventId={event.id} from={here} step={stepIndex !== null} />
                 ))}
               </ul>
-              {/* Figma IMG_NewsDecor: 마지막 묶음의 마지막 카드 오른쪽 아래에 놀란 두더지 55×75 */}
+              {/* Figma IMG_NewsDecor: 마지막 묶음의 마지막 카드 오른쪽 아래에 놀란 두더지 (간격 32 에 맞춰 40×55) */}
               {gi === groups.length - 1 && (
                 <Image
                   src="/figma/D/mole-surprised.webp"
                   alt=""
                   aria-hidden
-                  width={55}
-                  height={75}
-                  className="pointer-events-none absolute right-0 -bottom-[52px] select-none"
+                  width={40}
+                  height={55}
+                  className="pointer-events-none absolute right-0 -bottom-[36px] select-none"
                 />
               )}
             </section>

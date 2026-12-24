@@ -255,7 +255,7 @@ function NoChange({ periodText, recent }: { periodText: string; recent: EventUpd
     <>
       {/* TITLE_Text 코발트 (좌우 54 안쪽), 왼쪽에 60×62 두더지 */}
       <div className="relative">
-        <Mole pose="magnifier" height={62} className="absolute -top-[15px] left-0" />
+        <Mole pose="magnifier" height={50} className="absolute -top-[12px] left-0" />
         <h2 className="pl-[54px] t-heading-sm text-link">
           <span className="sr-only">{periodText} </span>달라진 사건이 없어요
         </h2>
