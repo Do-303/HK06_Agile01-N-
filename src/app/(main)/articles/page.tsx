@@ -62,7 +62,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
         </h1>
       </header>
       {/* 내용물 슬롯(헤더 아래 24, 직계 간격 64): 검색창 → 최신 기사 TITLE_Text + 안내 → 산업 구역들 */}
-      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-6">
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-6">
         {/* Input Search 모양(KeywordSearchLink 와 같음). 비로그인은 02 로그인 안내 */}
         <FlowEntryLink
           href={`/search?industry=${encodeURIComponent(industries[0].id)}`}

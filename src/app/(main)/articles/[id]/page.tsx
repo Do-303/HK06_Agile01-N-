@@ -102,7 +102,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
         </div>
       </header>
       {/* Figma 18 내용물 슬롯(직계 간격 64): 기사 제목과 출처 + 구분선 → 사실·맥락·영향 흰 SLOT_Section(간격 36) → 버튼(간격 18) */}
-      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-24">{/* pb-24: 하단 고정 버튼 줄에 마지막 내용이 가리지 않게 */}
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-24">{/* pb-24: 하단 고정 버튼 줄에 마지막 내용이 가리지 않게 */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}

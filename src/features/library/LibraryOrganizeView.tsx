@@ -96,7 +96,7 @@ function Organize({ scrap, folders }: { scrap: Scrap; folders: Folder[] }) {
   return (
     <>
       <Header />
-      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-[84px]">
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-[84px]">
         <TitleText as="p">{OBJECT_TEXT[scrap.kind]} 저장할 폴더 위치를 정해주세요</TitleText>
 
         <section aria-labelledby="organize-item" className="flex flex-col gap-8">

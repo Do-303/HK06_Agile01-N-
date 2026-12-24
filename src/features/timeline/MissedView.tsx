@@ -100,7 +100,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
       </header>
 
       {/* 내용물 슬롯: 위 24, 구역 사이 64 */}
-      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-6">
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-6">
         <section className="flex flex-col gap-8">
           <SectionTitle as="h2">조회 기간</SectionTitle>
           <div className="flex flex-col gap-4">

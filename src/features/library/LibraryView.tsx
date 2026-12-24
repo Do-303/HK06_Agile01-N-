@@ -461,7 +461,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </main>
       ) : (
         // 22 보관함 / 22-A 빈 보관함: 내용물 직계 간격 64
-        <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-[84px]">
+        <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-[84px]">
           <div className="flex flex-col gap-4">
             {searchBox}
             <Rule />

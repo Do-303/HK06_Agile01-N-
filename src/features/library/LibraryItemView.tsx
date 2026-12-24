@@ -88,7 +88,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
   return (
     <>
       <Header />
-      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-[84px]">
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-[84px]">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             <p className="t-meta text-ink-2">{trail}</p>

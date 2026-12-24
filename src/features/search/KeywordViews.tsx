@@ -274,7 +274,7 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
   }
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <section aria-label="키워드 흐름">
         <KeywordTop
           industryId={data.industryId}
