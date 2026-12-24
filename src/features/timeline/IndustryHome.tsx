@@ -71,6 +71,15 @@ function Home({ data }: { data: IndustryHomeData }) {
   const { industry } = data;
   const [month, setMonth] = useState(data.initialMonth);
   const [expanded, setExpanded] = useState(data.initialExpanded);
+  // 더보기를 누르면 버튼 바로 위에 있던 뉴스(접힌 목록의 마지막)를 화면 맨 위로 올려 이어 읽게 한다
+  const pivotRef = useRef<HTMLLIElement>(null);
+  const scrollOnOpen = useRef(false);
+  useEffect(() => {
+    if (!expanded || !scrollOnOpen.current) return;
+    scrollOnOpen.current = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pivotRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [expanded]);
   // 방문 기록은 계속 남긴다 (놓친 소식 전체 화면이 지난 방문일을 쓴다)
   useEffect(() => {
     const { next } = visitHome(readVisit(industry.id), localToday());
@@ -98,6 +107,7 @@ function Home({ data }: { data: IndustryHomeData }) {
         hidden_count: hidden,
         hidden_individual_count: hidden,
       });
+    scrollOnOpen.current = open;
     setExpanded(open);
     // 주소가 바뀌면 저장해 둔 위치로 스크롤되므로 비운다
     saveFlowPosition({ ...readFlowPosition(), path: "", scrollY: 0 });
@@ -172,7 +182,11 @@ function Home({ data }: { data: IndustryHomeData }) {
               onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}
             >
               {shown.map((e, i) => (
-                <li key={e.id}>
+                <li
+                  key={e.id}
+                  ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined}
+                  className="scroll-mt-[124px]"
+                >
                   {/* 뉴스 카드 - 사실,원인,전망요약 '화이트' (v1.15 §10): 날짜, 제목 18/700, 12px 보조 설명 */}
                   <TrackedLink {...newsLink(e, here, i, year)} className="flex flex-col gap-2 rounded-md bg-card p-3 shadow-default active:bg-surface">
                     <span className="t-caption text-ink-2">{shortDate(e.date)}</span>

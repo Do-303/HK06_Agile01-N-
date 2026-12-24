@@ -756,3 +756,77 @@ html[data-splash="seen"] .splash {
     animation: none;
   }
 }
+
+/*
+ * 로딩 (components/layout/PageLoading): 화면을 꽉 채운 땅속 가로 굴을 두더지가 오른쪽에서 왼쪽으로 파 나간다.
+ * 두더지 위치·굴이 드러나는 길이는 스크립트가 매 프레임 정한다. 여기는 색·선 굵기·흙 부스러기만.
+ * 흙 색은 디자인 시스템에 없는 로딩 전용 값이다.
+ * 0.15초 기다렸다 나타나서, 금방 끝나는 로딩은 깜박이지 않는다.
+ */
+.burrow {
+  background: #6f3b22;
+  animation: burrow-in 200ms ease 150ms both;
+}
+.burrow-stratum {
+  fill: #4a220f;
+  fill-opacity: 0.16;
+  stroke: #9a5631;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+.burrow-root {
+  fill: none;
+  stroke: #a86a42;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.burrow-tunnel {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.burrow-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 176;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.burrow-dirt {
+  fill: #d49a55;
+  opacity: 0;
+  animation: burrow-dirt 0.6s ease-out infinite;
+}
+.burrow-dirt:nth-of-type(2) {
+  animation-delay: 0.2s;
+  --dirt-y: -10px;
+}
+.burrow-dirt:nth-of-type(3) {
+  animation-delay: 0.4s;
+  --dirt-y: 5px;
+}
+@keyframes burrow-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes burrow-dirt {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-16px, var(--dirt-y, -8px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burrow {
+    animation: none;
+  }
+  .burrow-dirt {
+    animation: none;
+  }
+}
