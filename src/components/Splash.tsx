@@ -140,14 +140,14 @@ export function Splash() {
                 <rect x="20" y="248" width="305" height="1" />
               </g>
               {/* 로고와 'click' 은 한 묶음으로 숨 쉬듯 커졌다 작아진다 (.splash-logo).
-                  'click': 로고 왼쪽 위 20px, 노란 반짝임과 겹치지 않게 왼쪽으로 비켜 −12도 기울임 (오너 요청 2026-12-24) */}
+                  'click': 로고 왼쪽 위 20px, 위 두 줄 선·노란 반짝임과 겹치지 않게 왼쪽 아래로 비켜 −12도 기울임 (오너 요청 2026-12-24) */}
               <g className="splash-logo">
                 <image href="/splash-logo.webp" x="68" y="84" width="212" height="107" />
                 <text
-                  x="72"
-                  y="98"
+                  x="58"
+                  y="110"
                   textAnchor="middle"
-                  transform="rotate(-12 72 92)"
+                  transform="rotate(-12 58 104)"
                   className="splash-click fill-ink"
                   style={{ fontSize: 20, fontWeight: 700 }}
                 >

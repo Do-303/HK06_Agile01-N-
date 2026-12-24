@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signIn, useSession, type Provider } from "@/store/session";
-import { readPrefs } from "@/store/prefs";
 import { onboardingHref } from "@/lib/home";
 
 const EVENT = "trandig:flow-login";
@@ -41,9 +40,14 @@ function openLogin(req: LoginRequest) {
   window.dispatchEvent(new CustomEvent<LoginRequest>(EVENT, { detail: req }));
 }
 
-/** 로그인 후 갈 곳: 관심 산업이 없으면 20 관심 산업 설정(최초 저장 → 08), 있으면 원래 가려던 산업 흐름(03) */
+/**
+ * 로그인 후 갈 곳: 늘 20 관심 산업 설정 (오너 요청 2026-12-24: 로그인하면 이 화면이 먼저 떠야 한다).
+ * 전에 고른 관심 산업은 기기에 남아 있어 미리 골라진 채로 보인다. '저장하고 산업흐름 보기' → 산업흐름.
+ * from=flow: 하단바는 '산업흐름'을 켠다 (BottomTabBar activeTab).
+ */
 export function afterLoginPath(next: string) {
-  return readPrefs().subscriptions.length === 0 ? onboardingHref(next) : next;
+  const href = onboardingHref(next);
+  return `${href}${href.includes("?") ? "&" : "?"}from=flow`;
 }
 
 /**

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { SectionTitle } from "@/components/ui";
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
 
 /**
  * 사건 상세 탭 2개 (Figma 10 2063:7389 · 11 2063:8081, TAB 825:7113): 타임라인 / n월 기사만 보기.
@@ -239,7 +239,7 @@ export function SummarySheet({
 
 /**
  * AI 요약 다시 보기 — 오른쪽 아래 떠 있는 버튼 (오너 요청 2026-12-24: 맨 아래 코발트 버튼 대신).
- * 56px 코발트 원 + Lucide sparkles(AI 표시) 흰 아이콘, 하단 탭 바(찢긴 가장자리 120px) 바로 위, 앱 폭(393) 오른쪽 20px 안쪽.
+ * 62×50 코발트 둥근 네모(모서리 10) 안 흰 세리프 굵은 'AI' (오너 시안), 하단 탭 바(찢긴 가장자리 120px) 바로 위, 앱 폭(393) 오른쪽 20px 안쪽.
  */
 export function ReopenSummaryButton({ label }: { label: string }) {
   return (
@@ -249,9 +249,9 @@ export function ReopenSummaryButton({ label }: { label: string }) {
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className="fixed right-[max(20px,calc(50%-176.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-link text-white shadow-[0_4px_12px_0_#3155d94d] active:bg-link-pressed"
+      className="fixed right-[max(20px,calc(50%-176.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 flex h-[50px] w-[62px] items-center justify-center rounded-[10px] bg-link font-serif text-[22px] leading-none font-bold text-white shadow-[0_4px_12px_0_#3155d94d] active:bg-link-pressed"
     >
-      <Sparkles aria-hidden size={24} strokeWidth={2} />
+      AI
     </button>
   );
 }
