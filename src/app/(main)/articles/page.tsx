@@ -54,11 +54,11 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
 
   return (
     <>
-      {/* Figma 01: 상단 제목 자리에 LOGO 가운데. 찢긴 가장자리(위에서 약 78px~)에 잘리지 않게 144×48 을 위 20px 에 둔다 (헤더 높이 88 유지) */}
-      <header className="app-header torn-top justify-center !pt-5 !pb-5">
-        <h1 className="flex h-12 items-center">
+      {/* Figma 01: 상단 제목 자리에 LOGO 153×51, 위 32 (헤더 높이 88 유지) */}
+      <header className="app-header torn-top justify-center !pb-[5px]">
+        <h1 className="flex h-[51px] items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/logo.webp" alt="트렌디그 전체 기사" width={144} height={48} />
+          <img src="/figma/logo.webp" alt="트렌디그 전체 기사" width={153} height={51} />
         </h1>
       </header>
       {/* 내용물 슬롯(헤더 아래 24, 직계 간격 64): 검색창 → 최신 기사 TITLE_Text + 안내 → 산업 구역들 */}

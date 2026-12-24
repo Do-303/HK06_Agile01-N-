@@ -368,7 +368,7 @@ body {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    height: 150px; /* 오너 요청(2026-12-25): 프레임을 얇게. 찢긴 가장자리가 위에서 약 86px (제목 줄 32~64 아래) */
+    height: 205px; /* Figma 2199:30292 프레임이미지 393×205: 찢긴 가장자리가 위에서 약 105~115px, 첫 내용(140)과 약 28px */
     background: url("/wf/torn-top.png") 50% 50% / cover no-repeat;
     opacity: 0.8;
     pointer-events: none;
