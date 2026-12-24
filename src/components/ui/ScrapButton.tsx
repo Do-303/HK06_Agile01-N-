@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import {
   createFolder,
+  folderIsKind,
+  folderKindOf,
+  type FolderKind,
   moveScrap,
   readLibrary,
   removeScrap,
@@ -106,7 +109,7 @@ export function ScrapButton({
           {message}
         </span>
       )}
-      {picking && <FolderPicker onSave={saveTo} onCancel={() => setPicking(false)} />}
+      {picking && <FolderPicker kind={folderKindOf(content.kind)} onSave={saveTo} onCancel={() => setPicking(false)} />}
       {toast && (
         <SavedToast
           key={toast.id}
@@ -190,10 +193,20 @@ function SavedToast({
  * → 흰 세컨더리 '이 폴더에 저장하기' → 텍스트 '취소'.
  * 모달 dialog 라 AI 요약 팝업 안에서도 위에 뜬다. Esc·바깥 누르기·취소로 닫는다(저장하지 않음).
  */
-function FolderPicker({ onSave, onCancel }: { onSave: (folderId: string | null) => void; onCancel: () => void }) {
+function FolderPicker({
+  kind,
+  onSave,
+  onCancel,
+}: {
+  /** 저장하는 자료의 폴더 종류: 기사면 기사 폴더, 사건·요약이면 흐름 폴더만 보이고 새 폴더도 그 종류로 만든다 */
+  kind: FolderKind;
+  onSave: (folderId: string | null) => void;
+  onCancel: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const library = useLibrary();
-  const folders = library?.folders ?? [];
+  // 그 종류 폴더 + 종류 없는 예전 폴더
+  const folders = (library?.folders ?? []).filter((f) => !f.kind || folderIsKind(f, kind, library?.scraps ?? []));
   const [picked, setPicked] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -206,7 +219,7 @@ function FolderPicker({ onSave, onCancel }: { onSave: (folderId: string | null) 
   }, []);
 
   function addFolder() {
-    const f = createFolder(name);
+    const f = createFolder(name, kind);
     if (!f) return;
     setPicked(f.id);
     setAdding(false);

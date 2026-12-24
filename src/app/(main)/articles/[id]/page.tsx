@@ -24,7 +24,7 @@ const PARTS = [
 
 /**
  * 18 기사 상세 (Figma 2063:9386): 산업 / 달 / 사건 경로, 제목·매체·발행일, 액션 가이드 소제목의 사실·맥락·영향.
- * 아래에 원문 보기(Outline 2px 차콜 테두리)·흐름에서 보기(차콜 프라이머리, 강조)를 52px 버튼으로 둔다.
+ * 하단 탭 바 위에 원문 보기(Outline 2px 차콜 테두리)·흐름에서 보기(차콜 프라이머리)를 반반 나란히 고정한다 (오너 시안 2026-12-24).
  * 기사 본문은 보여주지 않는다. 뒤로 가면 들어온 화면(기간·검색어 포함)으로 돌아간다.
  */
 export default function ArticlePage({ params, searchParams }: PageProps<"/articles/[id]">) {
@@ -103,7 +103,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
         </div>
       </header>
       {/* Figma 18 내용물 슬롯(직계 간격 64): 기사 제목과 출처 + 구분선 → 사실·맥락·영향 흰 SLOT_Section(간격 36) → 버튼(간격 18) */}
-      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
+      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-24">{/* pb-24: 하단 고정 버튼 줄에 마지막 내용이 가리지 않게 */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}
@@ -133,14 +133,16 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           {more}
         </section>
 
-        <div className="flex flex-col gap-[18px]">
+        {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히, 하단 탭 바 위에 떠 있다.
+            뒤 글이 비치지 않게 종이색 그라데이션을 깐다 */}
+        <div className="fixed inset-x-0 bottom-[calc(112px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-70% to-transparent px-5 pt-6 pb-3">
           {article.url ? (
-            <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>
+            <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "lg", "min-w-0 flex-1")}>
               원문 보기 <ArrowUpRight aria-hidden size={20} />
               <span className="sr-only">(새 창)</span>
             </a>
           ) : (
-            <button type="button" disabled className={buttonClass("outline")}>
+            <button type="button" disabled className={buttonClass("outline", "lg", "min-w-0 flex-1")}>
               원문 링크 준비 중
             </button>
           )}
@@ -148,7 +150,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
             <FlowEntryLink
               href={`/events/${flowEventId}`}
               select={{ kind: "event", id: flowEventId, origin: "article_detail", flowYear: article.publishedAt.slice(0, 4) }}
-              className={darkButtonClass}
+              className={`${darkButtonClass} min-w-0 flex-1`}
             >
               흐름에서 보기
             </FlowEntryLink>

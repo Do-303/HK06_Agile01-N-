@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import {
   createFolder,
+  folderIsKind,
+  type FolderKind,
   deleteFolder,
   renameFolder,
   useLibrary,
@@ -333,6 +335,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   // 이름 바꾸기·삭제할 폴더
   const [target, setTarget] = useState<string | null>(null);
   const [folderName, setFolderName] = useState("");
+  /** 새 폴더 종류: 기사·흐름 폴더 탭이면 그 탭 종류, 모든 폴더 탭이면 시트에서 고른다 */
+  const [newKind, setNewKind] = useState<FolderKind>("article");
+  const tabKind: FolderKind | null = tab === "article" ? "article" : tab === "event" ? "flow" : null;
 
   const q = normalizeQuery(query);
   const ofKind = (s: Scrap) => tab === "all" || (tab === "article") === (s.kind === "article");
@@ -349,14 +354,15 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const openTitle = open === "none" ? DEFAULT_FOLDER : openFolder ? `${openFolder.name} 폴더` : "모든 자료";
   const targetFolder = folders.find((f) => f.id === target) ?? null;
   const inTarget = scraps.filter((s) => s.folderId === targetFolder?.id).length;
-  // 기사·흐름 폴더 탭에서는 그 종류 자료가 든 폴더만 보인다
-  const gridFolders = folders.filter((f) => tab === "all" || scraps.some((s) => s.folderId === f.id && ofKind(s)));
+  // 기사·흐름 폴더 탭에서는 그 종류 폴더만 보인다 (예전 종류 없는 폴더는 그 종류 자료가 들었을 때)
+  const gridFolders = folders.filter((f) => tabKind === null || folderIsKind(f, tabKind, scraps));
   const defaultCount = scraps.filter((s) => s.folderId === null && ofKind(s)).length;
   const empty = scraps.length === 0;
   const listing = open !== null || q.length > 0;
 
   function openCreate() {
     setFolderName("");
+    setNewKind(tabKind ?? "article");
     setSheet("create");
   }
 
@@ -552,12 +558,42 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (sheet === "create") createFolder(folderName);
+            if (sheet === "create") createFolder(folderName, tabKind ?? newKind);
             else if (targetFolder) renameFolder(targetFolder.id, folderName);
             setSheet(null);
           }}
           className="flex flex-col gap-3"
         >
+          {/* 모든 폴더 탭에서 만들 때만 종류를 고른다. 기사·흐름 폴더 탭에서는 그 탭 종류로 만든다 */}
+          {sheet === "create" && tabKind === null && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 t-label-sm text-ink-2">폴더 종류</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["article", "기사 폴더"],
+                    ["flow", "흐름 폴더"],
+                  ] as const
+                ).map(([k, text]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={newKind === k}
+                    onClick={() => setNewKind(k)}
+                    className={cn(
+                      "h-[46px] rounded-sm t-label-md",
+                      newKind === k ? "bg-inverse text-paper" : "bg-paper text-ink active:bg-surface",
+                    )}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {sheet === "create" && tabKind !== null && (
+            <p className="t-body-sm text-ink-2">{tabKind === "article" ? "기사 폴더" : "흐름 폴더"}로 만들어요.</p>
+          )}
           <label className="t-label-sm text-ink-2" htmlFor="folder-name">
             폴더 이름 (30자까지)
           </label>

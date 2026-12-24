@@ -43,10 +43,25 @@ export interface Scrap extends ScrapContent {
   memo: string;
 }
 
+/** 폴더 종류: 기사 폴더 / 흐름 폴더(사건·요약·단계). 종류 없는 예전 폴더는 담긴 자료로 판단한다 */
+export type FolderKind = "article" | "flow";
+
 export interface Folder {
   id: string;
   name: string;
   createdAt: string;
+  kind?: FolderKind;
+}
+
+/** 스크랩 종류 → 들어갈 폴더 종류 */
+export function folderKindOf(kind: ScrapKind): FolderKind {
+  return kind === "article" ? "article" : "flow";
+}
+
+/** 이 폴더가 그 종류 폴더 목록에 보이는지: 종류가 같거나, 종류 없는 예전 폴더면 그 종류 자료가 들었을 때 */
+export function folderIsKind(folder: Folder, kind: FolderKind, scraps: Scrap[]): boolean {
+  if (folder.kind) return folder.kind === kind;
+  return scraps.some((s) => s.folderId === folder.id && folderKindOf(s.kind) === kind);
 }
 
 export interface Library {
@@ -66,7 +81,14 @@ function validate(v: unknown): Library | null {
   const folders = Array.isArray(l.folders)
     ? l.folders.flatMap((f): Folder[] =>
         f && typeof f === "object" && str(f.id) && str(f.name)
-          ? [{ id: f.id, name: f.name, createdAt: str(f.createdAt) ?? "" }]
+          ? [
+              {
+                id: f.id,
+                name: f.name,
+                createdAt: str(f.createdAt) ?? "",
+                ...(f.kind === "article" || f.kind === "flow" ? { kind: f.kind as FolderKind } : {}),
+              },
+            ]
           : [],
       )
     : [];
@@ -142,11 +164,12 @@ export function moveScrap(id: string, folderId: string | null) {
   save({ ...lib, scraps: lib.scraps.map((s) => (s.id === id ? { ...s, folderId } : s)) });
 }
 
-export function createFolder(name: string): Folder | null {
+/** 새 폴더. kind 를 주면 기사 폴더·흐름 폴더로 나뉘어 그 탭에 보인다 */
+export function createFolder(name: string, kind?: FolderKind): Folder | null {
   const trimmed = name.trim().slice(0, 30);
   if (!trimmed) return null;
   const lib = readLibrary();
-  const folder: Folder = { id: newId("f"), name: trimmed, createdAt: new Date().toISOString() };
+  const folder: Folder = { id: newId("f"), name: trimmed, createdAt: new Date().toISOString(), ...(kind ? { kind } : {}) };
   save({ ...lib, folders: [...lib.folders, folder] });
   return folder;
 }
