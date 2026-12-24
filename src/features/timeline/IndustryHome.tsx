@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
@@ -334,16 +333,9 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {/* Figma TITLE_Page: 왼쪽 뒤로(24) + 12 + 제목 24, 오른쪽 끝 chevron-down. 펼치면 위로 돌아간다 */}
-      <div className="flex min-w-0 items-center gap-3">
-        {/* 탭 첫 화면이라 앱 안의 첫 탭(전체 기사)으로 돌아간다 (BackLink 와 같은 원칙: history 를 쓰지 않음) */}
-        <Link
-          href="/"
-          aria-label="전체 기사로"
-          className="touch-48 flex size-6 shrink-0 items-center justify-center active:text-action-pressed"
-        >
-          <ChevronLeft aria-hidden size={24} strokeWidth={2} />
-        </Link>
+      {/* Figma TITLE_Page: 제목 24, 오른쪽 끝 chevron-down. 펼치면 위로 돌아간다.
+          하단 탭 '산업흐름'의 첫 화면이라 뒤로(<)는 두지 않는다 (오너 결정 2026-12-24) */}
+      <div className="flex min-w-0 items-center">
         <h1 className="min-w-0 flex-1">
           <button
             ref={trigger}

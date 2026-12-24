@@ -16,7 +16,7 @@ import { DEFAULT_FOLDER, type EventStates } from "./LibraryView";
 
 /**
  * 23 저장 자료 상세 (Figma 2063:10265): 갈래·제목·저장일 → 저장한 내용 카드 → 폴더 이동 드롭다운 → 내 메모
- * → 관리하기(수정·삭제) → 현재 사건 상세로 돌아가기. 내용물 직계 간격 64, 구역은 소제목 → 32 → 내용.
+ * → 관리하기(삭제) → 현재 사건 상세로 돌아가기. 내용물 직계 간격 64, 구역은 소제목 → 32 → 내용.
  * 저장 당시 내용은 바뀌지 않는다. 사건이 내려가거나 정정되면 안내를 함께 보여준다.
  */
 export function LibraryItemView({ id, eventStates }: { id: string; eventStates: EventStates }) {
@@ -177,14 +177,9 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
 
         <section aria-labelledby="manage-title" className="flex flex-col gap-8">
           <SectionTitle id="manage-title">{kind} 관리하기</SectionTitle>
-          <div className="flex flex-col gap-4">
-            <button type="button" onClick={startEdit} className={buttonClass("primary")}>
-              수정하기
-            </button>
-            <button type="button" onClick={() => setSheet("delete")} className={buttonClass("cta")}>
-              삭제하기
-            </button>
-          </div>
+          <button type="button" onClick={() => setSheet("delete")} className={buttonClass("cta")}>
+            삭제하기
+          </button>
         </section>
 
         {(scrap.eventId && !eventGone) || scrap.articleId ? (

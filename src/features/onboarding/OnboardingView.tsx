@@ -170,7 +170,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
 
         <StickyActions>
           <button type="button" onClick={save} disabled={subs.length === 0} className={cn(darkButtonClass, "disabled:opacity-40")}>
-            저장하고 관심 산업 홈 보기
+            저장하고 산업흐름 보기
           </button>
         </StickyActions>
       </main>

@@ -106,8 +106,8 @@ export function ScrapButton({
 const TOAST_MS = 5000;
 
 /**
- * 저장 완료 토스트: 앱 폭(393) 위쪽에 차콜 막대(모서리 8, 그림자). 코발트 북마크 + '‘제목’ 보관함에 저장했어요'
- * 오른쪽 '취소'(노랑, 저장 되돌리기) · '폴더'(21-A 선택 정리로). 5초 뒤 사라지고, 키보드 포커스가 토스트 안에 있는 동안은 기다린다.
+ * 저장 완료 토스트: 앱 폭(393) 위쪽에 흰 막대(모서리 8, 그림자). 코발트 북마크 + '‘제목’(차콜) 보관함에 저장했어요(회색)'
+ * 오른쪽 '취소'(코발트, 저장 되돌리기) · '폴더'(차콜, 21-A 선택 정리로). 5초 뒤 사라지고, 키보드 포커스가 토스트 안에 있는 동안은 기다린다.
  * (마우스 올림으로는 기다리지 않는다: 헤더 북마크를 누른 커서가 바로 토스트 밑에 있어 사라지지 않게 되기 때문)
  */
 function SavedToast({
@@ -140,21 +140,21 @@ function SavedToast({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHold(false);
       }}
-      className="toast-drop fixed inset-x-0 top-[calc(12px+env(safe-area-inset-top))] z-[95] mx-auto flex w-[calc(100%-40px)] max-w-[353px] items-center gap-3 rounded-md bg-inverse py-3 pr-2 pl-4 text-white shadow-[0_4px_16px_0_#292d3240]"
+      className="toast-drop fixed inset-x-0 top-[calc(12px+env(safe-area-inset-top))] z-[95] mx-auto flex w-[calc(100%-40px)] max-w-[353px] items-center gap-3 rounded-md bg-card py-3 pr-2 pl-4 text-ink shadow-[0_4px_16px_0_#292d3226]"
     >
-      <Bookmark aria-hidden size={20} strokeWidth={2} fill="currentColor" className="shrink-0 text-highlight" />
+      <Bookmark aria-hidden size={20} strokeWidth={2} fill="currentColor" className="shrink-0 text-link" />
       <p className="min-w-0 flex-1 t-label-md">
         <span className="line-clamp-1">‘{title}’</span>
-        <span className="t-meta text-white/80">보관함에 저장했어요</span>
+        <span className="t-meta text-ink-2">보관함에 저장했어요</span>
       </p>
-      <button type="button" onClick={onUndo} aria-label="저장 취소" className="touch-48 shrink-0 rounded-sm px-2 py-1 t-label-md text-highlight active:bg-white/10">
+      <button type="button" onClick={onUndo} aria-label="저장 취소" className="touch-48 shrink-0 rounded-sm px-2 py-1 t-label-md text-link active:bg-surface">
         취소
       </button>
       <Link
         href={`/library/${savedId}/organize`}
         onClick={onClose}
         aria-label="저장할 폴더 정하기"
-        className="touch-48 shrink-0 rounded-sm px-2 py-1 t-label-md text-white active:bg-white/10"
+        className="touch-48 shrink-0 rounded-sm px-2 py-1 t-label-md text-ink active:bg-surface"
       >
         폴더
       </Link>
