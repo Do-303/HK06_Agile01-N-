@@ -10,6 +10,7 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { useSession } from "@/store/session";
 import { SCRAP_KIND_TEXT, createFolder, folderAccepts, folderKindOf, moveScrap, useLibrary, type Folder, type Scrap, type ScrapKind } from "@/store/library";
 import { DEFAULT_FOLDER, FolderTile } from "./LibraryView";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 
 /** 'OO를 저장할 폴더 위치를 정해주세요' 의 목적격 조사 */
 const OBJECT_TEXT: Record<ScrapKind, string> = {
@@ -33,7 +34,9 @@ function Header() {
         >
           <ChevronLeft aria-hidden size={24} strokeWidth={2} />
         </button>
-        <h1 className="min-w-0 t-screen">폴더·메모 정리</h1>
+        <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">폴더·메모 정리</span>
+        </h1>
       </div>
     </header>
   );

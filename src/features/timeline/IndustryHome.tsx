@@ -5,9 +5,10 @@ import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
 import { KeywordSearchLink, grayButtonClass } from "@/components/wf";
-import { ButtonLink, NewsSummaryCard, SectionTitle, TitleText, sectionActionClass } from "@/components/ui";
+import { ButtonLink, HighlightNewsCard, SectionTitle, TitleText, sectionActionClass } from "@/components/ui";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { track } from "@/lib/analytics";
 import { newsLink } from "@/features/timeline/newsLink";
@@ -220,7 +221,7 @@ function Home({ data }: { data: IndustryHomeData }) {
             <div className="relative">
               <YearStrip current={latestMonth.slice(0, 4)} />
               {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
-              <Mole pose="peek" height={60} className="absolute -top-[31px] right-12" />
+              <Mole pose="peek" height={60} className="absolute -top-[31px] left-[198px]" />
             </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
@@ -232,6 +233,8 @@ function Home({ data }: { data: IndustryHomeData }) {
               {countTitle && (
                 <>
                   <hr className="border-0 border-t border-line" />
+                  {/* Figma 13~15: 구분선과 제목 사이 왼쪽에 갸웃하는 두더지 */}
+                  <Mole pose="question" height={50} className="-mb-3 ml-4" />
                   <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
                     {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
                   </TitleText>
@@ -256,14 +259,13 @@ function Home({ data }: { data: IndustryHomeData }) {
                 >
                   {shown.map((e, i) => (
                     <li key={e.id} ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined} className="scroll-mt-[124px]">
-                      {/* NEWS_SummaryCard 화이트 (1478:15179): '주요 뉴스' 태그 + 날짜, 제목 18/700, 12px 설명 */}
-                      <TrackedLink {...newsLink(e, here, i, year)} className="block rounded-md active:[&>div]:bg-surface">
-                        <NewsSummaryCard
-                          tag="주요 뉴스"
-                          meta={shortDate(e.date)}
+                      {/* NEWS_Summary 타이틀 작게 (v1.22): 형광펜 제목 + 오른쪽 날짜, 아래 한 줄 요약 */}
+                      <TrackedLink {...newsLink(e, here, i, year)} className="block active:[&>div]:bg-surface">
+                        <HighlightNewsCard
                           title={e.title}
                           titleAs="span"
-                          description={e.summary ? <span className="t-caption">{e.summary}</span> : undefined}
+                          meta={shortDate(e.date)}
+                          description={e.summary ?? undefined}
                         />
                       </TrackedLink>
                     </li>
@@ -327,35 +329,34 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
   return (
     <div
       ref={box}
-      className="min-w-0 flex-1"
+      className="contents"
       onBlur={(e) => {
         // Tab 으로 목록을 벗어나면 닫는다
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {/* Figma TITLE_Page: 제목 24, 오른쪽 끝 chevron-down. 펼치면 위로 돌아간다.
+      {/* Figma TITLE_Page Variant2 (v1.22): 가운데 산업 이름(비트로 코어 20) + 차콜 바탕 4px 모서리 chevron-down 상자, 사이 16.
           하단 탭 '산업흐름'의 첫 화면이라 뒤로(<)는 두지 않는다 (오너 결정 2026-12-24) */}
-      <div className="flex min-w-0 items-center">
-        <h1 className="min-w-0 flex-1">
-          <button
-            ref={trigger}
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="industry-menu"
-            className="touch-48 flex w-full min-w-0 items-center justify-between gap-3 t-screen active:text-action-pressed"
-          >
-            <span className="min-w-0 truncate">{current.id === ALL.id ? "전체 산업 흐름" : `${current.name} 산업 흐름`}</span>
-            <span className="sr-only">, 산업 바꾸기</span>
+      <h1 className={headerTitleSlotClass}>
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="industry-menu"
+          className="touch-48 flex max-w-[300px] min-w-0 items-center gap-4 text-ink active:text-action-pressed"
+        >
+          <span className="min-w-0 truncate t-page">{current.id === ALL.id ? "전체" : current.name}</span>
+          <span className="sr-only">, 산업 바꾸기</span>
+          <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-inverse text-paper">
             <ChevronDown
-              aria-hidden
-              size={24}
+              size={20}
               strokeWidth={2.5}
-              className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
+              className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
             />
-          </button>
-        </h1>
-      </div>
+          </span>
+        </button>
+      </h1>
       {/* 목록은 헤더(sticky) 기준으로 좌우 20px 안쪽, 헤더 바로 아래에 펼친다 */}
       <ul
         id="industry-menu"

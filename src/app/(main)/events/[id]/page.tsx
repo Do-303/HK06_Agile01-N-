@@ -92,15 +92,12 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
       />
       <header className="app-header torn-top">
         <BackLink href={`/timeline?industry=${event.industryId}&month=${month}`} label={`${monthText} 사건 상세`} toFlow />
-        <div className="flex shrink-0 items-center gap-4">
-          <span className="t-label-sm text-ink-3">{shortDate(event.basisDate)} 기준</span>
-        </div>
       </header>
       {/* Figma 10·11: 내용물 슬롯 좌우 20·위 24·직계 간격 64. 사건 제목은 화면에 따로 보이지 않고 AI 요약 팝업 제목으로 나온다 */}
       <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-24">{/* pb-24: 오른쪽 아래 떠 있는 AI 요약 버튼(56px)이 마지막 버튼을 가리지 않게 */}
-        <h1 className="sr-only">
+        <h2 className="sr-only">
           {monthText} 사건 상세: {event.title}
-        </h1>
+        </h2>
 
         {event.status !== "published" && (
           <div className="rounded-md bg-highlight-soft p-4 t-body-sm" role="note">

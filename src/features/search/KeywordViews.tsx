@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WfSheet } from "@/components/WfSheet";
-import { Divider, NewsSummaryCard, SectionTitle, TitleText, buttonClass } from "@/components/ui";
+import { Divider, HighlightNewsCard, SectionTitle, TitleText, buttonClass } from "@/components/ui";
 import { Mole } from "@/components/ui/Mole";
 import { ChevronDown, Search, X } from "lucide-react";
 import { TrackedLink } from "@/components/analytics/Analytics";
@@ -161,7 +161,6 @@ function KeywordTop({
   month,
   onSelectMonth,
   formMonth,
-  mole,
 }: {
   industryId: string;
   query: string;
@@ -171,25 +170,18 @@ function KeywordTop({
   month: string | null;
   onSelectMonth?: (m: string) => void;
   formMonth?: string;
-  /** Figma 07-A: 태그 오른쪽 아래에서 손 흔드는 두더지 */
-  mole?: boolean;
 }) {
+  // v1.22 07-A·07-C·07-D: [연도 다이얼 · 월 다이얼 · 검색칸] 간격 16 (산업 홈과 같은 순서). 07-G 는 검색칸만
   return (
-    <div className="relative flex flex-col gap-9">
-      <div className="flex flex-col gap-[18px]">
-        <KeywordForm key={query} industryId={industryId} initial={query} scope={scope} month={formMonth} />
-        {/* 검색 범위 태그('전체 산업'·산업들)는 오너 요청으로 뺐다 (2026-12-24). 범위는 주소의 scope 로만 유지 */}
-      </div>
-      {mole && <Mole pose="wave" height={77} className="absolute top-[64.67px] left-[238px]" />}
+    <div className="relative flex flex-col gap-4">
       {month && onSelectMonth && months.length > 0 && (
         <>
-          <Divider />
-          <div className="flex flex-col gap-[18px]">
           <YearDial months={months} selected={month} onSelect={onSelectMonth} />
-            <MonthStrip months={months} selected={month} onSelect={onSelectMonth} variant="keyword" />
-          </div>
+          <MonthStrip months={months} selected={month} onSelect={onSelectMonth} variant="keyword" />
         </>
       )}
+      <KeywordForm key={query} industryId={industryId} initial={query} scope={scope} month={formMonth} />
+      {/* 검색 범위 태그('전체 산업'·산업들)는 오너 요청으로 뺐다 (2026-12-24). 범위는 주소의 scope 로만 유지 */}
     </div>
   );
 }
@@ -221,7 +213,6 @@ export function KeywordInput({
         setPicked(true);
       }}
       formMonth={picked && month ? month : undefined}
-      mole
     />
   );
 }
@@ -316,14 +307,12 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
             <ol className="flex flex-col gap-4">
               {events.map((e, i) => (
                 <li key={e.id}>
-                  <TrackedLink {...newsLink(e, here, i, year)} className="block rounded-md active:opacity-80">
-                    <NewsSummaryCard
-                      tag="주요 뉴스"
+                  <TrackedLink {...newsLink(e, here, i, year)} className="block active:opacity-80">
+                    <HighlightNewsCard
                       meta={shortDate(e.date)}
                       title={e.title}
                       titleAs="span"
-                      description={e.summary ? <span className="t-caption">{e.summary}</span> : undefined}
-                      descriptionClamp={2}
+                      description={e.summary ?? undefined}
                     />
                   </TrackedLink>
                 </li>

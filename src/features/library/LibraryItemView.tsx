@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import { SCRAP_KIND_TEXT, folderAccepts, folderKindOf, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
 import { DEFAULT_FOLDER, type EventStates } from "./LibraryView";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 
 /**
  * 23 저장 자료 상세 (Figma 2063:10265): 갈래·제목·저장일 → 저장한 내용 카드 → 폴더 이동 드롭다운 → 내 메모
@@ -46,10 +47,12 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
 function Header() {
   return (
     <header className="app-header torn-top">
-      <Link href="/library" className="touch-48 flex min-w-0 items-center gap-3 t-screen active:text-action-pressed">
-        <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
-        <span>보관함</span>
+      <Link href="/library" aria-label="뒤로: 보관함" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
+        <ChevronLeft aria-hidden size={24} strokeWidth={2} />
       </Link>
+      <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">보관함</span>
+        </h1>
     </header>
   );
 }

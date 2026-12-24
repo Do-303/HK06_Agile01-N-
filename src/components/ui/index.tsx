@@ -383,6 +383,42 @@ export function NewsSummaryCard({
 }
 
 /** TITLE_Text (1826:25780): 왼쪽 heading/small 20/700/32 제목, 오른쪽 선택 요소. 파랑 변형은 tone="link" */
+/**
+ * NEWS_Summary · 타이틀 작게 (Figma 2129:34796, v1.22): 흰 바탕·그림자, 안쪽 16, 줄 사이 24.
+ * 제목 heading/small 20 한 줄(최대 276) 아래 5px 노란 형광펜 줄, 오른쪽 끝에 날짜(12) 또는 'N 뉴스'(코발트), 아래 설명 12.
+ */
+export function HighlightNewsCard({
+  title,
+  meta,
+  metaTone = "date",
+  description,
+  className,
+  titleAs: TitleTag = "h3",
+}: {
+  title: ReactNode;
+  meta?: ReactNode;
+  /** date: 회색 날짜 · count: 코발트 'N 뉴스' */
+  metaTone?: "date" | "count";
+  description?: ReactNode;
+  className?: string;
+  titleAs?: "h2" | "h3" | "h4" | "span";
+}) {
+  return (
+    <div className={cn("flex w-full flex-col items-start gap-6 bg-card p-4 shadow-default", className)}>
+      <div className="flex w-full items-center justify-between gap-3">
+        <span className="flex min-w-0 max-w-[276px] flex-col">
+          <TitleTag className="truncate t-heading-sm text-ink">{title}</TitleTag>
+          <span aria-hidden className="h-[5px] w-full bg-highlight mix-blend-multiply" />
+        </span>
+        {meta && (
+          <span className={cn("shrink-0 t-label-sm", metaTone === "count" ? "text-link" : "font-normal text-ink-2")}>{meta}</span>
+        )}
+      </div>
+      {description && <p className="w-full line-clamp-2 t-caption text-ink">{description}</p>}
+    </div>
+  );
+}
+
 export function TitleText({
   children,
   aside,

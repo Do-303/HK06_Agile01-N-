@@ -45,8 +45,8 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
     return (
       <MemberOnly next={here}>
         <ScreenView type="search" industryId={industry.id} />
-        {/* Figma 07-A: 헤더 제목은 '<산업> 산업 흐름', 뒤로 가면 산업 홈 */}
-        <TopBar back={{ href: home, label: `${industry.name} 산업 흐름` }} />
+        {/* v1.22 07-A·07-C: 헤더 제목은 산업 이름, 뒤로 가면 산업 홈 */}
+        <TopBar back={{ href: home, label: industry.name }} />
         <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
           <KeywordInput industryId={industry.id} scope={scope} industries={chipData.industries} months={periodMonths()} />
         </main>
@@ -61,7 +61,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   return (
     <MemberOnly next={resultHere}>
       <ScreenView type="search" industryId={industry.id} />
-      <TopBar back={{ href: home, label: `${industry.name} 산업 흐름` }} />
+      <TopBar back={{ href: home, label: industry.name }} />
       <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
         {r.initialMonth ? (
           /* 검색어·산업이 바뀌면 고른 달·펼침을 새로 시작한다 */

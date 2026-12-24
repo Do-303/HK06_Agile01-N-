@@ -67,6 +67,18 @@
  * t-screen heading/medium 24 · t-lead·t-group heading/small 20 · t-card·t-item-lg heading/xsmall 18
  * t-item-md·t-item heading/section 16 · t-text body/small 14 · t-small·t-tiny metadata 12 · t-tag label/small 12
  */
+/*
+ * 화면 제목 (Figma TITLE_Page, v1.22): 비트로 코어 Heavy 20 / 26, 자간 2px, 가운데.
+ * 비트로 코어는 라이선스상 웹 임베딩이 금지라 앱에 넣지 않고, 기기에 설치돼 있으면 그 글꼴을 쓴다.
+ * 없으면 Noto Sans KR 가장 굵게(900)로 대신한다.
+ */
+@utility t-page {
+  font-family: "VITRO CORE TTF", "비트로 코어 TTF", "VITRO CORE OTF", "비트로 코어 OTF", var(--font-heading);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 26px;
+  letter-spacing: 2px;
+}
 @utility t-screen {
   font-size: 24px;
   font-weight: 700;
@@ -329,7 +341,7 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (Figma '바뀐 새 섹션' 상단 제목): 높이 88 = 위 40 + 제목 32 + 아래 16, 본문과는 64(헤더 아래 40 + 본문 위 24) 띄운다.
+ * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 84(헤더 아래 60 + 본문 위 24) 띄워 첫 내용이 위에서 172 에 온다.
  * 아래 경계는 찢어진 종이(torn-top)로 그린다. 찢긴 가장자리는 위에서 약 110px.
  */
 @utility app-header {
@@ -338,11 +350,11 @@ body {
   z-index: 20;
   display: flex;
   min-height: 88px;
-  margin-bottom: 40px;
+  margin-bottom: 60px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 40px 20px 16px;
+  padding: 32px 20px 24px;
 }
 
 /*

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { CHANGE_KIND_TEXT, daysBefore, missedSince, shortDate, updatesSince, type EventUpdate } from "@/lib/home";
 import { localToday, readVisit } from "@/store/visits";
 import type { Industry } from "@/types/domain";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 
 type Period = "last" | "7" | "30";
 type Tab = "all" | "new" | "status";
@@ -90,10 +91,12 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
     <>
       {/* Figma 05·06 TITLE_Page: 뒤로(24) + 12 + '놓친 소식' 24 */}
       <header className="app-header torn-top">
-        <Link href={home} className="touch-48 flex min-w-0 items-center gap-3 t-screen active:text-action-pressed">
-          <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
-          <span>놓친 소식</span>
+        <Link href={home} aria-label="뒤로: 산업 흐름" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
+          <ChevronLeft aria-hidden size={24} strokeWidth={2} />
         </Link>
+        <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">놓친 소식</span>
+        </h1>
       </header>
 
       {/* 내용물 슬롯: 위 24, 구역 사이 64 */}

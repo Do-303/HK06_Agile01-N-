@@ -10,6 +10,7 @@ import { DarkButtonLink, Rule } from "@/components/wf";
 import { normalizeQuery } from "@/lib/flow";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 import {
   createFolder,
   folderIsKind,
@@ -56,7 +57,9 @@ export function LibraryView({ eventStates }: { eventStates: EventStates }) {
     return (
       <>
         <header className="app-header torn-top">
-          <h1 className="t-screen">보관함</h1>
+          <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">보관함</span>
+        </h1>
         </header>
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">보관함은 계정에 저장돼요.</SectionTitle>
@@ -388,7 +391,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   return (
     <>
       <header className="app-header torn-top">
-        <h1 className="t-screen">보관함</h1>
+        <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">보관함</span>
+        </h1>
       </header>
 
       {listing ? (

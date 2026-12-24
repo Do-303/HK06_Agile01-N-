@@ -12,6 +12,7 @@ import { useSession } from "@/store/session";
 import { PageLoading } from "@/components/layout/PageLoading";
 import type { Industry } from "@/types/domain";
 import { Mole } from "@/components/ui/Mole";
+import { headerTitleSlotClass } from "@/components/layout/TopBar";
 
 /** 산업 고르기 한 쪽에 보이는 칩 수 (Figma PICKER_Industry 3×3) */
 const PAGE_SIZE = 9;
@@ -77,7 +78,9 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
           >
             <ChevronLeft aria-hidden size={24} strokeWidth={2} />
           </button>
-          <h1 className="min-w-0 t-screen">관심 산업 설정</h1>
+          <h1 className={headerTitleSlotClass}>
+          <span className="min-w-0 truncate t-page">관심 산업 설정</span>
+        </h1>
         </div>
       </header>
       <main className="flex flex-1 flex-col px-5 pt-6">
