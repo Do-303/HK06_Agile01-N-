@@ -63,6 +63,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
       text: s.text,
       articleCount: nums.length,
       href: `/events/${event.id}/related?step=${i}`,
+      current: s.kind === "now",
     };
   });
 
@@ -96,7 +97,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
         </div>
       </header>
       {/* Figma 10·11: 내용물 슬롯 좌우 20·위 24·직계 간격 64. 사건 제목은 화면에 따로 보이지 않고 AI 요약 팝업 제목으로 나온다 */}
-      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
+      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-24">{/* pb-24: 오른쪽 아래 떠 있는 AI 요약 버튼(56px)이 마지막 버튼을 가리지 않게 */}
         <h1 className="sr-only">
           {monthText} 사건 상세: {event.title}
         </h1>
@@ -126,8 +127,8 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
           />
         </div>
 
-        {/* Figma 10·11 맨 아래 코발트 버튼: AI 요약 팝업을 다시 연다 (11 은 남는 공간 아래로 밀린다) */}
-        <ReopenSummaryButton label={`${monthText} 사건 상세 AI 요약`} className="mt-auto" />
+        {/* AI 요약 다시 보기: 오른쪽 아래 떠 있는 버튼 */}
+        <ReopenSummaryButton label={`${monthText} 사건 상세 AI 요약 다시 보기`} />
       </main>
 
       <SummarySheet

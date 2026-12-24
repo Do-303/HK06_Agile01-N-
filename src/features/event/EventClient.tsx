@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { buttonClass, SectionTitle } from "@/components/ui";
-import { X } from "lucide-react";
-import { readJSON, writeJSON } from "@/store/storage";
-import { prefsArea, readSession } from "@/store/session";
+import { SectionTitle } from "@/components/ui";
+import { Sparkles, X } from "lucide-react";
 
 /**
  * 사건 상세 탭 2개 (Figma 10 2063:7389 · 11 2063:8081, TAB 825:7113): 타임라인 / n월 기사만 보기.
@@ -98,24 +96,13 @@ export function EventTabs({
 // ───────────── 09 AI 요약 (가운데 팝업) ─────────────
 
 const OPEN_EVENT = "trandig:open-summary";
-const SEEN_KEY = "trandig.summarySeen";
-const SEEN_MAX = 200;
-
-function readSeen(): string[] {
-  return readJSON(
-    prefsArea(readSession()),
-    SEEN_KEY,
-    (v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : null),
-    [],
-  );
-}
 
 /**
  * AI 요약 팝업 (Figma AI_Summary_cardnews 1839:31600 · 'AI 요약 · 본문형' 2063:10749 / '근거형' 2063:10824).
- * 사건을 처음 열 때만 저절로 열린다. 차콜 80% 막 위 가운데 흰 카드(모서리 8).
+ * 흐름(사건 상세)에 들어올 때마다 누르지 않아도 먼저 열린다 (오너 요청 2026-12-24). 차콜 80% 막 위 가운데 흰 카드(모서리 8).
  * 카드 위아래는 찢어진 종이 테, 왼쪽 위 X(닫기), 오른쪽 위 북마크(사건 스크랩), 오른쪽 아래 쪽 표시.
  * 1쪽 본문형 요약, 2쪽 근거 기사. 옆으로 밀거나 쪽 표시를 눌러 넘긴다. X·바깥·Esc 로 닫는다.
- * 'n월 사건 상세 AI 요약' 버튼으로 다시 연다.
+ * 오른쪽 아래 떠 있는 AI 요약 버튼(ReopenSummaryButton)으로 다시 연다.
  */
 export function SummarySheet({
   eventId,
@@ -137,12 +124,8 @@ export function SummarySheet({
   const [page, setPage] = useState(0);
 
   useEffect(() => {
-    const seen = readSeen();
-    if (!seen.includes(eventId)) {
-      writeJSON(prefsArea(readSession()), SEEN_KEY, [eventId, ...seen].slice(0, SEEN_MAX));
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 기기 저장소는 하이드레이션 뒤에만 읽을 수 있다
-      setOpen(true);
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 모달(dialog.showModal)은 하이드레이션 뒤에만 열 수 있다
+    setOpen(true);
     const show = () => setOpen(true);
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
@@ -254,16 +237,21 @@ export function SummarySheet({
   );
 }
 
-/** 'n월 사건 상세 AI 요약' (Figma 10·11 BTN 코발트 52px). AI 요약 팝업을 다시 연다 */
-export function ReopenSummaryButton({ label, className }: { label: string; className?: string }) {
+/**
+ * AI 요약 다시 보기 — 오른쪽 아래 떠 있는 버튼 (오너 요청 2026-12-24: 맨 아래 코발트 버튼 대신).
+ * 56px 코발트 원 + Lucide sparkles(AI 표시) 흰 아이콘, 하단 탭 바(찢긴 가장자리 120px) 바로 위, 앱 폭(393) 오른쪽 20px 안쪽.
+ */
+export function ReopenSummaryButton({ label }: { label: string }) {
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       aria-haspopup="dialog"
-      className={buttonClass("cta", "lg", className)}
+      aria-label={label}
+      title={label}
+      className="fixed right-[max(20px,calc(50%-176.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-link text-white shadow-[0_4px_12px_0_#3155d94d] active:bg-link-pressed"
     >
-      {label}
+      <Sparkles aria-hidden size={24} strokeWidth={2} />
     </button>
   );
 }
@@ -279,6 +267,8 @@ export interface TimelineStepView {
   articleCount: number;
   /** 이 단계의 근거 기사만 보는 12 관련 기사 주소 */
   href: string;
+  /** '현재' 단계: 단계 이름과 날짜에 노란 형광펜 */
+  current?: boolean;
 }
 
 /**
@@ -306,9 +296,10 @@ export function EventTimeline({ steps, aside }: { steps: TimelineStepView[]; asi
               <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-md bg-paper p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-ink">
-                    <span className="t-label-sm">{s.label}</span>
+                    {/* '현재' 단계는 단계 이름과 날짜를 노란 형광펜으로 (v1.15 highlight, 오너 요청 2026-12-24) */}
+                    <span className={cn("t-label-sm", s.current && "bg-[linear-gradient(transparent_45%,var(--color-highlight)_45%)] px-0.5")}>{s.label}</span>
                     <span className="sr-only">, </span>
-                    <span className="t-meta">{s.date}</span>
+                    <span className={cn("t-meta", s.current && "bg-[linear-gradient(transparent_45%,var(--color-highlight)_45%)] px-0.5")}>{s.date}</span>
                   </p>
                   <Link href={s.href} className="touch-48 shrink-0 t-label-sm text-link active:text-link-pressed">
                     뉴스 {s.articleCount}
