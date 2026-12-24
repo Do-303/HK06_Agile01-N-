@@ -47,7 +47,7 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
 function Header() {
   return (
     <header className="app-header torn-top">
-      <Link href="/library" aria-label="뒤로: 보관함" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
+      <Link href="/library" aria-label="뒤로 가기" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
         <ChevronLeft aria-hidden size={24} strokeWidth={2} />
       </Link>
       <h1 className={headerTitleSlotClass}>
@@ -92,7 +92,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             <p className="t-meta text-ink-2">{trail}</p>
-            <h1 className="t-heading-md">{scrap.title}</h1>
+            <h2 className="t-heading-md">{scrap.title}</h2>
             <p className="t-meta text-ink-2">저장 {formatDate(scrap.savedAt.slice(0, 10))}</p>
           </div>
           <Rule />

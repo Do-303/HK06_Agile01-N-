@@ -19,7 +19,7 @@ export function BackLink({ href, label, toFlow = false }: { href: string; label:
     <>
       <Link
         href={href}
-        aria-label={`뒤로: ${label}`}
+        aria-label="뒤로 가기"
         onClick={(e) => {
           if (!toFlow) return;
           const saved = readFlowPosition().path;

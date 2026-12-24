@@ -53,7 +53,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search/month">, "searc
           <KeywordForm key={q} industryId={industry.id} initial={q} scope={scope} />
           <section aria-labelledby="month-articles-title" className="flex flex-col gap-4">
             <Divider />
-            <TitleText as="h1" id="month-articles-title" aside={main.length > 0 && <LatestFirst />}>
+            <TitleText as="h2" id="month-articles-title" aside={main.length > 0 && <LatestFirst />}>
               {`${month.slice(0, 4)}년 ${n}월 관련`}
               <br />
               {main.length}건의 뉴스가 발견되었어요

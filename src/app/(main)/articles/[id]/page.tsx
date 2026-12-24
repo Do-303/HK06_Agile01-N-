@@ -110,7 +110,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
               {industryName} / {monthLabel(article.publishedAt.slice(0, 7))}
               {flowEvent && <> / {flowEvent.title}</>}
             </p>
-            <h1 className="t-heading-md">{article.title}</h1>
+            <h2 className="t-heading-md">{article.title}</h2>
             <p className="t-meta text-ink-2">
               {article.publisher} · {formatDate(article.publishedAt)}
               {article.dateFromArticleKey && " (기사 키 기준)"}

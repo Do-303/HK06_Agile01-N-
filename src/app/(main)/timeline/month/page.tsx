@@ -58,7 +58,7 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
       <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
         <section aria-labelledby="month-articles-title" className="flex flex-col gap-8">
           <SectionTitle
-            as="h1"
+            as="h2"
             id="month-articles-title"
             aside={
               <Link href={sortHref} replace scroll={false} className={sectionActionClass}>

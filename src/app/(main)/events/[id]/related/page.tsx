@@ -86,7 +86,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
       <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
         <div className="flex flex-col gap-4">
           <KeywordSearchLink href={`/search?industry=${encodeURIComponent(event.industryId)}`} label="검색하기" />
-          <TitleText as="h1">{flowTitle}</TitleText>
+          <TitleText as="h2">{flowTitle}</TitleText>
           <p className={stepIndex !== null ? "-mt-2 t-body-sm text-ink-2" : "sr-only"}>
             {stepIndex !== null
               ? `${groups[0]?.title ?? STEP_LABEL[event.timeline[stepIndex].kind]} 시점의 근거 기사만 보여줘요.`

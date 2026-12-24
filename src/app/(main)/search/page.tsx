@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { TopBar } from "@/components/layout/TopBar";
+import { ChevronLeft } from "lucide-react";
 import { ScreenView } from "@/components/analytics/Analytics";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { ButtonLink, Divider } from "@/components/ui";
 import { KeywordEmptyTop, KeywordFlow, KeywordInput } from "@/features/search/KeywordViews";
+import { IndustrySwitcher } from "@/features/timeline/IndustryHome";
+import type { Industry } from "@/types/domain";
 import { periodMonths } from "@/lib/flow";
 import { searchHref } from "@/lib/keyword";
 import { monthParam } from "@/lib/http";
@@ -45,8 +47,8 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
     return (
       <MemberOnly next={here}>
         <ScreenView type="search" industryId={industry.id} />
-        {/* v1.22 07-A·07-C: 헤더 제목은 산업 이름, 뒤로 가면 산업 홈 */}
-        <TopBar back={{ href: home, label: industry.name }} />
+        {/* v1.22 07-A·07-C: 헤더는 뒤로(산업 홈) + 산업 이름 드롭다운. 산업을 바꾸면 검색 화면 그대로 산업만 바뀐다 */}
+        <SearchHeader home={home} industries={industries} current={industry} keep={{ ...(scope ? { scope } : {}) }} />
         <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
           <KeywordInput industryId={industry.id} scope={scope} industries={chipData.industries} months={periodMonths()} />
         </main>
@@ -61,7 +63,12 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
   return (
     <MemberOnly next={resultHere}>
       <ScreenView type="search" industryId={industry.id} />
-      <TopBar back={{ href: home, label: industry.name }} />
+      <SearchHeader
+        home={home}
+        industries={industries}
+        current={industry}
+        keep={{ q, ...(scope ? { scope } : {}), ...(r.initialMonth ? { month: r.initialMonth } : {}) }}
+      />
       <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
         {r.initialMonth ? (
           /* 검색어·산업이 바뀌면 고른 달·펼침을 새로 시작한다 */
@@ -97,5 +104,27 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
         )}
       </main>
     </MemberOnly>
+  );
+}
+
+/** 07-A·07-C 헤더: 왼쪽 뒤로(산업 홈), 가운데 산업 드롭다운 */
+function SearchHeader({
+  home,
+  industries,
+  current,
+  keep,
+}: {
+  home: string;
+  industries: Industry[];
+  current: Industry;
+  keep: Record<string, string>;
+}) {
+  return (
+    <header className="app-header torn-top">
+      <Link href={home} aria-label="뒤로 가기" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
+        <ChevronLeft aria-hidden size={24} strokeWidth={2} />
+      </Link>
+      <IndustrySwitcher industries={industries.filter((i) => i.hasFlow)} current={current} withAll={false} target={{ path: "/search", keep }} />
+    </header>
   );
 }

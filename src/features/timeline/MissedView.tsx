@@ -91,7 +91,7 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
     <>
       {/* Figma 05·06 TITLE_Page: 뒤로(24) + 12 + '놓친 소식' 24 */}
       <header className="app-header torn-top">
-        <Link href={home} aria-label="뒤로: 산업 흐름" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
+        <Link href={home} aria-label="뒤로 가기" className="touch-48 flex shrink-0 items-center text-ink active:text-action-pressed">
           <ChevronLeft aria-hidden size={24} strokeWidth={2} />
         </Link>
         <h1 className={headerTitleSlotClass}>

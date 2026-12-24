@@ -115,7 +115,7 @@ export function FlowLoginHost() {
       className="sheet-slide mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-md bg-card p-0 text-ink backdrop:bg-scrim"
     >
       <div
-        className={`flex flex-col px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] ${next?.compact ? "gap-4" : "gap-16"}`}
+        className={`flex flex-col px-5 pt-12 pb-[calc(20px+env(safe-area-inset-bottom))] ${next?.compact ? "gap-4" : "gap-16"}`}
       >
         <div className="flex flex-col gap-3">
           {/* Figma LOGO: 제목 위 가운데 trendig 로고 (스플래시와 같은 그림 945×476) */}

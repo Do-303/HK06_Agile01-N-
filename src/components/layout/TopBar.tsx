@@ -23,7 +23,7 @@ export function TopBar({
     <header className="app-header torn-top">
       <div className="flex w-6 shrink-0 items-center">
         {back && (
-          <Link href={back.href} aria-label={`뒤로: ${back.label}`} className="touch-48 flex items-center text-ink active:text-action-pressed">
+          <Link href={back.href} aria-label="뒤로 가기" className="touch-48 flex items-center text-ink active:text-action-pressed">
             <ChevronLeft aria-hidden size={24} strokeWidth={2} />
           </Link>
         )}

@@ -301,8 +301,22 @@ function Home({ data }: { data: IndustryHomeData }) {
 /** 산업 드롭다운 첫 항목 '전체 산업' (서버의 ALL_INDUSTRIES 와 같은 id) */
 const ALL: Industry = { id: "all", name: "전체", hasFlow: true };
 
-/** 헤더 제목이 곧 산업 드롭다운: 제목 옆 ▾ 를 누르면 헤더 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다 */
-function IndustrySwitcher({ industries, current }: { industries: Industry[]; current: Industry }) {
+/**
+ * 헤더 제목이 곧 산업 드롭다운: 제목 옆 ▾ 를 누르면 헤더 바로 아래로 산업 목록이 펼쳐진다. 바깥을 누르거나 Esc 로 닫는다.
+ * 기본은 산업 홈(/timeline)으로 간다. target 을 주면 그 주소에 keep 값(검색어·달 등)을 그대로 두고 industry 만 바꿔 간다 (07-A·07-C 검색).
+ */
+export function IndustrySwitcher({
+  industries,
+  current,
+  withAll = true,
+  target,
+}: {
+  industries: Industry[];
+  current: Industry;
+  /** 목록 첫 항목 '전체 산업'을 둘지 */
+  withAll?: boolean;
+  target?: { path: string; keep: Record<string, string> };
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -364,7 +378,7 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
         aria-label="산업 바꾸기"
         className="absolute top-full right-5 left-5 z-20 mt-1 max-h-[calc(100dvh-160px)] overflow-y-auto rounded-md bg-card p-1 shadow-[0_6px_16px_#3155d91f]"
       >
-        {[ALL, ...industries].map((i) => {
+        {(withAll ? [ALL, ...industries] : industries).map((i) => {
           const active = i.id === current.id;
           return (
             <li key={i.id}>
@@ -381,7 +395,11 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
                     ...readPrefs(),
                     currentIndustry: i.id === ALL.id ? null : i.id,
                   });
-                  router.push(`/timeline?industry=${encodeURIComponent(i.id)}`);
+                  router.push(
+                    target
+                      ? `${target.path}?${new URLSearchParams({ ...target.keep, industry: i.id }).toString()}`
+                      : `/timeline?industry=${encodeURIComponent(i.id)}`,
+                  );
                 }}
                 className={cn(
                   "flex h-12 w-full items-center justify-between rounded-sm px-3 t-item focus-visible:-outline-offset-2! active:bg-surface disabled:font-normal disabled:text-ink-3",
