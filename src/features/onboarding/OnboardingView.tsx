@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, Search } from "lucide-react";
-import { SectionTitle } from "@/components/ui";
+import { TitleText } from "@/components/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { darkButtonClass, StickyActions } from "@/components/wf";
@@ -84,10 +84,10 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
         </div>
       </header>
       <main className="flex flex-1 flex-col px-5 pt-6">
-        {/* Figma 20 SLOT_Section: 소제목 → 32 → 검색창 → 16 → 산업 고르기 패널 */}
-        <section aria-labelledby="pick-title" className="flex flex-col gap-8">
+        {/* Figma 2199:30313 20: TITLE_Text(24, 마커 없음) → 28 → 검색창 → 16 → 산업 고르기 패널 */}
+        <section aria-labelledby="pick-title" className="flex flex-col gap-7">
           <div>
-            <SectionTitle id="pick-title">관심 산업을 골라주세요</SectionTitle>
+            <TitleText as="h2" id="pick-title">관심 산업을 골라주세요</TitleText>
             {guest && <p className="mt-3 t-body-sm text-ink-2">둘러보기 중에는 브라우저를 닫으면 선택이 사라져요.</p>}
           </div>
           <div className="flex flex-col gap-4">
