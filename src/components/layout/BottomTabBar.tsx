@@ -63,7 +63,7 @@ export function BottomTabBar() {
   return (
     <>
       {/* 고정된 탭 바(66px)와 그 위 찢긴 가장자리에 마지막 내용이 가리지 않게 자리를 비운다 */}
-      <div aria-hidden className="h-[calc(92px+env(safe-area-inset-bottom))] shrink-0" />
+      <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] shrink-0" />
       <nav
         aria-label="주요 메뉴"
         className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[393px] torn-bottom px-5 pb-[env(safe-area-inset-bottom)]"

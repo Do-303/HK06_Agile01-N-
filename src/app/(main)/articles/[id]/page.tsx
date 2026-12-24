@@ -134,7 +134,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
 
         {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히 44px, 하단 탭 바 찢긴 가장자리보다 위에 떠 있다.
             뒤 글이 비치지 않게 종이색 그라데이션을 깐다 */}
-        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-5 pb-8">
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-5 pb-8">
           {article.url ? (
             <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "md", "min-w-0 flex-1")}>
               원문 보기 <ArrowUpRight aria-hidden size={18} />
