@@ -159,8 +159,20 @@ export function setMemo(id: string, memo: string) {
   save({ ...lib, scraps: lib.scraps.map((s) => (s.id === id ? { ...s, memo: memo.slice(0, 1000) } : s)) });
 }
 
+/** 이 스크랩을 넣을 수 있는 폴더인가: 종류가 맞거나, 종류 없는 예전 폴더 중 비었거나 같은 종류 자료가 든 폴더 */
+export function folderAccepts(folder: Folder, kind: ScrapKind, scraps: Scrap[]): boolean {
+  const fk = folderKindOf(kind);
+  if (folder.kind) return folder.kind === fk;
+  const inside = scraps.filter((s) => s.folderId === folder.id);
+  return inside.every((s) => folderKindOf(s.kind) === fk);
+}
+
 export function moveScrap(id: string, folderId: string | null) {
   const lib = readLibrary();
+  const scrap = lib.scraps.find((s) => s.id === id);
+  const folder = folderId ? lib.folders.find((f) => f.id === folderId) : null;
+  // 기사는 기사 폴더에만, 사건·요약·단계는 흐름 폴더에만 넣는다
+  if (!scrap || (folderId && (!folder || !folderAccepts(folder, scrap.kind, lib.scraps.filter((s) => s.id !== id))))) return;
   save({ ...lib, scraps: lib.scraps.map((s) => (s.id === id ? { ...s, folderId } : s)) });
 }
 

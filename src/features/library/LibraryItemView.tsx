@@ -11,7 +11,7 @@ import { DarkButtonLink, Rule } from "@/components/wf";
 import { formatDate } from "@/lib/flow";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
-import { SCRAP_KIND_TEXT, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
+import { SCRAP_KIND_TEXT, folderAccepts, moveScrap, removeScrap, setMemo, useLibrary, type Folder, type Scrap } from "@/store/library";
 import { DEFAULT_FOLDER, type EventStates } from "./LibraryView";
 
 /**
@@ -40,7 +40,7 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
       </>
     );
   }
-  return <Item key={scrap.id} scrap={scrap} folders={library.folders} state={scrap.eventId ? eventStates[scrap.eventId] : undefined} />;
+  return <Item key={scrap.id} scrap={scrap} folders={library.folders.filter((f) => f.id === scrap.folderId || folderAccepts(f, scrap.kind, library.scraps.filter((s) => s.id !== scrap.id)))} state={scrap.eventId ? eventStates[scrap.eventId] : undefined} />;
 }
 
 function Header() {
@@ -64,7 +64,7 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
   const eventGone = scrap.eventId !== null && (state === undefined || state.status === "withdrawn");
   const sources = scrap.sources.map((n) => `[${n}]`).join("");
   const kind = SCRAP_KIND_TEXT[scrap.kind];
-  // 맨 위 갈래 줄 (Figma '자동차 / 12월 / 자율주행 셔틀 유료화'): 종류와 저장 당시 보조 정보
+  // 맨 위 갈래 줄 (Figma '모빌리티 / 12월 / 자율주행 셔틀 유료화'): 종류와 저장 당시 보조 정보
   const trail = [kind, ...(scrap.meta ?? "").split(" · ").filter(Boolean)].join(" / ");
   const notice = eventGone
     ? "저장한 사건이 흐름에서 내려갔어요. 저장한 내용은 그대로 남아 있어요."

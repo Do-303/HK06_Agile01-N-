@@ -46,12 +46,16 @@ export function ScrapButton({
   /** 방금 저장한 항목: 화면 위 토스트로 무엇을 저장했는지 보여 주고 취소할 수 있게 한다 */
   const [toast, setToast] = useState<{ id: string; title: string } | null>(null);
   const [picking, setPicking] = useState(false);
+  /** 폴더 고르기 창을 닫은 뒤 키보드 포커스를 이 버튼으로 돌려준다 */
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = () => requestAnimationFrame(() => buttonRef.current?.focus());
   const saved = library?.scraps.some((s) => s.key === content.key) ?? false;
   const kindText = SCRAP_KIND_TEXT[content.kind];
 
   /** 고른 폴더에 저장 (folderId null = 기본 보관함) 하고 토스트를 띄운다 */
   function saveTo(folderId: string | null) {
     setPicking(false);
+    restoreFocus();
     if (readLibrary().scraps.some((s) => s.key === content.key)) return;
     toggleScrap(content);
     const id = readLibrary().scraps.find((s) => s.key === content.key)?.id ?? null;
@@ -86,6 +90,7 @@ export function ScrapButton({
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         onClick={onClick}
         aria-pressed={saved}
@@ -109,7 +114,13 @@ export function ScrapButton({
           {message}
         </span>
       )}
-      {picking && <FolderPicker kind={folderKindOf(content.kind)} onSave={saveTo} onCancel={() => setPicking(false)} />}
+      {picking && (
+        <FolderPicker kind={folderKindOf(content.kind)} onSave={saveTo} onCancel={() => {
+            setPicking(false);
+            restoreFocus();
+          }}
+        />
+      )}
       {toast && (
         <SavedToast
           key={toast.id}
