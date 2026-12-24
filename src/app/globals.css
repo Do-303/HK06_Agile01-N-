@@ -381,7 +381,7 @@ body {
     position: absolute;
     inset: auto 0 env(safe-area-inset-bottom);
     z-index: -1;
-    height: 104px; /* 오너 요청(2026-12-25): 얇게 하되 탭 표식(아래 62~66px)과 겹치지 않게. 찢긴 가장자리가 아래에서 약 85~98px */
+    height: 92px; /* 오너 요청(2026-12-25): 얇게. 찢긴 가장자리가 아래에서 약 75px. 탭 바는 48px(표식 아래 52~56px)로 줄여 가장자리와 겹치지 않게 한다 */
     background: url("/wf/torn-bottom.png") 0 0 / 100% 100% no-repeat;
     opacity: 0.8;
     transform: rotate(180deg);
@@ -389,9 +389,9 @@ body {
   }
 }
 
-/* 바닥 고정 버튼 영역: 하단 탭 바(66px)와 그 위 찢긴 종이 가장자리(바닥에서 약 98px)보다 위에 붙는다 */
+/* 바닥 고정 버튼 영역: 하단 탭 바(66px)와 그 위 찢긴 종이 가장자리(바닥에서 약 75px)보다 위에 붙는다 */
 @utility above-tabbar {
-  bottom: calc(92px + env(safe-area-inset-bottom));
+  bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 /* 헤더 오른쪽 아이콘 버튼 (24px 아이콘, 누르는 영역 48px) */
