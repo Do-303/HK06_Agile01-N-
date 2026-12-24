@@ -243,7 +243,7 @@ export function LatestFirst() {
   return (
     <span className="flex shrink-0 items-center justify-end gap-2 t-label-sm text-link">
       최신순
-      <ChevronDown aria-hidden size={24} strokeWidth={2} />
+      <ChevronDown aria-hidden size={16} strokeWidth={2} />
     </span>
   );
 }

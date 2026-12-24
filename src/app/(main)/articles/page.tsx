@@ -77,13 +77,13 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
             aside={
               <span className="flex shrink-0 items-center gap-2 t-label-sm text-link">
                 최신순
-                <ChevronDown aria-hidden size={24} strokeWidth={2} />
+                <ChevronDown aria-hidden size={16} strokeWidth={2} />
               </span>
             }
           >
             최신 기사
           </TitleText>
-          <p className="t-body-sm text-ink-2">편집자 검토 전 기사예요. 월별 흐름은 검토 후 한 달에 한 번 정리해요.</p>
+          <p className="t-caption text-ink-2">편집자 검토 전 기사예요. 월별 흐름은 검토 후 한 달에 한 번 정리해요.</p>
         </div>
 
         {sections.map((s) => (

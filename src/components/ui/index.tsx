@@ -436,7 +436,7 @@ export function TitleText({
 }) {
   return (
     <div className={cn("flex w-full items-center justify-between gap-3", className)}>
-      <Tag id={id} className={cn("min-w-0 t-heading-sm", tone === "link" ? "text-link" : "text-ink")}>
+      <Tag id={id} className={cn("min-w-0 t-heading-md", tone === "link" ? "text-link" : "text-ink")}>
         {children}
       </Tag>
       {aside}
