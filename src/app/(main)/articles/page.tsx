@@ -75,7 +75,7 @@ async function Content({ searchParams }: Pick<PageProps<"/articles">, "searchPar
         <div className="flex flex-col gap-4">
           <TitleText
             aside={
-              <span className="flex shrink-0 items-center gap-2 t-label-sm text-link">
+              <span className="flex shrink-0 items-center gap-1 t-label-sm text-link">
                 최신순
                 <ChevronDown aria-hidden size={16} strokeWidth={2} />
               </span>

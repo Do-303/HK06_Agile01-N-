@@ -241,7 +241,7 @@ export interface KeywordFlowData {
 /** '최신순 ⌄' (Figma BTN_MonthlyFlow 모양, 코발트 12 + 24px chevron-down). 정렬은 최신순 고정이라 표시만 한다 */
 export function LatestFirst() {
   return (
-    <span className="flex shrink-0 items-center justify-end gap-2 t-label-sm text-link">
+    <span className="flex shrink-0 items-center justify-end gap-1 t-label-sm text-link">
       최신순
       <ChevronDown aria-hidden size={16} strokeWidth={2} />
     </span>

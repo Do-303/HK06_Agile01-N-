@@ -237,7 +237,7 @@ export function SectionTitle({
 }
 
 /** 소제목 오른쪽 코발트 액션 (레이블 + 24px 아이콘, 간격 8px). 예: '월별 흐름' */
-export const sectionActionClass = "touch-48 flex shrink-0 items-center gap-2 t-label-sm text-link active:text-link-pressed";
+export const sectionActionClass = "touch-48 flex shrink-0 items-center gap-1 t-label-sm text-link active:text-link-pressed";
 
 /**
  * 드롭다운 (v1.7: 353×52, 모서리 8, 좌우 16, 흰 배경 + 기본 그림자, 오른쪽 20px chevron-down).
@@ -445,4 +445,4 @@ export function TitleText({
 }
 
 /** BTN_MonthlyFlow (747:2253): 코발트 label/small 12/500 글자 + 24px 아이콘(기본 chevron-right), 간격 8. 링크·버튼 겉모습 */
-export const flowLinkClass = "touch-48 flex shrink-0 items-center justify-end gap-2 t-label-sm text-link active:text-link-pressed";
+export const flowLinkClass = "touch-48 flex shrink-0 items-center justify-end gap-1 t-label-sm text-link active:text-link-pressed";

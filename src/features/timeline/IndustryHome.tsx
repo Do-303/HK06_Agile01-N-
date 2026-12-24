@@ -160,7 +160,7 @@ function Home({ data }: { data: IndustryHomeData }) {
   // 주소로 다른 달이 열렸거나(사건 상세 '뒤로'·달 모아보기 '뒤로' 등) 달을 고른 뒤에는 목록을 보여 준다 (텅 빈 화면 방지)
   const hideList = firstVisit === true && isLatest && !picked;
   const sortLabel = (
-    <span className="flex shrink-0 items-center gap-2 t-label-sm text-link">
+    <span className="flex shrink-0 items-center gap-1 t-label-sm text-link">
       최신순
       <ChevronDown aria-hidden size={16} strokeWidth={2} />
     </span>
