@@ -187,15 +187,15 @@ function Home({ data }: { data: IndustryHomeData }) {
         {firstVisit !== true && data.news.length > 0 && (
           <div className="relative">
             <NewsAlert industryId={industry.id} items={data.news} />
-            {/* Figma 04: 최신 달에는 요약 패널 왼쪽 위에서 손 흔드는 두더지 */}
+            {/* Figma 04: 최신 달에는 요약 패널 왼쪽 위에서 손 흔드는 두더지. 위 프레임과 겹치지 않게 31×32, 패널에 반쯤 걸침 (오너 시안 2026-12-25) */}
             {isLatest && (
               <Image
                 src="/figma/B/mole-hello.webp"
                 alt=""
                 aria-hidden
-                width={52}
-                height={54}
-                className="pointer-events-none absolute -top-[37px] left-1.5 select-none"
+                width={31}
+                height={32}
+                className="pointer-events-none absolute -top-[17px] left-1.5 select-none"
               />
             )}
           </div>
