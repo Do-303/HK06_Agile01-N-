@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { SectionTitle } from "@/components/ui";
-import { X } from "lucide-react";
+import { SectionTitle, Tag } from "@/components/ui";
+import { Check, X } from "lucide-react";
 
 /**
  * 사건 상세 탭 2개 (Figma 10 2063:7389 · 11 2063:8081, TAB 825:7113): 타임라인 / n월 기사만 보기.
@@ -398,16 +398,21 @@ export function EventTimeline({ steps, aside }: { steps: TimelineStepView[]; asi
           {steps.map((s, i) => (
             <li key={i} className="flex gap-4">
               <span aria-hidden className="flex w-[18px] shrink-0 flex-col items-center gap-1 self-stretch pl-1.5">
-                <span className="aspect-square w-full shrink-0 rounded-sm bg-inverse" />
+                {/* Figma 10 TIMELINE_Line: '현재' 단계는 차콜 네모 대신 노란 체크 */}
+                {s.current ? (
+                  <Check size={20} strokeWidth={3.5} className="-mx-0.5 -mt-1 shrink-0 text-highlight [filter:drop-shadow(0_1px_0_#292d32)_drop-shadow(0_-1px_0_#292d32)]" />
+                ) : (
+                  <span className="aspect-square w-full shrink-0 rounded-sm bg-inverse" />
+                )}
                 <span className="w-[2px] flex-1 rounded-full bg-inverse" />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-md bg-paper p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="flex items-center gap-2 text-ink">
-                    {/* '현재' 단계는 단계 이름과 날짜를 노란 형광펜으로 (v1.15 highlight, 오너 요청 2026-12-24) */}
-                    <span className={cn("t-label-sm", s.current && "bg-[linear-gradient(transparent_45%,var(--color-highlight)_45%)] px-0.5")}>{s.label}</span>
+                    {/* Figma 10 TAG: 단계 이름은 흰 태그, '현재' 단계만 노란 태그(Highlight). 날짜는 그대로 (오너 요청 2026-12-25) */}
+                    <Tag tone={s.current ? "highlight" : "default"}>{s.label}</Tag>
                     <span className="sr-only">, </span>
-                    <span className={cn("t-meta", s.current && "bg-[linear-gradient(transparent_45%,var(--color-highlight)_45%)] px-0.5")}>{s.date}</span>
+                    <span className="t-meta">{s.date}</span>
                   </p>
                   <Link href={s.href} className="touch-48 shrink-0 t-label-sm text-link active:text-link-pressed">
                     뉴스 {s.articleCount}
