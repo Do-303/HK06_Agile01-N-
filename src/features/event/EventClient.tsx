@@ -54,7 +54,7 @@ export function EventTabs({
         role="tablist"
         onKeyDown={onKeyDown}
         aria-label="사건 보기 방식"
-        className="sticky top-[112px] z-10 flex justify-center gap-[30px] bg-paper px-8"
+        className="flex justify-center gap-[30px] px-8"
       >
         {tabs.map((t) => {
           const on = tab === t.id;
