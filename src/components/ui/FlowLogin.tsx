@@ -14,13 +14,16 @@ interface LoginRequest {
   /** 로그인 후 갈 주소. onLogin 이 있으면 이동하지 않고 지금 화면에 머문다 */
   next: string;
   title: string;
+  /** 화면에는 보이지 않고 스크린 리더가 읽는 보조 설명 (Figma 02·18-A 시트에는 설명 줄이 없다) */
   description: string;
   onLogin?: () => void;
+  /** Figma 18-A: 설명과 버튼 사이 16 (02 는 64) */
+  compact?: boolean;
 }
 
 /** 로그인하지 않은 사용자가 산업 흐름으로 가려 할 때 02 로그인 안내를 연다. next: 로그인 후 갈 주소 */
 export function openFlowLogin(next = "/timeline") {
-  openLogin({ next, title: "월별 뉴스와 흐름을 보려면 로그인하세요", description: "로그인 후 선택한 산업으로 이어져요." });
+  openLogin({ next, title: "산업 흐름을 보려면 로그인하세요", description: "로그인 후 선택한 산업으로 이어져요." });
 }
 
 /** 18-A 비로그인 스크랩: 로그인하면 이 화면에 머문 채 바로 저장한다(onSave) */
@@ -30,6 +33,7 @@ export function openScrapLogin(onSave: () => void) {
     title: "이 기사를 저장하려면 로그인하세요",
     description: "로그인하면 이 기사가 바로 저장돼요.",
     onLogin: onSave,
+    compact: true,
   });
 }
 
@@ -43,7 +47,8 @@ export function afterLoginPath(next: string) {
 }
 
 /**
- * 02 로그인 안내 (와이어프레임 v2). 화면 위에 회색 막(38%)과 가운데 흰 카드(반경 18).
+ * 02 로그인 안내 · 18-A 비로그인 스크랩 (Figma 2063:6293 · 2063:10502 SHEET_Bottom).
+ * 화면 위에 차콜 38% 딤, 아래에서 올라오는 흰 시트(위 모서리 8, 안쪽 20). 로고 + 제목(heading/small 20) → 버튼 4개(간격 12).
  * 버튼은 목업: 누르면 로그인한 것으로 본다. '취소하고 계속 읽기'는 보던 화면(01)에 머문다.
  * 레이아웃에 하나만 둔다.
  */
@@ -100,30 +105,34 @@ export function FlowLoginHost() {
         if (e.target === ref.current) setNext(null);
       }}
       aria-labelledby="flow-login-title"
-      className="sheet-slide mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-xl bg-card p-0 text-ink backdrop:bg-scrim"
+      aria-describedby="flow-login-desc"
+      className="sheet-slide mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-md bg-card p-0 text-ink backdrop:bg-scrim"
     >
-      {/* v1.15 하단 시트: 흰 표면, 좌우 20·상하 24, 설명 슬롯과 버튼 슬롯 */}
-      <div className="flex flex-col px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))]">
-        {/* Figma 02 로그인 안내: 제목 위 가운데 trendig 로고 (스플래시와 같은 그림 945×476) */}
-        <Image src="/splash-logo.webp" alt="trendig" width={200} height={101} priority className="mb-6 self-center" />
-        <h2 id="flow-login-title" className="t-lead">
-          {next?.title}
-        </h2>
-        <p className="mt-3 t-body-sm text-ink-2">{next?.description}</p>
-        <div className="mt-8 flex flex-col gap-3">
-          <LoginButton onClick={() => login("kakao")}>
-            카카오로 시작하기
-          </LoginButton>
+      <div
+        className={`flex flex-col px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] ${next?.compact ? "gap-4" : "gap-16"}`}
+      >
+        <div className="flex flex-col gap-3">
+          {/* Figma LOGO: 제목 위 가운데 trendig 로고 (스플래시와 같은 그림 945×476) */}
+          <Image src="/splash-logo.webp" alt="trendig" width={210} height={106} priority className="self-center" />
+          <h2 id="flow-login-title" className="t-heading-sm text-ink">
+            {next?.title}
+          </h2>
+          <p id="flow-login-desc" className="sr-only">
+            {next?.description}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <LoginButton onClick={() => login("kakao")}>카카오로 시작하기</LoginButton>
           <LoginButton onClick={() => login("google")}>Google로 시작하기</LoginButton>
           <LoginButton onClick={() => login("email")}>이메일로 시작하기</LoginButton>
+          <button
+            type="button"
+            onClick={() => setNext(null)}
+            className="flex h-[52px] w-full items-center justify-center rounded-md px-4 t-label-lg text-ink-3 active:text-ink"
+          >
+            취소하고 계속 읽기
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setNext(null)}
-          className="touch-48 mt-4 self-center t-label-md text-ink-3 active:text-ink"
-        >
-          취소하고 계속 읽기
-        </button>
       </div>
     </dialog>
   );
@@ -135,7 +144,7 @@ function LoginButton({ onClick, children }: { onClick: () => void; children: str
     <button
       type="button"
       onClick={onClick}
-      className="h-[52px] w-full rounded-md border-[1.5px] border-ink bg-card px-4 t-label-lg text-ink active:bg-action active:text-white"
+      className="h-[52px] w-full rounded-md border-2 border-ink bg-card px-4 t-label-lg text-ink active:bg-action active:text-white"
     >
       {children}
     </button>

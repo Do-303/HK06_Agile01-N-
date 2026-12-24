@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import { SectionTitle } from "@/components/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,10 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import type { Industry } from "@/types/domain";
 import { Mole } from "@/components/ui/Mole";
 
-/** 20 관심 산업 설정 (이동준 MVP): 산업 검색, 여러 개 선택(2열 칩), 선택한 산업 목록. 저장하면 관심 산업 홈(08) */
+/** 산업 고르기 한 쪽에 보이는 칩 수 (Figma PICKER_Industry 3×3) */
+const PAGE_SIZE = 9;
+
+/** 20 관심 산업 설정 (Figma 2063:9673): 산업 검색, 3열 칩 여러 개 선택(9개씩 쪽 나눔). 저장하면 관심 산업 홈(08) */
 export function OnboardingView({ industries }: { industries: Industry[] }) {
   const session = useSession();
   // 저장소 값을 읽을 수 있게 된 뒤(하이드레이션 후)에 폼을 그린다
@@ -29,6 +32,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
     readPrefs().subscriptions.filter((s) => industries.some((i) => i.id === s.industryId)),
   );
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
 
   const q = query.trim();
   const shown = q ? industries.filter((i) => i.name.includes(q)) : industries;
@@ -56,102 +60,113 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
     router.push(afterOnboardingHref(window.location.search, withFlow, current && withFlow.includes(current) ? current : null));
   }
 
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const pageIndex = Math.min(page, pageCount - 1);
+  const pageItems = shown.slice(pageIndex * PAGE_SIZE, pageIndex * PAGE_SIZE + PAGE_SIZE);
+
   return (
     <>
       <header className="app-header torn-top">
-        <h1 className="t-screen">관심 산업 설정</h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Figma BTN_Back: 이전 화면으로 (바로 열었으면 내 설정으로) */}
+          <button
+            type="button"
+            aria-label="뒤로 가기"
+            onClick={() => (window.history.length > 1 ? router.back() : router.push("/my"))}
+            className="touch-48 flex size-6 shrink-0 items-center justify-center text-ink active:text-action-pressed"
+          >
+            <ChevronLeft aria-hidden size={24} strokeWidth={2} />
+          </button>
+          <h1 className="min-w-0 t-screen">관심 산업 설정</h1>
+        </div>
       </header>
       <main className="flex flex-1 flex-col px-5 pt-6">
-        <SectionTitle as="h2">관심 산업을 골라주세요</SectionTitle>
-        <p className="mt-3 t-body-sm text-ink-2">
-          {guest ? "둘러보기 중에는 브라우저를 닫으면 선택이 사라져요." : "여러 개를 고를 수 있어요."}
-        </p>
-        <form
-          role="search"
-          onSubmit={(e) => e.preventDefault()}
-          className="mt-6 flex h-[52px] items-center gap-3 paper-well px-4"
-        >
-          <label htmlFor="industry-q" className="sr-only">
-            산업 검색
-          </label>
-          <input
-            id="industry-q"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="검색하기"
-            className="h-full min-w-0 flex-1 bg-transparent t-body-md outline-none focus-visible:outline-none placeholder:text-ink-2"
-          />
-          <button type="submit" aria-label="검색" className="touch-48 shrink-0 text-ink">
-            <Search aria-hidden size={24} strokeWidth={2} />
-          </button>
-        </form>
+        {/* Figma 20 SLOT_Section: 소제목 → 32 → 검색창 → 16 → 산업 고르기 패널 */}
+        <section aria-labelledby="pick-title" className="flex flex-col gap-8">
+          <div>
+            <SectionTitle id="pick-title">관심 산업을 골라주세요</SectionTitle>
+            {guest && <p className="mt-3 t-body-sm text-ink-2">둘러보기 중에는 브라우저를 닫으면 선택이 사라져요.</p>}
+          </div>
+          <div className="flex flex-col gap-4">
+            <form
+              role="search"
+              onSubmit={(e) => e.preventDefault()}
+              className="flex h-[52px] items-center gap-3 paper-well px-4"
+            >
+              <label htmlFor="industry-q" className="sr-only">
+                산업 검색
+              </label>
+              <input
+                id="industry-q"
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="검색하기"
+                className="h-full min-w-0 flex-1 bg-transparent t-label-lg outline-none focus-visible:outline-none placeholder:text-ink-3"
+              />
+              <button type="submit" aria-label="검색" className="touch-48 shrink-0 text-ink">
+                <Search aria-hidden size={24} strokeWidth={2} />
+              </button>
+            </form>
 
-
-        {shown.length === 0 ? (
-          <p className="mt-3 rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">‘{q}’에 맞는 산업이 없어요.</p>
-        ) : (
-          // v1.15 관심 산업 선택 그리드: 흰 패널(좌우·위 12, 아래 16) 안에 3열 칩, 칩 사이 12
-          <ul className="mt-3 grid grid-cols-3 gap-3 rounded-md bg-card px-3 pt-3 pb-4 shadow-default" aria-label="산업">
-            {shown.map((i) => {
-              const on = selected(i.id);
-              return (
-                <li key={i.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(i.id)}
-                    className={cn(
-                      "touch-48 flex min-h-[46px] w-full flex-col items-center justify-center rounded-sm px-1 py-1",
-                      on ? "bg-inverse t-label-md text-paper active:bg-action-pressed" : "bg-paper t-body-sm text-ink active:bg-surface",
-                    )}
-                  >
-                    <span>
-                      {on && <span aria-hidden>✓&nbsp;</span>}
-                      {i.name}
-                    </span>
-                    {!i.hasFlow && <span className={cn("t-meta font-normal", on ? "text-paper" : "text-ink-2")}>준비 중</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {/* Figma 20: 산업 칸 아래 오른쪽에서 전구 든 두더지 */}
+            {shown.length === 0 ? (
+              <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">‘{q}’에 맞는 산업이 없어요.</p>
+            ) : (
+              // PICKER_Industry (476:964): 흰 패널(좌우·위 12, 아래 16), 3열 칩(사이 12), 아래 24 에 쪽 표시
+              <div className="flex flex-col items-center gap-6 rounded-md bg-card px-3 pt-3 pb-4 shadow-default">
+                <ul className="grid w-full grid-cols-3 gap-3" aria-label="산업">
+                  {pageItems.map((i) => {
+                    const on = selected(i.id);
+                    return (
+                      <li key={i.id}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggle(i.id)}
+                          className={cn(
+                            "touch-48 flex h-[46px] w-full flex-col items-center justify-center rounded-sm px-1",
+                            on ? "bg-inverse t-label-md text-paper active:bg-action-pressed" : "bg-paper t-body-sm text-ink active:bg-surface",
+                          )}
+                        >
+                          <span className="leading-[20px]">
+                            {on && <span aria-hidden>✓&nbsp;</span>}
+                            {i.name}
+                          </span>
+                          {!i.hasFlow && (
+                            <span className={cn("t-meta leading-[14px] font-normal", on ? "text-paper" : "text-ink-2")}>준비 중</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {/* PAGINATION: 지금 쪽은 24×4 막대, 나머지는 4px 점 */}
+                <div className="flex items-center gap-2" role="group" aria-label="산업 쪽">
+                  {Array.from({ length: pageCount }, (_, n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-label={`${n + 1}쪽`}
+                      aria-current={n === pageIndex}
+                      disabled={pageCount === 1}
+                      onClick={() => setPage(n)}
+                      className="touch-48 flex h-1 items-center justify-center"
+                    >
+                      <span aria-hidden className={cn("block h-1 rounded-full bg-ink", n === pageIndex ? "w-6" : "w-1")} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+        {/* Figma 20: 산업 칸 아래 오른쪽에서 전구 든 두더지 (111px, 패널 아래 끝에 20px 걸친다) */}
         <div className="relative z-[1] -mt-5 flex justify-end">
           <Mole pose="idea" height={111} />
         </div>
-
-        <section aria-labelledby="picked-title" className="mt-12">
-          <SectionTitle id="picked-title" marker={false}>
-            선택한 산업
-          </SectionTitle>
-          {subs.length === 0 ? (
-            <p className="mt-6 border-b border-line pb-4 t-text text-ink-2">아직 고른 산업이 없어요.</p>
-          ) : (
-            <ul className="mt-6">
-              {subs.map((sub) => {
-                const name = industries.find((i) => i.id === sub.industryId)?.name ?? sub.industryId;
-                return (
-                  <li key={sub.industryId} className="flex items-center justify-between border-b border-line pb-[19px] [&+li]:pt-4">
-                    <span className="t-label-lg">
-                      <span aria-hidden>✓&nbsp;</span>
-                      {name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => toggle(sub.industryId)}
-                      aria-label={`${name} 선택 해제`}
-                      className="touch-48 t-label-sm text-link active:text-link-pressed"
-                    >
-                      선택 해제
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
 
         <StickyActions>
           <button type="button" onClick={save} disabled={subs.length === 0} className={cn(darkButtonClass, "disabled:opacity-40")}>

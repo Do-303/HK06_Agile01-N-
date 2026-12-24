@@ -3,11 +3,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { TopBar, headerAsideClass } from "@/components/layout/TopBar";
+import { TopBar } from "@/components/layout/TopBar";
 import { Mole } from "@/components/ui/Mole";
-import { DarkButtonLink, SearchIconLink } from "@/components/wf";
 import { SectionTitle, sectionActionClass } from "@/components/ui";
-import { ChevronDown } from "lucide-react";
+import { CalendarSearch, ChevronDown } from "lucide-react";
 import { ScreenView } from "@/components/analytics/Analytics";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { PERIOD_END, PERIOD_START } from "@/lib/flow";
@@ -58,50 +57,53 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
         back={{ href: home, label: `${n}월 기사 모아보기` }}
         deco={<Mole pose="camera" height={51} className="absolute top-[14px] left-[220px]" />}
         right={
-          <>
-            <span className={headerAsideClass}>{month.slice(0, 4)}년</span>
-            <SearchIconLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />
-          </>
+          /* Figma 17: 오른쪽 calendar-search 아이콘 = 다른 달 선택하기 (홈의 같은 달 선택 위치로) */
+          <Link href={home} aria-label="다른 달 선택하기" className="touch-48 flex size-6 items-center justify-center text-ink active:text-action-pressed">
+            <CalendarSearch aria-hidden size={24} strokeWidth={2} />
+          </Link>
         }
       />
-      <main className="flex flex-1 flex-col px-5 pt-6">
-        <SectionTitle
-          as="h1"
-          aside={
-            <Link href={sortHref} replace scroll={false} className={sectionActionClass}>
-              {oldFirst ? "오래된순" : "최신순"}
-              <ChevronDown aria-hidden size={16} />
-            <span className="sr-only">, 누르면 {oldFirst ? "최신순" : "오래된순"}으로 바꿔요</span>
-            </Link>
-          }
-        >
-          {industry.name} 산업 기사 {articles.length}건
-        </SectionTitle>
-        {newsCount === 0 && <p className="mt-4 t-body-sm text-ink-2">이달에 선정된 주요 뉴스는 없어요.</p>}
-        {articles.length === 0 ? (
-          <p className="mt-8 rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">{n}월에 발행된 기사가 없어요.</p>
-        ) : (
-          <ul className="mt-8 flex flex-col gap-3">
-            {articles.map((a) => (
-              <li key={a.id}>
-                <Link
-                  href={`/articles/${a.id}?from=${encodeURIComponent(here)}`}
-                  className="flex flex-col gap-2 p-4 paper-card"
-                >
-                  <span className="t-heading-xs">{a.title}</span>
-                  <span className="self-end t-meta text-ink-3">
-                    {a.publisher} · {shortDate(a.publishedAt)}
-                  </span>
-                </Link>
-              </li>
-            ))}
+      {/* Figma 17: SLOT_Section (제목 26 · 32 · 카드 간격 16) */}
+      <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
+        <section aria-labelledby="month-articles-title" className="flex flex-col gap-8">
+          <SectionTitle
+            as="h1"
+            id="month-articles-title"
+            aside={
+              <Link href={sortHref} replace scroll={false} className={sectionActionClass}>
+                {oldFirst ? "오래된순" : "최신순"}
+                <ChevronDown aria-hidden size={24} strokeWidth={2} />
+                <span className="sr-only">, 누르면 {oldFirst ? "최신순" : "오래된순"}으로 바꿔요</span>
+              </Link>
+            }
+          >
+            {month.slice(0, 4)}년 {industry.name} 산업기사 {articles.length}
+          </SectionTitle>
+          <ul className="flex flex-col gap-4">
+            {newsCount === 0 && (
+              <li className="bg-card p-4 t-heading-xs text-ink shadow-default">이달에 선정된 주요 뉴스는 없어요.</li>
+            )}
+            {articles.length === 0 ? (
+              <li className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">{n}월에 발행된 기사가 없어요.</li>
+            ) : (
+              articles.map((a) => (
+                <li key={a.id}>
+                  {/* Figma NEWS_Card: 흰 바탕·안쪽 16·간격 12, 제목 18, 오른쪽 '매체 · 날짜' 12 보조색 */}
+                  <Link
+                    href={`/articles/${a.id}?from=${encodeURIComponent(here)}`}
+                    className="flex flex-col gap-3 bg-card p-4 shadow-default active:bg-surface"
+                  >
+                    <span className="t-heading-xs text-ink">{a.title}</span>
+                    <span className="self-end t-meta text-ink-2">
+                      {a.publisher} · {shortDate(a.publishedAt)}
+                    </span>
+                  </Link>
+                </li>
+              ))
+            )}
           </ul>
-        )}
-        <div aria-hidden className="h-[100px]" />
+        </section>
       </main>
-      <div className="fixed inset-x-0 above-tabbar z-20 mx-auto w-full max-w-[393px] bg-paper px-5 pt-2 pb-5">
-        <DarkButtonLink href={home}>다른 달 선택하기</DarkButtonLink>
-      </div>
     </MemberOnly>
   );
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
-import { DarkButtonLink, KeywordSearchLink, grayButtonClass } from "@/components/wf";
-import { SectionTitle, sectionActionClass } from "@/components/ui";
+import { KeywordSearchLink, grayButtonClass } from "@/components/wf";
+import { ButtonLink, NewsSummaryCard, SectionTitle, TitleText, sectionActionClass } from "@/components/ui";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { track } from "@/lib/analytics";
 import { newsLink } from "@/features/timeline/newsLink";
@@ -49,8 +51,16 @@ export function IndustryHome({ data }: { data: IndustryHomeData }) {
   const prefs = usePrefs();
   const router = useRouter();
   // 로그인하고 돌아와도 주소로 열었던 달과 펼친 상태를 유지한다
-  const fromUrl = { month: data.monthFromUrl ? data.initialMonth : null, more: data.initialExpanded };
-  const member = useMemberOnly(homeHref({ industry: data.industryFromUrl ? data.industry.id : null, ...fromUrl }));
+  const fromUrl = {
+    month: data.monthFromUrl ? data.initialMonth : null,
+    more: data.initialExpanded,
+  };
+  const member = useMemberOnly(
+    homeHref({
+      industry: data.industryFromUrl ? data.industry.id : null,
+      ...fromUrl,
+    }),
+  );
 
   // 주소에 산업이 없으면 마지막으로 보던 관심 산업으로 연다 (흐름이 있는 산업만)
   // 보던 산업이 없거나 목록에서 빠졌으면 관심 산업 중 첫 번째로
@@ -78,12 +88,19 @@ function Home({ data }: { data: IndustryHomeData }) {
     if (!expanded || !scrollOnOpen.current) return;
     scrollOnOpen.current = false;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    pivotRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    pivotRef.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
   }, [expanded]);
+  // 08 첫 방문: 지난 방문 기록이 없으면(since === null) 놓친 소식 대신 '다음 방문부터 표시' 안내.
+  // undefined = 기기 저장소를 아직 안 읽음. 그동안은 놓친 소식을 그대로 그려 돌아올 때 스크롤 위치가 밀리지 않게 한다
+  const [firstVisit, setFirstVisit] = useState<boolean | undefined>(undefined);
   // 방문 기록은 계속 남긴다 (놓친 소식 전체 화면이 지난 방문일을 쓴다)
   useEffect(() => {
-    const { next } = visitHome(readVisit(industry.id), localToday());
+    const { since, next } = visitHome(readVisit(industry.id), localToday());
     saveVisit(industry.id, next);
+    setFirstVisit(since === null); // eslint-disable-line react-hooks/set-state-in-effect -- 기기 저장소는 하이드레이션 뒤에만 읽을 수 있다
   }, [industry.id]);
 
   function selectMonth(m: string) {
@@ -128,22 +145,57 @@ function Home({ data }: { data: IndustryHomeData }) {
   // 기사·사건을 보고 돌아올 주소 (15 '복귀 시 월과 위치 유지')
   const here = `/timeline?${new URLSearchParams({ industry: industry.id, month, ...(expanded ? { more: "1" } : {}) }).toString()}`;
 
+  const isLatest = month === latestMonth;
+  // 13~16: 최신 달이 아니거나 뉴스가 없는 달은 구분선 + 'N건의 뉴스가 발견되었어요' 제목을 둔다 (04 최신 달은 카드만)
+  const countTitle = !isLatest || events.length === 0;
+  const sortLabel = (
+    <span className="flex shrink-0 items-center gap-2 t-label-sm text-link">
+      최신순
+      <ChevronDown aria-hidden size={24} strokeWidth={2} />
+    </span>
+  );
+
   return (
     <>
       <header className="app-header torn-top">
         <IndustrySwitcher industries={data.industries} current={industry} />
       </header>
-      {/* v1.15 03 관심 산업 홈: 제목 드롭다운 → 놓친 소식 → 월별 주요 뉴스. 구역 사이 80px */}
-      <main className="flex flex-1 flex-col px-5 pt-6">
+      {/* Figma 04·13~16 관심 산업 홈: 놓친 뉴스 요약 → 월별 주요 뉴스. 내용물 슬롯 위 24, 구역 사이 64 */}
+      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
         <ScrollRestorer />
-        <NewsAlert industryId={industry.id} items={data.news} />
+        {firstVisit === true && (
+          // Figma 08 첫 방문 홈: '놓친 소식 표시' 소제목 + NEWS_Card(흰 바탕·그림자, 안쪽 16, 간격 8) 안내
+          <section aria-labelledby="first-visit-title" className="flex flex-col gap-8">
+            <SectionTitle id="first-visit-title">놓친 소식 표시</SectionTitle>
+            <div className="flex flex-col gap-2 bg-card p-4 shadow-default">
+              <p className="t-heading-xs text-ink">다음 방문부터 놓친 소식이 여기에 표시돼요.</p>
+              <p className="self-end t-caption text-ink-2">{latestMonth.slice(0, 4)}년</p>
+            </div>
+          </section>
+        )}
+        {firstVisit !== true && data.news.length > 0 && (
+          <div className="relative">
+            <NewsAlert industryId={industry.id} items={data.news} />
+            {/* Figma 04: 최신 달에는 요약 패널 왼쪽 위에서 손 흔드는 두더지 */}
+            {isLatest && (
+              <Image
+                src="/figma/B/mole-hello.webp"
+                alt=""
+                aria-hidden
+                width={52}
+                height={54}
+                className="pointer-events-none absolute -top-[37px] left-1.5 select-none"
+              />
+            )}
+          </div>
+        )}
 
-        <section aria-labelledby="monthly-title" className="mt-20">
+        <section aria-labelledby="monthly-title" className="flex flex-col gap-8">
           <SectionTitle
             id="monthly-title"
             aside={
-              month === latestMonth ? (
-                <span className="t-label-sm text-ink-2">{year}년</span>
+              isLatest ? (
+                sortLabel
               ) : (
                 <button type="button" onClick={() => selectMonth(latestMonth)} className={sectionActionClass}>
                   최신 달로
@@ -153,69 +205,76 @@ function Home({ data }: { data: IndustryHomeData }) {
           >
             월별 주요 뉴스
           </SectionTitle>
-          <div className="relative mt-8">
-            <YearStrip current={latestMonth.slice(0, 4)} />
-            {/* Figma 13: 연도 칸 위에 발을 딛고 선 두더지 (뉴스가 2건 이상인 달). 그림 아래 12px 은 빈 여백 */}
-            {events.length > 1 && <Mole pose="peek" height={60} className="absolute -top-[48px] right-12" />}
-          </div>
-          <div className="mt-4">
+
+          <div className="flex flex-col gap-4">
+            <div className="relative">
+              <YearStrip current={latestMonth.slice(0, 4)} />
+              {/* Figma 13: 최신 달이 아닌 달에는 연도 칸 위에 발을 딛고 선 두더지 (뉴스가 2건 이상인 달) */}
+              {!isLatest && events.length > 1 && <Mole pose="peek" height={60} className="absolute -top-[31px] right-12" />}
+            </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
-          </div>
-          <div className="mt-4">
-            <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />
+            <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
           </div>
 
-          <SectionTitle as="h3" className="mt-12" aside={<span className="t-label-sm text-ink-2">최신순</span>}>
-            {n}월 주요 뉴스 {events.length}건
-          </SectionTitle>
-          {events.length === 0 ? (
-            <div className="mt-8 flex flex-col items-center gap-6 rounded-md bg-card p-4 shadow-default">
-              <p className="pt-2 t-heading-section">{n}월에 선정된 주요 뉴스가 없어요.</p>
-              <DarkButtonLink href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
-                {n}월 기사 모아보기
-              </DarkButtonLink>
-            </div>
-          ) : (
-            <ol
-              id="monthly-news"
-              className="mt-8 flex flex-col gap-3"
-              onClickCapture={() => saveFlowPosition({ ...readFlowPosition(), path: here, scrollY: window.scrollY })}
-            >
-              {shown.map((e, i) => (
-                <li
-                  key={e.id}
-                  ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined}
-                  className="scroll-mt-[124px]"
-                >
-                  {/* 뉴스 카드 - 사실,원인,전망요약 '화이트' (v1.15 §10): 날짜, 제목 18/700, 12px 보조 설명 */}
-                  <TrackedLink {...newsLink(e, here, i, year)} className="flex flex-col gap-2 rounded-md bg-card p-3 shadow-default active:bg-surface">
-                    <span className="t-caption text-ink-2">{shortDate(e.date)}</span>
-                    <span className="t-heading-xs">{e.title}</span>
-                    {e.summary && <span className="line-clamp-1 t-caption">{e.summary}</span>}
-                  </TrackedLink>
-                </li>
-              ))}
-            </ol>
-          )}
-          {hidden > 0 && (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls="monthly-news"
-              onClick={toggleMore}
-              className={cn(grayButtonClass, "mt-4")}
-            >
-              {expanded ? "접기" : `더보기 (${hidden}건)`}
-            </button>
-          )}
-          {/* Figma 15: 뉴스가 1건 이하인 달에는 목록 끝 오른쪽에서 갸웃하는 두더지 */}
-          {events.length <= 1 && (
-            <div className="relative z-[1] -mt-6 flex justify-end">
-              <Mole pose="question" height={90} />
-            </div>
+          {/* Figma 08 첫 방문 홈은 검색창에서 끝난다 (오너 결정 2026-12-24: 전부 Figma 대로) → 첫 방문엔 월별 카드 목록을 숨긴다 */}
+          {firstVisit !== true && (
+          <div className="flex flex-col gap-4">
+            {countTitle && (
+              <>
+                <hr className="border-0 border-t border-line" />
+                <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
+                  {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
+                </TitleText>
+              </>
+            )}
+            {!countTitle && (
+              <h3 className="sr-only">
+                {n}월 주요 뉴스 {events.length}건
+              </h3>
+            )}
+            {events.length > 0 && (
+              <ol
+                id="monthly-news"
+                className="flex flex-col gap-4"
+                onClickCapture={() =>
+                  saveFlowPosition({
+                    ...readFlowPosition(),
+                    path: here,
+                    scrollY: window.scrollY,
+                  })
+                }
+              >
+                {shown.map((e, i) => (
+                  <li key={e.id} ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined} className="scroll-mt-[124px]">
+                    {/* NEWS_SummaryCard 화이트 (1478:15179): '주요 뉴스' 태그 + 날짜, 제목 18/700, 12px 설명 */}
+                    <TrackedLink {...newsLink(e, here, i, year)} className="block rounded-md active:[&>div]:bg-surface">
+                      <NewsSummaryCard
+                        tag="주요 뉴스"
+                        meta={shortDate(e.date)}
+                        title={e.title}
+                        titleAs="span"
+                        description={e.summary ? <span className="t-caption">{e.summary}</span> : undefined}
+                      />
+                    </TrackedLink>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {hidden > 0 && (
+              <button type="button" aria-expanded={expanded} aria-controls="monthly-news" onClick={toggleMore} className={grayButtonClass}>
+                {expanded ? "접기" : `더보기 (${hidden}건)`}
+              </button>
+            )}
+          </div>
           )}
         </section>
-        <div className="h-6" />
+
+        {/* Figma 16: 뉴스가 없는 달은 구역 아래 코발트 버튼으로 그 달 기사 모아보기 */}
+        {firstVisit !== true && events.length === 0 && (
+          <ButtonLink variant="cta" href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
+            {n}월 기사 모두 보기
+          </ButtonLink>
+        )}
       </main>
     </>
   );
@@ -252,32 +311,42 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
   return (
     <div
       ref={box}
-      className="min-w-0"
+      className="min-w-0 flex-1"
       onBlur={(e) => {
         // Tab 으로 목록을 벗어나면 닫는다
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {/* 제목(24px) 바로 옆에 같은 크기의 chevron. 펼치면 위로 돌아간다 */}
-      <h1 className="min-w-0">
-        <button
-          ref={trigger}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="industry-menu"
-          className="touch-48 flex min-w-0 items-center gap-1.5 t-screen active:text-action-pressed"
+      {/* Figma TITLE_Page: 왼쪽 뒤로(24) + 12 + 제목 24, 오른쪽 끝 chevron-down. 펼치면 위로 돌아간다 */}
+      <div className="flex min-w-0 items-center gap-3">
+        {/* 탭 첫 화면이라 앱 안의 첫 탭(전체 기사)으로 돌아간다 (BackLink 와 같은 원칙: history 를 쓰지 않음) */}
+        <Link
+          href="/"
+          aria-label="전체 기사로"
+          className="touch-48 flex size-6 shrink-0 items-center justify-center active:text-action-pressed"
         >
-          <span className="min-w-0 truncate">{current.id === ALL.id ? "전체 산업 흐름" : `${current.name} 산업 흐름`}</span>
-          <span className="sr-only">, 산업 바꾸기</span>
-          <ChevronDown
-            aria-hidden
-            size={24}
-            strokeWidth={2.5}
-            className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
-          />
-        </button>
-      </h1>
+          <ChevronLeft aria-hidden size={24} strokeWidth={2} />
+        </Link>
+        <h1 className="min-w-0 flex-1">
+          <button
+            ref={trigger}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="industry-menu"
+            className="touch-48 flex w-full min-w-0 items-center justify-between gap-3 t-screen active:text-action-pressed"
+          >
+            <span className="min-w-0 truncate">{current.id === ALL.id ? "전체 산업 흐름" : `${current.name} 산업 흐름`}</span>
+            <span className="sr-only">, 산업 바꾸기</span>
+            <ChevronDown
+              aria-hidden
+              size={24}
+              strokeWidth={2.5}
+              className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
+            />
+          </button>
+        </h1>
+      </div>
       {/* 목록은 헤더(sticky) 기준으로 좌우 20px 안쪽, 헤더 바로 아래에 펼친다 */}
       <ul
         id="industry-menu"
@@ -298,7 +367,10 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
                   trigger.current?.focus();
                   if (active) return;
                   // 전체 산업은 '보고 있는 산업 없음'(null)으로 저장한다
-                  savePrefs({ ...readPrefs(), currentIndustry: i.id === ALL.id ? null : i.id });
+                  savePrefs({
+                    ...readPrefs(),
+                    currentIndustry: i.id === ALL.id ? null : i.id,
+                  });
                   router.push(`/timeline?industry=${encodeURIComponent(i.id)}`);
                 }}
                 className={cn(
@@ -319,13 +391,15 @@ function IndustrySwitcher({ industries, current }: { industries: Industry[]; cur
 }
 
 /**
- * 연도 칸 (Figma 13·15): 흰 패널 안 3칸. 데이터가 있는 해(올해)만 고른 상태로, 앞의 두 해는 '준비 중'.
+ * 연도 다이얼 (Figma 1839:27616): 흰 패널(안쪽 16·모서리 8) 안 100×46 칩 3개(모서리 4).
+ * 고른 해는 차콜 바탕·종이색 14 Medium, 나머지는 종이색 바탕·차콜 14 Regular.
+ * 데이터가 있는 해(올해)만 고를 수 있고, 앞의 두 해는 '준비 중'.
  */
 function YearStrip({ current }: { current: string }) {
   const y = Number(current);
   const years = [y - 2, y - 1, y];
   return (
-    <ul aria-label="연도" className="grid grid-cols-3 gap-3 rounded-md bg-card p-4 shadow-default">
+    <ul aria-label="연도" className="flex items-center justify-between rounded-md bg-card p-4">
       {years.map((n) => {
         const on = n === y;
         return (
@@ -335,12 +409,12 @@ function YearStrip({ current }: { current: string }) {
               disabled={!on}
               aria-current={on ? "true" : undefined}
               className={cn(
-                "flex h-[52px] w-full flex-col items-center justify-center rounded-md",
-                on ? "bg-inverse t-label-lg text-white" : "bg-paper t-body-md text-ink-3",
+                "flex h-[46px] w-[100px] flex-col items-center justify-center rounded-sm",
+                on ? "bg-inverse t-label-md text-paper" : "bg-paper t-body-sm text-ink",
               )}
             >
               {n}
-              {!on && <span className="t-meta">준비 중</span>}
+              {!on && <span className="text-[10px] leading-3 text-ink-3">준비 중</span>}
             </button>
           </li>
         );

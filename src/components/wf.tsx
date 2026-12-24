@@ -19,11 +19,11 @@ export function Chevron({ up }: { up: boolean }) {
   return up ? <ChevronUp aria-hidden size={20} strokeWidth={2} /> : <ChevronDown aria-hidden size={20} strokeWidth={2} />;
 }
 
-/** 검색창처럼 보이는 링크 (v1.15 검색: 52px·흰 배경·모서리 8·그림자, 보조색 안내문과 오른쪽 24px 검색 아이콘). 누르면 07-A 키워드 입력으로 */
+/** 검색창처럼 보이는 링크 (Figma Input Search 454:68: 52px·흰 배경·모서리 8·그림자, label/large text/tertiary 안내문, 오른쪽 24px 검색 아이콘). 누르면 07-A 키워드 입력으로 */
 export function KeywordSearchLink({ href, label = "키워드로 흐름 찾기" }: { href: string; label?: string }) {
   return (
     <Link href={href} className="flex h-[52px] items-center justify-between gap-3 paper-button px-4">
-      <span className="t-body-md text-ink-2">{label}</span>
+      <span className="t-label-lg text-ink-3">{label}</span>
       <Search aria-hidden size={24} strokeWidth={2} className="shrink-0 text-ink" />
     </Link>
   );

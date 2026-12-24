@@ -11,7 +11,7 @@ const CELLS = 5;
 
 /**
  * 월 선택 (v1.15 '월, 사건 다이얼' 가로형): 흰 패널(모서리 8·그림자·안쪽 16) 안에 52px 월 버튼 다섯 칸.
- * 가운데 고른 달은 차콜 프라이머리, 바로 옆 달은 종이색, 그 바깥 달은 흐린 글자.
+ * 가운데 고른 달은 차콜 프라이머리, 바로 옆 달은 종이색, 그 바깥 달은 action/disabled(#DDDEDC) 글자 (Figma DIAL Type=Month 1478:15347).
  * 손가락·마우스로 밀면 달 이름이 따라 움직이고, 놓으면 가장 가까운 달이 가운데에 맞춰진다.
  * 달을 누르거나 좌우 화살표로도 고른다. 가장 최근 달을 골랐으면 오른쪽 빈칸에 '← 이전 달' 안내를 둔다.
  */
@@ -151,7 +151,7 @@ export function MonthStrip({
                     ? "bg-inverse text-white"
                     : Math.abs(i - active) === 1
                       ? "bg-paper text-ink"
-                      : "text-ink-3",
+                      : "text-action-disabled",
                 )}
               >
                 {Number(m.slice(5, 7))}월

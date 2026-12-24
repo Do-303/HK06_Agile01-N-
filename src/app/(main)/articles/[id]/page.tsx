@@ -6,13 +6,12 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
 import { FlowEntryLink } from "@/components/FlowEntryLink";
 import { ScrapButton } from "@/components/ui/ScrapButton";
-import { SearchIconLink, darkButtonClass, grayButtonClass } from "@/components/wf";
-import { SectionTitle } from "@/components/ui";
+import { darkButtonClass } from "@/components/wf";
+import { Divider, SectionTitle, buttonClass } from "@/components/ui";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { safeReturnPath } from "@/lib/http";
 import { formatDate, monthLabel } from "@/lib/flow";
 import { getArticleDetail } from "@/services/repository";
-import { cn } from "@/lib/utils";
 import { ArticleOpenTracker, ScreenView } from "@/components/analytics/Analytics";
 import { Mole } from "@/components/ui/Mole";
 
@@ -25,8 +24,8 @@ const PARTS = [
 ] as const;
 
 /**
- * 18 기사 상세 (v1.15): 산업 / 달 / 사건 경로, 제목·매체·발행일, 액션 가이드 소제목의 사실·맥락·영향.
- * 아래에 원문 보기(세컨더리)·흐름에서 보기(차콜 프라이머리, 강조)를 52px 버튼으로 둔다.
+ * 18 기사 상세 (Figma 2063:9386): 산업 / 달 / 사건 경로, 제목·매체·발행일, 액션 가이드 소제목의 사실·맥락·영향.
+ * 아래에 원문 보기(Outline 2px 차콜 테두리)·흐름에서 보기(차콜 프라이머리, 강조)를 52px 버튼으로 둔다.
  * 기사 본문은 보여주지 않는다. 뒤로 가면 들어온 화면(기간·검색어 포함)으로 돌아간다.
  */
 export default function ArticlePage({ params, searchParams }: PageProps<"/articles/[id]">) {
@@ -102,42 +101,47 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
               sources: [],
             }}
           />
-          <SearchIconLink href={`/search?industry=${encodeURIComponent(article.industryId)}`} />
         </div>
       </header>
-      <main className="flex flex-1 flex-col px-5 pt-6 pb-6">
-        {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}
-        <p className="t-meta text-ink-2">
-          {industryName} / {monthLabel(article.publishedAt.slice(0, 7))}
-          {flowEvent && <> / {flowEvent.title}</>}
-        </p>
-        <h1 className="mt-2 t-heading-md">{article.title}</h1>
-        <p className="mt-2 t-meta text-ink-2">
-          {article.publisher} · {formatDate(article.publishedAt)}
-          {article.dateFromArticleKey && " (기사 키 기준)"}
-        </p>
+      {/* Figma 18 내용물 슬롯(직계 간격 64): 기사 제목과 출처 + 구분선 → 사실·맥락·영향 흰 SLOT_Section(간격 36) → 버튼(간격 18) */}
+      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
+            {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}
+            <p className="t-meta text-ink-2">
+              {industryName} / {monthLabel(article.publishedAt.slice(0, 7))}
+              {flowEvent && <> / {flowEvent.title}</>}
+            </p>
+            <h1 className="t-heading-md">{article.title}</h1>
+            <p className="t-meta text-ink-2">
+              {article.publisher} · {formatDate(article.publishedAt)}
+              {article.dateFromArticleKey && " (기사 키 기준)"}
+            </p>
+          </div>
+          <Divider />
+        </div>
 
-        {/* Figma 18: '사실' 소제목 위 왼쪽에서 받아 적는 두더지 */}
-        <Mole pose="glasses" height={49} className="mt-6 -mb-2 ml-3" />
-        <section aria-label="기사 요약" className="flex flex-col gap-8">
+        <section aria-label="기사 요약" className="relative flex flex-col gap-9">
+          {/* Figma 18: 첫 카드('사실') 왼쪽 위에 걸터앉아 받아 적는 두더지 */}
+          {parts.length > 0 && <Mole pose="glasses" height={49} className="absolute -top-[27px] left-3 z-[1]" />}
           {parts.map((p) => (
-            <div key={p.key}>
+            <div key={p.key} className="flex flex-col gap-8 rounded-md bg-card p-4">
               <SectionTitle>{p.title}</SectionTitle>
-              <p className="mt-4 t-body-sm">{article[p.key]}</p>
+              <p className="t-body-sm text-ink-2">{article[p.key]}</p>
             </div>
           ))}
           {parts.length === 0 && <p className="t-body-sm text-ink-2">이 기사의 사실·맥락·영향 요약은 아직 준비 중이에요.</p>}
           {more}
         </section>
 
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="flex flex-col gap-[18px]">
           {article.url ? (
-            <a href={article.url} target="_blank" rel="noopener noreferrer" className={grayButtonClass}>
+            <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>
               원문 보기 <ArrowUpRight aria-hidden size={20} />
               <span className="sr-only">(새 창)</span>
             </a>
           ) : (
-            <button type="button" disabled className={cn(grayButtonClass, "text-ink-3")}>
+            <button type="button" disabled className={buttonClass("outline")}>
               원문 링크 준비 중
             </button>
           )}

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { MemberOnly } from "@/components/ui/FlowLogin";
-import { SearchIconLink } from "@/components/wf";
-import { SectionTitle } from "@/components/ui";
+import { KeywordSearchLink } from "@/components/wf";
+import { SectionTitle, Tag, TitleText } from "@/components/ui";
 import { ScreenView, TrackedLink } from "@/components/analytics/Analytics";
 import { shortDate } from "@/lib/home";
 import { getEventDetail, type NumberedArticle } from "@/services/repository";
@@ -17,7 +18,8 @@ export const metadata: Metadata = { title: "관련 기사" };
 const STEP_LABEL: Record<TimelineStepKind, string> = { start: "발단", selected: "이 사건", change: "전개", now: "현재" };
 
 /**
- * 12 관련 기사 (와이어프레임 v2): 사건의 근거 기사를 타임라인 단계별로 묶는다.
+ * 12 관련 기사 (Figma 2063:10943): 검색창 + 흐름 제목(heading/small 20), 그 아래 64px 간격으로
+ * 단계별 묶음(GUIDE_Action 소제목 + 흰 뉴스 카드), 맨 끝 '관련 뉴스 흐름' 태그. 사건의 근거 기사를 타임라인 단계별로 묶는다.
  * 주소: /events/{id}/related[?step=0] — 단계를 고르면(10 '기사 n건 ›') 그 시점의 근거 기사만.
  */
 export default function RelatedPage({ params, searchParams }: PageProps<"/events/[id]/related">) {
@@ -66,58 +68,78 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
   return (
     <MemberOnly next={here}>
       <ScreenView type="related_flow" industryId={event.industryId} />
-      <TopBar
-        back={{ href: `/events/${event.id}`, label: "관련 기사" }}
-        right={
-          <>
-            <span className="t-label-sm text-link">{count}건</span>
-            <SearchIconLink href={`/search?industry=${encodeURIComponent(event.industryId)}`} />
-          </>
-        }
-      />
-      <main className="flex flex-1 flex-col px-5 pt-6">
-        <h1 className="t-lead">{flowTitle}</h1>
-        {stepIndex !== null && (
-          <p className="mt-2 t-body-sm text-ink-2">{groups[0]?.title ?? STEP_LABEL[event.timeline[stepIndex].kind]} 시점의 근거 기사만 보여줘요.</p>
-        )}
+      <TopBar back={{ href: `/events/${event.id}`, label: "관련 기사" }} />
+      {/* Figma 12: 내용물 슬롯 위 24·직계 간격 64 */}
+      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
+        <div className="flex flex-col gap-4">
+          <KeywordSearchLink href={`/search?industry=${encodeURIComponent(event.industryId)}`} label="검색하기" />
+          <TitleText as="h1">{flowTitle}</TitleText>
+          <p className={stepIndex !== null ? "-mt-2 t-body-sm text-ink-2" : "sr-only"}>
+            {stepIndex !== null
+              ? `${groups[0]?.title ?? STEP_LABEL[event.timeline[stepIndex].kind]} 시점의 근거 기사만 보여줘요.`
+              : `근거 기사 ${count}건`}
+          </p>
+        </div>
         {groups.length === 0 ? (
-          <p className="mt-8 rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 연결된 기사가 없어요.</p>
+          <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 연결된 기사가 없어요.</p>
         ) : (
-          groups.map((g) => (
-            <section key={g.key} aria-labelledby={g.key} className="mt-12 first-of-type:mt-8">
+          groups.map((g, gi) => (
+            <section key={g.key} aria-labelledby={g.key} className="relative flex flex-col gap-4">
               <SectionTitle id={g.key}>{g.title}</SectionTitle>
-              <ul className="mt-6 flex flex-col gap-3">
+              <ul className="flex flex-col gap-4">
                 {g.articles.map((a) => (
                   <Item key={a.article.id} a={a} eventId={event.id} from={here} step={stepIndex !== null} />
                 ))}
               </ul>
+              {/* Figma IMG_NewsDecor: 마지막 묶음의 마지막 카드 오른쪽 아래에 놀란 두더지 55×75 */}
+              {gi === groups.length - 1 && (
+                <Image
+                  src="/figma/D/mole-surprised.webp"
+                  alt=""
+                  aria-hidden
+                  width={55}
+                  height={75}
+                  className="pointer-events-none absolute right-0 -bottom-[52px] select-none"
+                />
+              )}
             </section>
           ))
         )}
-        <div className="h-6" />
+        {stepIndex === null && event.relatedGroups.length > 0 && (
+          <section aria-labelledby="related-flow" className="flex flex-col gap-4">
+            <SectionTitle id="related-flow">관련 뉴스 흐름</SectionTitle>
+            <ul className="flex flex-wrap gap-4">
+              {event.relatedGroups.map((rg) => (
+                <li key={rg.title}>
+                  <Tag>
+                    {rg.title} {rg.articleIds.length}건
+                  </Tag>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </MemberOnly>
   );
 }
 
+/**
+ * NEWS_SummaryCard 흰색 (Figma 12): 안쪽 12·줄 간격 12·모서리 8·그림자.
+ * 첫 줄 날짜(caption 12 보조색) · 오른쪽 북마크(스크랩), 제목 heading/xsmall 18(기사 링크), '사건 관련성 · …' caption 12.
+ */
 function Item({ a, eventId, from, step }: { a: NumberedArticle; eventId: string; from: string; step: boolean }) {
   const { article } = a;
   return (
-    // 뉴스 카드 '화이트' (v1.15 §10): 흰 패널·모서리 8·안쪽 12, 번호·제목, 매체·날짜와 스크랩
-    <li className="flex flex-col gap-2 rounded-md bg-card p-3 shadow-default">
-      <TrackedLink
-        href={`/articles/${article.id}?from=${encodeURIComponent(from)}`}
-        select={{ kind: "article", id: article.id, origin: step ? "timeline_step" : "sources", eventId }}
-        className="t-heading-section active:text-action-pressed"
-      >
-        <span className="text-link">[{a.number}]</span> {article.title}
-      </TrackedLink>
+    <li className="flex flex-col gap-3 rounded-md bg-card p-3 shadow-default">
       <div className="flex items-center justify-between gap-3">
         <span className="t-caption text-ink-2">
-          {article.publisher} · {shortDate(article.publishedAt)}
+          <span className="sr-only">[{a.number}] {article.publisher}, </span>
+          {shortDate(article.publishedAt)}
         </span>
         <ScrapButton
           label="스크랩"
+          className="-my-1 text-link!"
           content={{
             kind: "article",
             key: `article:${article.id}`,
@@ -133,6 +155,14 @@ function Item({ a, eventId, from, step }: { a: NumberedArticle; eventId: string;
           }}
         />
       </div>
+      <TrackedLink
+        href={`/articles/${article.id}?from=${encodeURIComponent(from)}`}
+        select={{ kind: "article", id: article.id, origin: step ? "timeline_step" : "sources", eventId }}
+        className="t-heading-xs text-ink active:text-action-pressed"
+      >
+        {article.title}
+      </TrackedLink>
+      <p className="t-caption text-ink">{a.relevance ? `사건 관련성 · ${a.relevance}` : article.publisher}</p>
     </li>
   );
 }

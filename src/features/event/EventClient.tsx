@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ScrapButton } from "@/components/ui/ScrapButton";
-import { darkButtonClass } from "@/components/wf";
-import { SectionTitle, sectionActionClass } from "@/components/ui";
-import { ChevronUp } from "lucide-react";
-import { Mole } from "@/components/ui/Mole";
+import { buttonClass, SectionTitle } from "@/components/ui";
+import { X } from "lucide-react";
 import { readJSON, writeJSON } from "@/store/storage";
 import { prefsArea, readSession } from "@/store/session";
-import type { ScrapContent } from "@/store/library";
 
 /**
- * 사건 상세 탭 2개 (와이어프레임 v2 10·11): 사건 전체 흐름 / n월 기사만 보기.
- * 반반 나눈 칸, 15px. 고른 탭은 굵게 + 3px 파란 밑줄. 방향키·Home·End 로 이동.
+ * 사건 상세 탭 2개 (Figma 10 2063:7389 · 11 2063:8081, TAB 825:7113): 타임라인 / n월 기사만 보기.
+ * TAB_Item: heading/section 16 굵게 + 8px + 48×4 밑줄, 탭 사이 30px. 선택됨은 코발트, 아니면 text/tertiary.
+ * 탭 줄과 내용 사이 32px. 방향키·Home·End 로 이동.
  */
 export function EventTabs({
   initial,
@@ -30,7 +27,7 @@ export function EventTabs({
   const [tab, setTab] = useState(initial);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabs = [
-    { id: "flow" as const, label: "사건 전체 흐름" },
+    { id: "flow" as const, label: "타임라인" },
     { id: "month" as const, label: `${monthText} 기사만 보기` },
   ];
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -59,7 +56,7 @@ export function EventTabs({
         role="tablist"
         onKeyDown={onKeyDown}
         aria-label="사건 보기 방식"
-        className="sticky top-[112px] z-10 flex justify-center gap-[60px] bg-paper px-5"
+        className="sticky top-[112px] z-10 flex justify-center gap-[30px] bg-paper px-8"
       >
         {tabs.map((t) => {
           const on = tab === t.id;
@@ -77,9 +74,9 @@ export function EventTabs({
               aria-controls={`panel-${t.id}`}
               onClick={() => select(t.id)}
               className={cn(
-                // v1.15 '탭 종류': 레이블 + 8px + 48×4 밑줄. 선택됨은 코발트, 선택 안됨은 text/tertiary
-                "flex flex-col items-center gap-2 pt-3 pb-2 t-label-lg focus-visible:-outline-offset-4!",
-                on ? "font-bold text-link" : "text-ink-3",
+                // TAB_Item (825:6787): 레이블 + 8px + 48×4 밑줄. 선택됨은 코발트, 선택 안됨은 text/tertiary
+                "flex flex-col items-center gap-2 t-heading-section whitespace-nowrap focus-visible:-outline-offset-4!",
+                on ? "text-link" : "text-ink-3",
               )}
             >
               {t.label}
@@ -88,10 +85,10 @@ export function EventTabs({
           );
         })}
       </div>
-      <div role="tabpanel" id="panel-flow" aria-labelledby="tab-flow" hidden={tab !== "flow"}>
+      <div role="tabpanel" id="panel-flow" aria-labelledby="tab-flow" hidden={tab !== "flow"} className="mt-8">
         {flow}
       </div>
-      <div role="tabpanel" id="panel-month" aria-labelledby="tab-month" hidden={tab !== "month"}>
+      <div role="tabpanel" id="panel-month" aria-labelledby="tab-month" hidden={tab !== "month"} className="mt-8">
         {month}
       </div>
     </>
@@ -114,10 +111,11 @@ function readSeen(): string[] {
 }
 
 /**
- * AI 요약 팝업 (Figma 'AI 요약 예시 1·2'): 사건을 처음 열 때만 저절로 열린다. 회색 막(38%) 위 가운데 흰 카드.
- * 카드 위아래는 찢어진 종이 테, 오른쪽 위 북마크(사건 스크랩), 오른쪽 아래 쪽 표시.
- * 1쪽 요약, 2쪽 근거 기사 + '닫기'. 옆으로 밀거나 쪽 표시를 눌러 넘긴다. 바깥을 누르거나 Esc 로 닫는다.
- * 'AI 요약 다시 보기'로 다시 연다.
+ * AI 요약 팝업 (Figma AI_Summary_cardnews 1839:31600 · 'AI 요약 · 본문형' 2063:10749 / '근거형' 2063:10824).
+ * 사건을 처음 열 때만 저절로 열린다. 차콜 80% 막 위 가운데 흰 카드(모서리 8).
+ * 카드 위아래는 찢어진 종이 테, 왼쪽 위 X(닫기), 오른쪽 위 북마크(사건 스크랩), 오른쪽 아래 쪽 표시.
+ * 1쪽 본문형 요약, 2쪽 근거 기사. 옆으로 밀거나 쪽 표시를 눌러 넘긴다. X·바깥·Esc 로 닫는다.
+ * 'n월 사건 상세 AI 요약' 버튼으로 다시 연다.
  */
 export function SummarySheet({
   eventId,
@@ -196,7 +194,7 @@ export function SummarySheet({
         if (e.target === ref.current) setOpen(false);
       }}
       aria-labelledby="summary-title"
-      className="popup-pop m-auto w-[calc(100%-40px)] max-w-[353px] overflow-visible bg-transparent p-0 text-ink backdrop:bg-scrim"
+      className="popup-pop m-auto w-[calc(100%-40px)] max-w-[353px] overflow-visible bg-transparent p-0 text-ink backdrop:bg-ink/80"
     >
       <h2 id="summary-title" className="sr-only">
         사건 AI 요약
@@ -214,25 +212,27 @@ export function SummarySheet({
         >
           <section
             aria-label="요약 1/2"
-            className="max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start overflow-y-auto px-4 pt-6 pb-4"
+            className="max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start overflow-y-auto px-4 pt-10 pb-10"
           >
             {children}
           </section>
           <section
             aria-label="근거 기사 2/2"
-            className="flex max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start flex-col overflow-y-auto px-4 pt-6 pb-4"
+            className="flex max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start flex-col overflow-y-auto px-4 pt-10 pb-10"
           >
             {evidence}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="mt-6 flex h-12 w-fit items-center rounded-md bg-action px-4 t-label-lg text-white active:bg-action-pressed"
-            >
-              닫기
-            </button>
           </section>
         </div>
         <div aria-hidden className="torn-card-bottom shrink-0" />
+        {/* Figma: 왼쪽 위 X 24px (닫기), 오른쪽 위 북마크 */}
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="AI 요약 닫기"
+          className="touch-48 absolute top-3.5 left-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
+        >
+          <X aria-hidden size={24} strokeWidth={2} />
+        </button>
         {scrap && <div className="absolute top-3.5 right-4">{scrap}</div>}
         {/* 쪽 표시: 고른 쪽은 24×4, 나머지는 4×4 */}
         <div className="absolute right-7 bottom-5 flex items-center gap-2">
@@ -250,18 +250,20 @@ export function SummarySheet({
           ))}
         </div>
       </div>
-      {/* Figma: 카드 왼쪽 아래에서 신문 읽는 두더지 */}
-      <Mole pose="news" height={75} className="absolute bottom-1 left-2" />
     </dialog>
   );
 }
 
-/** '↑ AI 요약 다시 보기' (10). 하단 탭 바 바로 위에 붙어 있다 */
-export function ReopenSummaryButton() {
+/** 'n월 사건 상세 AI 요약' (Figma 10·11 BTN 코발트 52px). AI 요약 팝업을 다시 연다 */
+export function ReopenSummaryButton({ label, className }: { label: string; className?: string }) {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className={darkButtonClass}>
-      <ChevronUp aria-hidden size={24} strokeWidth={2} />
-      AI 요약 다시 보기
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+      aria-haspopup="dialog"
+      className={buttonClass("cta", "lg", className)}
+    >
+      {label}
     </button>
   );
 }
@@ -277,64 +279,44 @@ export interface TimelineStepView {
   articleCount: number;
   /** 이 단계의 근거 기사만 보는 12 관련 기사 주소 */
   href: string;
-  current: boolean;
-  scrap: ScrapContent;
 }
 
 /**
- * 사건 타임라인 (v1.15 §04 뉴스 흐름 타임라인): 차콜 2px 선과 12px 표식(현재 단계는 코발트),
- * 단계마다 종이색 패널(현재 단계는 노란 '선택됨')에 '단계 날짜', 오른쪽 코발트 '뉴스 n', 제목과 12px 설명.
- * '단계 저장'을 누르면 단계마다 '저장' 버튼이 나온다.
+ * 타임라인 (Figma 10 'SLOT_Section' + NEWS_TimelinePanel 446:784):
+ * 소제목(GUIDE_Action '타임라인' + 오른쪽 북마크) 16px 아래 흰 패널(안쪽 16, 줄 간격 16).
+ * 단계마다 왼쪽 18px 칸(왼쪽 6 띄우고 12px 차콜 네모 표식 + 4px + 2px 세로선)과 16px 띄운 종이색 패널(안쪽 12):
+ * '단계 날짜'(12) · 오른쪽 코발트 '뉴스 n', 4px 아래 label/medium 제목과 보조색 설명.
  */
-export function EventTimeline({ steps }: { steps: TimelineStepView[] }) {
-  const [saving, setSaving] = useState(false);
+export function EventTimeline({ steps, aside }: { steps: TimelineStepView[]; aside?: ReactNode }) {
   return (
-    <section aria-labelledby="timeline-title" className="pt-8">
-      <SectionTitle
-        id="timeline-title"
-        aside={
-          steps.length > 0 && (
-            <button type="button" aria-pressed={saving} onClick={() => setSaving((v) => !v)} className={sectionActionClass}>
-              {saving ? "완료" : "단계 저장"}
-            </button>
-          )
-        }
-      >
-        사건 타임라인
+    <section aria-labelledby="timeline-title" className="flex flex-col gap-4">
+      <SectionTitle id="timeline-title" aside={aside}>
+        타임라인
       </SectionTitle>
       {steps.length === 0 ? (
-        <p className="mt-8 rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 확인된 후속 기사가 없어요.</p>
+        <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 확인된 후속 기사가 없어요.</p>
       ) : (
-        // v1.15 뉴스 흐름 타임라인: 흰 패널(안쪽 16) 안에 차콜 12px 표식·2px 연결선 + 종이색 뉴스흐름 패널
-        <ol className="mt-8 rounded-md bg-card p-4 shadow-default">
+        <ol className="flex flex-col gap-4 rounded-md bg-card p-4 shadow-default">
           {steps.map((s, i) => (
-            <li key={i} className="group relative flex gap-4 pb-3 last:pb-0">
-              {/* 세로선: 이 점 가운데에서 다음 단계의 점까지 이어진다 (마지막 단계는 없음) */}
-              <span aria-hidden className="absolute top-[18px] -bottom-[18px] left-[5px] w-[2px] timeline-rail group-last:hidden" />
-              <span aria-hidden className="relative flex w-3 shrink-0 justify-center pt-3">
-                <span className={cn("relative z-[1] size-3 timeline-dot", s.current && "timeline-dot-now")} />
+            <li key={i} className="flex gap-4">
+              <span aria-hidden className="flex w-[18px] shrink-0 flex-col items-center gap-1 self-stretch pl-1.5">
+                <span className="aspect-square w-full shrink-0 rounded-sm bg-inverse" />
+                <span className="w-[2px] flex-1 rounded-full bg-inverse" />
               </span>
-              <div className={cn("min-w-0 flex-1 rounded-md p-3", s.current ? "bg-highlight-soft" : "bg-paper")}>
+              <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-md bg-paper p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="t-caption text-ink-2">
-                    {/* 형광펜은 앱에서 여기만: 고른 뉴스(현재 단계)의 날짜와 '현재' */}
-                    <span className={cn("font-medium text-ink", s.current && "hl-underline")}>{s.label}</span>
-                    <span aria-hidden>&nbsp;&nbsp;</span>
+                  <p className="flex items-center gap-2 text-ink">
+                    <span className="t-label-sm">{s.label}</span>
                     <span className="sr-only">, </span>
-                    {s.date}
+                    <span className="t-meta">{s.date}</span>
                   </p>
-                  <Link href={s.href} className="touch-48 shrink-0 t-caption text-link active:text-link-pressed">
+                  <Link href={s.href} className="touch-48 shrink-0 t-label-sm text-link active:text-link-pressed">
                     뉴스 {s.articleCount}
                     <span className="sr-only">건, 관련 기사 보기</span>
                   </Link>
                 </div>
-                <div className="mt-2 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="t-label-md">{s.headline ?? s.text}</p>
-                    {s.headline && <p className="mt-1 t-caption text-ink-2">{s.text}</p>}
-                  </div>
-                  {saving && <ScrapButton content={s.scrap} label="저장" className="-mt-1" />}
-                </div>
+                <p className="t-label-md text-ink">{s.headline ?? s.text}</p>
+                {s.headline && <p className="t-label-md text-ink-2">{s.text}</p>}
               </div>
             </li>
           ))}

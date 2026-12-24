@@ -11,7 +11,7 @@ import { LABEL_TEXT, type ClaimLabel } from "@/types/domain";
  * - 버튼: 프라이머리 차콜 / CTA 코발트 / 세컨더리 흰색 / 텍스트(투명, text/tertiary). 높이 52·모서리 8·좌우 16.
  */
 
-type ButtonVariant = "primary" | "cta" | "secondary" | "ghost" | "text" | "highlight";
+type ButtonVariant = "primary" | "cta" | "secondary" | "outline" | "gray" | "ghost" | "text" | "highlight";
 type ButtonSize = "lg" | "md" | "sm";
 
 const buttonBase =
@@ -21,6 +21,10 @@ const buttonVariant: Record<ButtonVariant, string> = {
     "bg-action text-white shadow-default active:bg-action-pressed disabled:bg-action-disabled disabled:text-ink-3",
   cta: "bg-link text-white shadow-default active:bg-link-pressed disabled:bg-action-disabled disabled:text-ink-3",
   secondary: "bg-card text-ink shadow-default active:bg-surface disabled:text-ink-3",
+  /** Figma BTN Type=Outline (1478:10340): 투명 배경 + 2px 차콜 테두리. 누르면 차콜 */
+  outline: "border-2 border-ink text-ink active:bg-action active:text-white disabled:border-action-disabled disabled:text-action-disabled",
+  /** Figma BTN Type=Gray (1478:15430): 종이색 배경 + 기본 그림자 (흰 패널 위 보조 행동) */
+  gray: "bg-paper text-ink shadow-default active:bg-surface disabled:text-ink-3",
   ghost: "text-ink-2 active:bg-surface",
   /** 텍스트 버튼: 투명 배경, text/tertiary, 그림자 없음 (건너뛰기 등 보조 행동) */
   text: "text-ink-3 active:text-ink",
@@ -62,7 +66,7 @@ export function ButtonLink({
 
 /**
  * 산업 선택 칩 (v1.7: 100×46, 반경 4, 테두리·그림자 없음).
- * 기본은 종이색 배경·차콜 14 Regular, 선택형은 차콜 배경·종이색 14 Medium. ✓ 로 색 없이도 구분
+ * 기본은 종이색 배경·차콜 14 Regular, 선택형은 차콜 배경·종이색 14 Medium (Figma CHIP 476:961 처럼 ✓ 없음, 선택 상태는 aria-pressed)
  */
 export function Chip({
   selected,
@@ -88,7 +92,6 @@ export function Chip({
       )}
       {...props}
     >
-      {selected && <span aria-hidden>✓ </span>}
       {children}
     </button>
   );
@@ -181,7 +184,7 @@ export function SourceRefs({ numbers }: { numbers: number[] }) {
 }
 
 /**
- * 액션 가이드 (v1.15 §02): 24×4 코발트 직각 마커 + 12px 간격 + 16/700/26 차콜 문구.
+ * 액션 가이드 (Figma GUIDE_Action 454:75, v1.18): 24×4 코발트 직각 마커 + 12px 간격 + heading/xsmall 18/700/26 차콜 문구.
  * 다음 행동을 해야 하는 영역이나 산업·섹션 소제목의 시작점에 둔다.
  */
 export function ActionGuide({
@@ -198,7 +201,7 @@ export function ActionGuide({
   className?: string;
 }) {
   return (
-    <Tag id={id} className={cn("flex min-h-[26px] items-center gap-3 t-heading-section text-ink", className)}>
+    <Tag id={id} className={cn("flex min-h-[26px] items-center gap-3 t-heading-xs text-ink", className)}>
       {marker && <span aria-hidden className="block h-1 w-6 shrink-0 bg-link" />}
       <span className="min-w-0">{children}</span>
     </Tag>
@@ -300,3 +303,108 @@ export function Divider({ className }: { className?: string }) {
 export function Notice({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cn("rounded-md bg-card px-4 py-5 text-center t-body-sm text-ink-2 shadow-default", className)}>{children}</p>;
 }
+
+/*
+ * ─── Figma 개별 컴포넌트 (TREND DIG / Components v1.2, 디자인 시스템 v1.18 §12) ───
+ * 화면 작업은 아래 부품을 먼저 쓴다. 노드 ID 는 Figma 원본.
+ */
+
+export type TagTone = "default" | "gray" | "highlight";
+
+/** TAG (476:905): 좌우 6·상하 2, 모서리 4, label/small 12/500/18 차콜. default 흰색 · gray 종이색 · highlight 노랑 */
+export function Tag({ children, tone = "default", className }: { children: ReactNode; tone?: TagTone; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-start whitespace-nowrap rounded-sm px-1.5 py-0.5 t-label-sm text-ink",
+        tone === "highlight" ? "bg-highlight" : tone === "gray" ? "bg-paper" : "bg-card",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * NEWS_SummaryCard (1478:15178): 안쪽 12, 줄 간격 12, 모서리 8.
+ * default(476:911) 종이색 바탕 + 흰 태그 / white(1478:15179) 흰 바탕 + 기본 그림자 + 종이색 태그.
+ * 첫 줄 '태그 · 매체·날짜(12/400 보조색)' 와 오른쪽 '원문'(12/700 코발트) 또는 아이콘, 제목 heading/xsmall 18, 설명 body/small 14.
+ * 카드 전체가 링크다(href). 링크 안에 링크를 두지 않도록 right 는 글자·아이콘만 넣는다.
+ */
+export function NewsSummaryCard({
+  tone = "white",
+  tag,
+  tagTone,
+  meta,
+  right,
+  title,
+  description,
+  descriptionClamp = 1,
+  className,
+  titleAs: TitleTag = "h3",
+}: {
+  tone?: "default" | "white";
+  tag?: ReactNode;
+  tagTone?: TagTone;
+  meta?: ReactNode;
+  right?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  /** 설명 줄 수 제한 (0 이면 제한 없음) */
+  descriptionClamp?: 0 | 1 | 2 | 3;
+  className?: string;
+  titleAs?: "h2" | "h3" | "h4" | "span";
+}) {
+  const clamp = { 0: "", 1: "line-clamp-1", 2: "line-clamp-2", 3: "line-clamp-3" }[descriptionClamp];
+  return (
+    <div
+      className={cn(
+        "flex w-full flex-col items-start gap-3 rounded-md p-3",
+        tone === "white" ? "bg-card shadow-default" : "bg-paper",
+        className,
+      )}
+    >
+      {(tag || meta || right) && (
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {tag && <Tag tone={tagTone ?? (tone === "white" ? "gray" : "default")}>{tag}</Tag>}
+            {meta && <span className="truncate t-meta text-ink-2">{meta}</span>}
+          </div>
+          {right && <span className="flex shrink-0 items-center t-label-sm font-bold text-link">{right}</span>}
+        </div>
+      )}
+      <TitleTag className="w-full t-heading-xs tracking-[-0.01em] text-ink">{title}</TitleTag>
+      {description && <p className={cn("w-full t-body-sm text-ink", clamp)}>{description}</p>}
+    </div>
+  );
+}
+
+/** TITLE_Text (1826:25780): 왼쪽 heading/small 20/700/32 제목, 오른쪽 선택 요소. 파랑 변형은 tone="link" */
+export function TitleText({
+  children,
+  aside,
+  as: Tag = "h2",
+  id,
+  tone = "ink",
+  className,
+}: {
+  children: ReactNode;
+  aside?: ReactNode;
+  as?: "h1" | "h2" | "h3" | "p";
+  id?: string;
+  tone?: "ink" | "link";
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex w-full items-center justify-between gap-3", className)}>
+      <Tag id={id} className={cn("min-w-0 t-heading-sm", tone === "link" ? "text-link" : "text-ink")}>
+        {children}
+      </Tag>
+      {aside}
+    </div>
+  );
+}
+
+/** BTN_MonthlyFlow (747:2253): 코발트 label/small 12/500 글자 + 24px 아이콘(기본 chevron-right), 간격 8. 링크·버튼 겉모습 */
+export const flowLinkClass = "touch-48 flex shrink-0 items-center justify-end gap-2 t-label-sm text-link active:text-link-pressed";
