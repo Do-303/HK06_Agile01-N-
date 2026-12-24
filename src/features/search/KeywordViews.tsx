@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WfSheet } from "@/components/WfSheet";
 import { Divider, HighlightNewsCard, SectionTitle, TitleText, buttonClass } from "@/components/ui";
-import { Mole } from "@/components/ui/Mole";
 import { ChevronDown, Search, X } from "lucide-react";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { MonthStrip } from "@/features/timeline/MonthStrip";
@@ -298,8 +297,6 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
           </h3>
         ) : (
           <>
-            {/* Figma 07: 구분선 왼쪽 위에 걸터앉은 물음표 두더지 */}
-            <Mole pose="question" height={44} className="absolute top-[-28px] left-[-6px]" />
             <TitleText as="h3" id="keyword-events-title" aside={events.length > 1 && <LatestFirst />}>
               <span className="sr-only">{monthTitle} </span>
               {events.length}건의 뉴스가 발견되었어요

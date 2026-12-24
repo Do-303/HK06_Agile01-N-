@@ -193,9 +193,9 @@ function Home({ data }: { data: IndustryHomeData }) {
                 src="/figma/B/mole-hello.webp"
                 alt=""
                 aria-hidden
-                width={42}
-                height={44}
-                className="pointer-events-none absolute -top-[30px] left-1.5 select-none"
+                width={52}
+                height={54}
+                className="pointer-events-none absolute -top-[37px] left-1.5 select-none"
               />
             )}
           </div>
@@ -221,7 +221,7 @@ function Home({ data }: { data: IndustryHomeData }) {
             <div className="relative">
               <YearStrip current={latestMonth.slice(0, 4)} />
               {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
-              <Mole pose="peek" height={48} className="absolute -top-[25px] left-[204px]" />
+              <Mole pose="peek" height={60} className="absolute -top-[36px] left-[250px]" />
             </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
@@ -233,9 +233,7 @@ function Home({ data }: { data: IndustryHomeData }) {
               {countTitle && (
                 <>
                   <hr className="border-0 border-t border-line" />
-                  {/* Figma 13~15: 구분선과 제목 사이 왼쪽에 갸웃하는 두더지 (16 뉴스 없는 달은 제목 오른쪽) */}
-                  {events.length > 0 && <Mole pose="question" height={40} className="-mb-3 ml-4" />}
-                  <TitleText as="h3" aside={events.length > 0 ? sortLabel : <Mole pose="question" height={40} />}>
+                  <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
                     {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
                   </TitleText>
                 </>
@@ -287,10 +285,11 @@ function Home({ data }: { data: IndustryHomeData }) {
           )}
         </section>
 
-        {/* v1.22 16: 뉴스가 없는 달은 구역 아래 차콜 버튼으로 그 달 기사 모아보기 */}
+        {/* Figma 2199:30309 16: 뉴스가 없는 달은 구역 아래 차콜 버튼으로 그 달 기사 모아보기. 버튼 안 오른쪽에 카메라 두더지(49×51) */}
         {!hideList && events.length === 0 && (
-          <ButtonLink href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
+          <ButtonLink href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`} className="relative">
             {n}월 기사 모두 보기
+            <Mole pose="camera" height={51} className="pointer-events-none absolute top-0.5 right-1.5" />
           </ButtonLink>
         )}
       </main>

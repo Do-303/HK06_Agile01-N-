@@ -115,12 +115,12 @@ export function FlowLoginHost() {
       className="sheet-slide mx-auto mt-auto mb-0 w-full max-w-[393px] rounded-t-md bg-card p-0 text-ink backdrop:bg-scrim"
     >
       <div
-        className={`flex flex-col px-5 pt-7 pb-[calc(20px+env(safe-area-inset-bottom))] ${next?.compact ? "gap-4" : "gap-7"}`}
+        className={`flex flex-col px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] ${next?.compact ? "gap-4" : "gap-8"}`}
       >
-        {/* 오너 시안(2026-12-25): 로고·제목 가운데, 로고 아래 16 → 제목 heading/small → 28 → 버튼(사이 10) */}
-        <div className="flex flex-col items-center gap-4">
+        {/* Figma 2199:30294 02: 위 20 → 로고(높이 118) 바로 아래 제목 32 → 32 → 버튼 4줄(52, 사이 12), 가운데 정렬 */}
+        <div className="flex flex-col items-center">
           {/* 제목 위 가운데 trendig 로고 (스플래시와 같은 그림 945×476) */}
-          <Image src="/splash-logo.webp" alt="trendig" width={202} height={102} priority />
+          <Image src="/splash-logo.webp" alt="trendig" width={234} height={118} priority />
           <h2 id="flow-login-title" className="text-center t-heading-sm text-ink">
             {next?.title}
           </h2>
@@ -128,7 +128,7 @@ export function FlowLoginHost() {
             {next?.description}
           </p>
         </div>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <LoginButton tone="kakao" onClick={() => login("kakao")}>
             카카오로 시작하기
           </LoginButton>
