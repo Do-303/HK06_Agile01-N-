@@ -7,7 +7,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { ScrapButton } from "@/components/ui/ScrapButton";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { KeywordSearchLink } from "@/components/wf";
-import { SectionTitle, Tag, TitleText } from "@/components/ui";
+import { SectionTitle, TitleText } from "@/components/ui";
 import { ScreenView, TrackedLink } from "@/components/analytics/Analytics";
 import { shortDate } from "@/lib/home";
 import { getEventDetail, type NumberedArticle } from "@/services/repository";
@@ -16,10 +16,12 @@ import type { TimelineStepKind } from "@/types/domain";
 export const metadata: Metadata = { title: "관련 기사" };
 
 const STEP_LABEL: Record<TimelineStepKind, string> = { start: "발단", selected: "이 사건", change: "전개", now: "현재" };
+/** 전체 보기 묶음 순서 */
+const KIND_ORDER: TimelineStepKind[] = ["start", "selected", "change", "now"];
 
 /**
  * 12 관련 기사 (Figma 2063:10943): 검색창 + 흐름 제목(heading/small 20), 그 아래 64px 간격으로
- * 단계별 묶음(GUIDE_Action 소제목 + 흰 뉴스 카드), 맨 끝 '관련 뉴스 흐름' 태그. 사건의 근거 기사를 타임라인 단계별로 묶는다.
+ * 단계별 묶음(GUIDE_Action 소제목 + 흰 뉴스 카드). 같은 단계(발단·전개·현재) 기사는 한 묶음에 모은다.
  * 주소: /events/{id}/related[?step=0] — 단계를 고르면(10 '기사 n건 ›') 그 시점의 근거 기사만.
  */
 export default function RelatedPage({ params, searchParams }: PageProps<"/events/[id]/related">) {
@@ -50,15 +52,26 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
       dedupe.add(aid);
       return [a];
     });
-  let groups = event.timeline.map((s, i) => ({
+  const stepGroups = event.timeline.map((s, i) => ({
     key: `step-${i}`,
     index: i,
+    kind: s.kind,
     title: STEP_LABEL[s.kind],
     articles: stepArticles(s.articleIds, stepIndex === i ? new Set<string>() : placed),
   }));
   const rest = articles.filter((a) => !placed.has(a.article.id));
-  if (stepIndex !== null) groups = groups.filter((g) => g.index === stepIndex);
-  else if (rest.length) groups.push({ key: "rest", index: -1, title: "그 밖의 근거", articles: rest });
+  let groups: { key: string; title: string; articles: NumberedArticle[] }[];
+  if (stepIndex !== null) {
+    groups = stepGroups.filter((g) => g.index === stepIndex);
+  } else {
+    // 전체 보기: 같은 단계 이름(발단·이 사건·전개·현재)끼리 한 묶음으로 모은다. 묶음 안은 타임라인 순서 그대로
+    groups = KIND_ORDER.map((kind) => ({
+      key: `kind-${kind}`,
+      title: STEP_LABEL[kind],
+      articles: stepGroups.filter((g) => g.kind === kind).flatMap((g) => g.articles),
+    }));
+    if (rest.length) groups.push({ key: "rest", title: "그 밖의 근거", articles: rest });
+  }
   groups = groups.filter((g) => g.articles.length > 0);
   const count = groups.reduce((n, g) => n + g.articles.length, 0);
 
@@ -104,20 +117,6 @@ async function Content({ params, searchParams }: Pick<PageProps<"/events/[id]/re
               )}
             </section>
           ))
-        )}
-        {stepIndex === null && event.relatedGroups.length > 0 && (
-          <section aria-labelledby="related-flow" className="flex flex-col gap-4">
-            <SectionTitle id="related-flow">관련 뉴스 흐름</SectionTitle>
-            <ul className="flex flex-wrap gap-4">
-              {event.relatedGroups.map((rg) => (
-                <li key={rg.title}>
-                  <Tag>
-                    {rg.title} {rg.articleIds.length}건
-                  </Tag>
-                </li>
-              ))}
-            </ul>
-          </section>
         )}
       </main>
     </MemberOnly>

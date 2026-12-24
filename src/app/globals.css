@@ -765,7 +765,7 @@ html[data-splash="seen"] .splash {
  * 0.15초 기다렸다 나타나서, 금방 끝나는 로딩은 깜박이지 않는다.
  */
 .dig {
-  background: #3f1a0b;
+  background: #262a2f;
   animation: dig-in 200ms ease 150ms both;
 }
 .dig-soil {

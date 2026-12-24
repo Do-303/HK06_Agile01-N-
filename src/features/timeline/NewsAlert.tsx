@@ -15,7 +15,7 @@ export interface NewsAlertItem {
 
 /**
  * 놓친 뉴스 요약 (Figma 1826:21902): 흰 패널(안쪽 16·모서리 8) 안에
- * 첫 줄 '코발트 마커 + N개의 뉴스 요약 + 코발트 chevron-right', 16px 아래 옆으로 넘기는 작은 카드(254×60, 종이색).
+ * 첫 줄 '코발트 마커 + 놓친 소식 N개 + 코발트 chevron-right' (오너 결정: Figma 'N개의 뉴스 요약' 대신), 16px 아래 옆으로 넘기는 작은 카드(254×60, 종이색).
  * 카드는 매체·시점 12px, 헤드라인 15px 한 줄. 카드를 누르면 브리핑의 그 기사로(첫 기사는 화면 맨 위부터), 제목 줄은 브리핑 맨 위로.
  */
 export function NewsAlert({ industryId, items }: { industryId: string; items: NewsAlertItem[] }) {
@@ -29,7 +29,7 @@ export function NewsAlert({ industryId, items }: { industryId: string; items: Ne
           className="touch-48 flex min-h-[26px] w-full items-center gap-3 t-heading-section text-ink active:text-action-pressed"
         >
           <span aria-hidden className="block h-1 w-6 shrink-0 bg-link" />
-          <span className="flex-1">{items.length}개의 뉴스 요약</span>
+          <span className="flex-1">놓친 소식 {items.length}개</span>
           <ChevronRight aria-hidden size={24} strokeWidth={2} className="shrink-0 text-link" />
         </Link>
       </h2>

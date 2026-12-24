@@ -140,6 +140,10 @@ export function Splash() {
                 <rect x="20" y="248" width="305" height="1" />
               </g>
               <image className="splash-logo" href="/splash-logo.webp" x="68" y="84" width="212" height="107" />
+              {/* 누르면 시작한다는 표시: 로고 왼쪽 위(노란 반짝임 옆)에 20px 'click' (오너 요청 2026-12-24) */}
+              <text x="85" y="100" textAnchor="middle" className="splash-click fill-ink" style={{ fontSize: 20, fontWeight: 700 }}>
+                click
+              </text>
               <rect x="36" y="221" width="273" height="9" className="fill-highlight" />
               <text x="172.5" y="226" textAnchor="middle" className="t-heading-sm fill-ink">
                 흩어진 뉴스를 산업의 흐름으로

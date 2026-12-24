@@ -1,8 +1,8 @@
 "use client";
 
-import { ButtonLink, Dropdown, SectionTitle, TitleText, buttonClass, flowLinkClass } from "@/components/ui";
-import { ChevronLeft, Search } from "lucide-react";
-import { useRef, useState } from "react";
+import { ButtonLink, SectionTitle, TitleText, buttonClass, flowLinkClass } from "@/components/ui";
+import { Check, ChevronDown, ChevronLeft, Search } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -133,6 +133,126 @@ export function FolderTile({
   );
 }
 
+/** 폴더 관리 시트의 기본 폴더 줄: 이름과 '바꿀 수 없어요' 표시 */
+function FixedFolderRow({ name }: { name: string }) {
+  return (
+    <li className="flex min-h-[52px] items-center justify-between gap-2 border-b border-line py-1">
+      <span className="min-w-0 flex-1 truncate t-label-lg">{name}</span>
+      <span className="shrink-0 px-2 t-label-sm text-ink-3">기본 폴더 · 바꿀 수 없어요</span>
+    </li>
+  );
+}
+
+/**
+ * 보기 드롭다운 (DROPDOWN 454:120): 353×52 흰 버튼 + 20px chevron. 누르면 바로 아래에 흰 패널(모서리 8·그림자) 목록이 펼쳐진다.
+ * 방향키·Home·End 로 옮기고 Enter·Space 로 고른다. Esc·바깥 누르기·Tab 으로 닫힌다.
+ */
+function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: ViewOption) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const listId = useId();
+  const current = VIEW_OPTIONS.find((o) => o.id === value) ?? VIEW_OPTIONS[0];
+
+  useEffect(() => {
+    if (!open) return;
+    listRef.current?.focus();
+    function onPointer(e: PointerEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [open]);
+
+  function show() {
+    setActive(Math.max(0, VIEW_OPTIONS.findIndex((o) => o.id === value)));
+    setOpen(true);
+  }
+
+  function choose(i: number) {
+    onChange(VIEW_OPTIONS[i].id);
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
+
+  return (
+    <div ref={rootRef} className="relative w-full">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            show();
+          }
+        }}
+        className="flex h-[52px] w-full items-center justify-between gap-3 rounded-md bg-card px-4 t-label-lg text-ink shadow-default active:bg-surface"
+      >
+        <span className="min-w-0 truncate">
+          <span className="sr-only">보기: </span>
+          {current.label}
+        </span>
+        <ChevronDown aria-hidden size={20} className={cn("shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          tabIndex={-1}
+          aria-label="보기"
+          aria-activedescendant={`${listId}-${active}`}
+          onKeyDown={(e) => {
+            const last = VIEW_OPTIONS.length - 1;
+            if (e.key === "ArrowDown") setActive((i) => Math.min(last, i + 1));
+            else if (e.key === "ArrowUp") setActive((i) => Math.max(0, i - 1));
+            else if (e.key === "Home") setActive(0);
+            else if (e.key === "End") setActive(last);
+            else if (e.key === "Enter" || e.key === " ") choose(active);
+            else if (e.key === "Escape") {
+              setOpen(false);
+              buttonRef.current?.focus();
+            } else if (e.key === "Tab") {
+              setOpen(false);
+              return;
+            } else return;
+            e.preventDefault();
+          }}
+          className="absolute inset-x-0 top-[calc(100%+4px)] z-20 flex flex-col rounded-md bg-card py-1 shadow-default outline-none ring-1 ring-black/5"
+        >
+          {VIEW_OPTIONS.map((o, i) => {
+            const on = o.id === value;
+            return (
+              <li
+                key={o.id}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={on}
+                onPointerEnter={() => setActive(i)}
+                onClick={() => choose(i)}
+                className={cn(
+                  "flex h-12 cursor-pointer items-center justify-between px-4 t-label-lg text-ink",
+                  i === active && "bg-paper",
+                  on && "text-link",
+                )}
+              >
+                {o.label}
+                {on && <Check aria-hidden size={20} className="shrink-0" />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** TAB (825:7139): 좌우 32 안쪽에 세 탭, 글자 heading/section 16 + 8 + 48×4 막대. 고른 탭 코발트, 나머지 tertiary */
 function ViewTabs({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -209,7 +329,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const [tab, setTab] = useState<Tab>("all");
   const [view, setView] = useState<ViewOption>("all");
   const [query, setQuery] = useState("");
-  const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "view" | "manage">(null);
+  const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "manage">(null);
   // 이름 바꾸기·삭제할 폴더
   const [target, setTarget] = useState<string | null>(null);
   const [folderName, setFolderName] = useState("");
@@ -308,19 +428,25 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               </ul>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (openFolder) {
+          {openFolder ? (
+            <button
+              type="button"
+              onClick={() => {
                 setTarget(openFolder.id);
                 setFolderName(openFolder.name);
                 setSheet("rename");
-              } else setSheet("manage");
-            }}
-            className={buttonClass("primary")}
-          >
-            수정하기
-          </button>
+              }}
+              className={buttonClass("primary")}
+            >
+              수정하기
+            </button>
+          ) : (
+            !q && (
+              <p className="t-body-sm text-ink-2">
+                {open === "none" ? `‘${DEFAULT_FOLDER}’은` : "‘모든 자료’는"} 기본 폴더라 이름을 바꾸거나 삭제할 수 없어요. 내가 만든 폴더만 바꿀 수 있어요.
+              </p>
+            )
+          )}
         </main>
       ) : (
         // 22 보관함 / 22-A 빈 보관함: 내용물 직계 간격 64
@@ -332,7 +458,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           </div>
           <div className="flex flex-col items-center gap-8">
             <ViewTabs tab={tab} onChange={setTab} />
-            <Dropdown label="보기" value={VIEW_OPTIONS.find((o) => o.id === view)?.label} onClick={() => setSheet("view")} />
+            <ViewDropdown value={view} onChange={setView} />
           </div>
           <div className="rounded-md bg-card p-4 shadow-default">
             <ul className="grid grid-cols-[repeat(3,87px)] justify-between gap-y-[30px]" aria-label="폴더">
@@ -375,62 +501,45 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </main>
       )}
 
-      {/* 보기 고르기 (드롭다운) */}
-      <BottomSheet open={sheet === "view"} onClose={() => setSheet(null)} title="보기">
+      {/* 폴더 관리: 이름 바꾸기·삭제할 폴더 고르기 */}
+      <BottomSheet open={sheet === "manage"} onClose={() => setSheet(null)} title="폴더 관리">
+        {/* 격자에 보이는 폴더 그대로. 모든 자료·기본 보관함은 기본 폴더라 바꿀 수 없다고 그 줄에 적는다 */}
         <ul className="flex flex-col">
-          {VIEW_OPTIONS.map((o) => (
-            <li key={o.id}>
+          <FixedFolderRow name="모든 자료" />
+          {folders.map((f) => (
+            <li key={f.id} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-line py-1">
+              <span className="min-w-0 flex-1 truncate t-label-lg">{f.name}</span>
               <button
                 type="button"
-                aria-current={view === o.id}
+                aria-label={`${f.name} 이름 바꾸기`}
                 onClick={() => {
-                  setView(o.id);
-                  setSheet(null);
+                  setTarget(f.id);
+                  setFolderName(f.name);
+                  setSheet("rename");
                 }}
-                className={cn("flex h-12 w-full items-center rounded-md px-3 t-body-md active:bg-surface", view === o.id && "bg-paper font-medium")}
+                className="touch-48 h-11 px-2 t-label-sm text-link active:text-link-pressed"
               >
-                {view === o.id && <span aria-hidden>✓&nbsp;</span>}
-                {o.label}
+                이름 바꾸기
+              </button>
+              <button
+                type="button"
+                aria-label={`${f.name} 삭제`}
+                onClick={() => {
+                  setTarget(f.id);
+                  setSheet("delete");
+                }}
+                className="touch-48 h-11 px-2 t-label-sm text-ink-2 active:text-ink"
+              >
+                삭제
               </button>
             </li>
           ))}
+          <FixedFolderRow name={DEFAULT_FOLDER} />
         </ul>
-      </BottomSheet>
-
-      {/* 폴더 관리: 이름 바꾸기·삭제할 폴더 고르기 */}
-      <BottomSheet open={sheet === "manage"} onClose={() => setSheet(null)} title="폴더 관리">
-        {folders.length === 0 ? (
-          <p className="t-body-sm text-ink-2">만든 폴더가 없어요. 폴더 격자의 ‘＋’로 만들 수 있어요.</p>
-        ) : (
-          <ul className="flex flex-col">
-            {folders.map((f) => (
-              <li key={f.id} className="flex items-center justify-between gap-2 border-b border-line py-1">
-                <span className="min-w-0 flex-1 truncate t-label-lg">{f.name}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTarget(f.id);
-                    setFolderName(f.name);
-                    setSheet("rename");
-                  }}
-                  className="touch-48 h-11 px-2 t-label-sm text-ink-2"
-                >
-                  이름 바꾸기
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTarget(f.id);
-                    setSheet("delete");
-                  }}
-                  className="touch-48 h-11 px-2 t-label-sm text-ink-2"
-                >
-                  삭제
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {folders.length === 0 && <p className="mt-3 t-body-sm text-ink-2">내가 만든 폴더는 이름을 바꾸거나 삭제할 수 있어요.</p>}
+        <button type="button" onClick={openCreate} className={cn(buttonClass("outline"), "mt-4")}>
+          새 폴더 만들기
+        </button>
       </BottomSheet>
 
       <BottomSheet

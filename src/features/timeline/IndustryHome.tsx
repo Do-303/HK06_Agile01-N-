@@ -103,9 +103,13 @@ function Home({ data }: { data: IndustryHomeData }) {
     setFirstVisit(since === null); // eslint-disable-line react-hooks/set-state-in-effect -- 기기 저장소는 하이드레이션 뒤에만 읽을 수 있다
   }, [industry.id]);
 
+  // 이 화면에서 달을 직접 골랐는지 (첫 방문이라도 고른 뒤에는 목록을 보여 준다)
+  const [picked, setPicked] = useState(false);
+
   function selectMonth(m: string) {
     if (m === month) return; // 보던 달을 다시 눌러도 펼친 목록을 접지 않는다
     setMonth(m);
+    setPicked(true);
     setExpanded(false);
     // 고른 달을 주소에 남긴다: 사건을 보고 돌아오면 같은 달·위치로 (15 '복귀 시 월과 위치 유지')
     const url = new URL(window.location.href);
@@ -148,6 +152,9 @@ function Home({ data }: { data: IndustryHomeData }) {
   const isLatest = month === latestMonth;
   // 13~16: 최신 달이 아니거나 뉴스가 없는 달은 구분선 + 'N건의 뉴스가 발견되었어요' 제목을 둔다 (04 최신 달은 카드만)
   const countTitle = !isLatest || events.length === 0;
+  // Figma 08 첫 방문 홈은 검색창에서 끝난다. 그 모양은 '첫 방문 + 최신 달 첫 화면'일 때만 쓴다.
+  // 주소로 다른 달이 열렸거나(사건 상세 '뒤로'·달 모아보기 '뒤로' 등) 달을 고른 뒤에는 목록을 보여 준다 (텅 빈 화면 방지)
+  const hideList = firstVisit === true && isLatest && !picked;
   const sortLabel = (
     <span className="flex shrink-0 items-center gap-2 t-label-sm text-link">
       최신순
@@ -216,61 +223,67 @@ function Home({ data }: { data: IndustryHomeData }) {
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
           </div>
 
-          {/* Figma 08 첫 방문 홈은 검색창에서 끝난다 (오너 결정 2026-12-24: 전부 Figma 대로) → 첫 방문엔 월별 카드 목록을 숨긴다 */}
-          {firstVisit !== true && (
-          <div className="flex flex-col gap-4">
-            {countTitle && (
-              <>
-                <hr className="border-0 border-t border-line" />
-                <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
-                  {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
-                </TitleText>
-              </>
-            )}
-            {!countTitle && (
-              <h3 className="sr-only">
-                {n}월 주요 뉴스 {events.length}건
-              </h3>
-            )}
-            {events.length > 0 && (
-              <ol
-                id="monthly-news"
-                className="flex flex-col gap-4"
-                onClickCapture={() =>
-                  saveFlowPosition({
-                    ...readFlowPosition(),
-                    path: here,
-                    scrollY: window.scrollY,
-                  })
-                }
-              >
-                {shown.map((e, i) => (
-                  <li key={e.id} ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined} className="scroll-mt-[124px]">
-                    {/* NEWS_SummaryCard 화이트 (1478:15179): '주요 뉴스' 태그 + 날짜, 제목 18/700, 12px 설명 */}
-                    <TrackedLink {...newsLink(e, here, i, year)} className="block rounded-md active:[&>div]:bg-surface">
-                      <NewsSummaryCard
-                        tag="주요 뉴스"
-                        meta={shortDate(e.date)}
-                        title={e.title}
-                        titleAs="span"
-                        description={e.summary ? <span className="t-caption">{e.summary}</span> : undefined}
-                      />
-                    </TrackedLink>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {hidden > 0 && (
-              <button type="button" aria-expanded={expanded} aria-controls="monthly-news" onClick={toggleMore} className={grayButtonClass}>
-                {expanded ? "접기" : `더보기 (${hidden}건)`}
-              </button>
-            )}
-          </div>
+          {/* Figma 08 첫 방문 홈은 검색창에서 끝난다 (오너 결정 2026-12-24: 전부 Figma 대로) → hideList 참고 */}
+          {!hideList && (
+            <div className="flex flex-col gap-4">
+              {countTitle && (
+                <>
+                  <hr className="border-0 border-t border-line" />
+                  <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
+                    {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
+                  </TitleText>
+                </>
+              )}
+              {!countTitle && (
+                <h3 className="sr-only">
+                  {n}월 주요 뉴스 {events.length}건
+                </h3>
+              )}
+              {events.length > 0 && (
+                <ol
+                  id="monthly-news"
+                  className="flex flex-col gap-4"
+                  onClickCapture={() =>
+                    saveFlowPosition({
+                      ...readFlowPosition(),
+                      path: here,
+                      scrollY: window.scrollY,
+                    })
+                  }
+                >
+                  {shown.map((e, i) => (
+                    <li key={e.id} ref={i === MONTH_NEWS_SHOWN - 1 ? pivotRef : undefined} className="scroll-mt-[124px]">
+                      {/* NEWS_SummaryCard 화이트 (1478:15179): '주요 뉴스' 태그 + 날짜, 제목 18/700, 12px 설명 */}
+                      <TrackedLink {...newsLink(e, here, i, year)} className="block rounded-md active:[&>div]:bg-surface">
+                        <NewsSummaryCard
+                          tag="주요 뉴스"
+                          meta={shortDate(e.date)}
+                          title={e.title}
+                          titleAs="span"
+                          description={e.summary ? <span className="t-caption">{e.summary}</span> : undefined}
+                        />
+                      </TrackedLink>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {hidden > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls="monthly-news"
+                  onClick={toggleMore}
+                  className={grayButtonClass}
+                >
+                  {expanded ? "접기" : `더보기 (${hidden}건)`}
+                </button>
+              )}
+            </div>
           )}
         </section>
 
         {/* Figma 16: 뉴스가 없는 달은 구역 아래 코발트 버튼으로 그 달 기사 모아보기 */}
-        {firstVisit !== true && events.length === 0 && (
+        {!hideList && events.length === 0 && (
           <ButtonLink variant="cta" href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
             {n}월 기사 모두 보기
           </ButtonLink>
