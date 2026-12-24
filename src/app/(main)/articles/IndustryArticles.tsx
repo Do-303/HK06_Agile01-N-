@@ -65,8 +65,9 @@ export function IndustryArticles({
       {ready ? (
         <div className="relative">
           <ArticleCards articles={articles.slice(0, SECTION_SHOWN)} from={from} />
-          {/* Figma 2199:30293 image 108: 마지막 카드 오른쪽 아래 97×94, 카드 끝보다 31px 위에서 시작해 오른쪽으로 11px 나간다 */}
-          <Mole pose="magnifier" height={94} className="pointer-events-none absolute top-full -right-[11px] z-[1] -mt-[31px] -scale-x-100" />
+          {/* 마지막 카드 오른쪽 아래 돋보기 두더지 (높이 48). 카드 아래 여백(16)에 18px 걸치고 30px 만 아래로 나가
+              구역 사이(32) 안에 머문다 → 카드 글자·다음 구역 '기사 전체 보기'를 가리지 않는다 (오너 요청 2026-12-25) */}
+          <Mole pose="magnifier" height={48} className="pointer-events-none absolute top-full right-0 z-[1] -mt-[18px] -scale-x-100" />
         </div>
       ) : (
         <Notice>{industry.name} 산업 기사는 준비 중이에요.</Notice>
