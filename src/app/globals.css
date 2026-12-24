@@ -68,16 +68,15 @@
  * t-item-md·t-item heading/section 16 · t-text body/small 14 · t-small·t-tiny metadata 12 · t-tag label/small 12
  */
 /*
- * 화면 제목 (Figma TITLE_Page, v1.22): 비트로 코어 Heavy 20 / 26, 자간 2px, 가운데.
- * 비트로 코어는 라이선스상 웹 임베딩이 금지라 앱에 넣지 않고, 기기에 설치돼 있으면 그 글꼴을 쓴다.
- * 없으면 Noto Sans KR 가장 굵게(900)로 대신한다.
+ * 화면 제목 (Figma TITLE_Page, v1.22 배치: 가운데). 글꼴은 오너 결정(2026-12-25)으로 기존 Noto Sans KR 그대로
+ * (비트로 코어는 라이선스상 웹 임베딩 금지). 크기·굵기는 예전 화면 제목(t-screen)과 같다.
  */
 @utility t-page {
-  font-family: "VITRO CORE TTF", "비트로 코어 TTF", "VITRO CORE OTF", "비트로 코어 OTF", var(--font-heading);
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 26px;
-  letter-spacing: 2px;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
 }
 @utility t-screen {
   font-size: 24px;

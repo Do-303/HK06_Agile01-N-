@@ -349,7 +349,7 @@ export function IndustrySwitcher({
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      {/* Figma TITLE_Page Variant2 (v1.22): 가운데 산업 이름(비트로 코어 20) + 차콜 바탕 4px 모서리 chevron-down 상자, 사이 16.
+      {/* Figma TITLE_Page Variant2 (v1.22): 가운데 산업 이름(t-page) + 차콜 바탕 4px 모서리 chevron-down 상자, 사이 16.
           하단 탭 '산업흐름'의 첫 화면이라 뒤로(<)는 두지 않는다 (오너 결정 2026-12-24) */}
       <h1 className={headerTitleSlotClass}>
         <button
