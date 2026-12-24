@@ -239,28 +239,10 @@ export function SummarySheet({
 
 /**
  * AI 요약 다시 보기 — 편지·소포를 든 우체부 두더지 버튼 (오너 요청 2026-12-24, 그림 public/figma/mole-mail.webp).
- * 하단 탭 바(찢긴 종이 가장자리 포함) 위에 온전히 보이게 그 위(z-30, 바닥에서 124px)에 둔다. 크기 68×64.
- * - 들어오면 잠깐 뒤 나타나고, 가만히 있으면 3초마다 통통 뛰어 누르라고 알린다.
- * - 글 읽기를 가리지 않게: 스크롤하는 동안은 살짝 내려가며 사라지고(누를 수 없음), 멈추고 0.7초 뒤 다시 나타난다.
- * - 움직임 줄이기 설정이면 뛰지 않고 늘 보인다.
+ * 하단 탭 바(찢긴 종이 가장자리 포함) 위에 온전히 보이게 그 위(z-30, 바닥에서 124px)에 늘 떠 있다. 크기 68×64.
+ * 움직임만 준다: 3초마다 통통 뛰어 누르라고 알린다 (움직임 줄이기 설정이면 멈춤).
  */
 export function ReopenSummaryButton({ label }: { label: string }) {
-  const [up, setUp] = useState(false);
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let timer = window.setTimeout(() => setUp(true), reduce ? 0 : 500);
-    function onScroll() {
-      if (reduce) return;
-      setUp(false);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setUp(true), 700);
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
   return (
     <button
       type="button"
@@ -268,13 +250,10 @@ export function ReopenSummaryButton({ label }: { label: string }) {
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className={cn(
-        "mole-fab fixed right-[max(12px,calc(50%-184.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px] transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
-        up ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0",
-      )}
+      className="mole-fab fixed right-[max(12px,calc(50%-184.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- 68×64 고정 크기 꾸밈 그림 */}
-      <img src="/figma/mole-mail.webp" alt="" width={68} height={64} className={cn("block h-full w-full drop-shadow-[0_4px_6px_#292d3226]", up && "mole-fab-hop")} />
+      <img src="/figma/mole-mail.webp" alt="" width={68} height={64} className="mole-fab-hop block h-full w-full drop-shadow-[0_4px_6px_#292d3226]" />
     </button>
   );
 }
