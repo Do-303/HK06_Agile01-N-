@@ -219,8 +219,8 @@ function Home({ data }: { data: IndustryHomeData }) {
           <div className="flex flex-col gap-4">
             <div className="relative">
               <YearStrip current={latestMonth.slice(0, 4)} />
-              {/* Figma 13: 최신 달이 아닌 달에는 연도 칸 위에 발을 딛고 선 두더지 (뉴스가 2건 이상인 달) */}
-              {!isLatest && events.length > 1 && <Mole pose="peek" height={60} className="absolute -top-[31px] right-12" />}
+              {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
+              <Mole pose="peek" height={60} className="absolute -top-[31px] right-12" />
             </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />

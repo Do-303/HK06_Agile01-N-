@@ -1,3 +1,8 @@
+import { Nunito } from "next/font/google";
+
+/** 스플래시 'click' 글씨: 로고(trendig)처럼 둥글고 두툼한 느낌 (오너 요청: 같은 두께 말고 느낌만) */
+const clickFont = Nunito({ weight: "800", subsets: ["latin"], display: "swap" });
+
 /**
  * 앱을 처음 열 때 나오는 스플래시: 신문 1면이 사선 세 띠로 돌돌 말리며 뜯겨 나가고 로고 스크랩이 드러난다.
  * 로고 스크랩 배치는 Figma "00-3 스플래시"(393×852)를 따른다. 띠마다 겹을 따로 두어 말아 낸다. 움직임은 globals.css 의 .splash-* 규칙.
@@ -140,16 +145,16 @@ export function Splash() {
                 <rect x="20" y="248" width="305" height="1" />
               </g>
               {/* 로고와 'click' 은 한 묶음으로 숨 쉬듯 커졌다 작아진다 (.splash-logo).
-                  'click': 로고 왼쪽 위 20px, 위 두 줄 선·노란 반짝임과 겹치지 않게 왼쪽 아래로 비켜 −12도 기울임 (오너 요청 2026-12-24) */}
+                  'click': 로고 왼쪽 위 21px, 로고 느낌의 둥글고 두툼한 Nunito 800·로고 남색, 위 두 줄 선·로고 그림과 겹치지 않게 왼쪽 아래로 비켜 −18도 기울임 (오너 요청 2026-12-24) */}
               <g className="splash-logo">
                 <image href="/splash-logo.webp" x="68" y="84" width="212" height="107" />
                 <text
-                  x="58"
-                  y="110"
+                  x="50"
+                  y="117"
                   textAnchor="middle"
-                  transform="rotate(-12 58 104)"
-                  className="splash-click fill-ink"
-                  style={{ fontSize: 20, fontWeight: 700 }}
+                  transform="rotate(-18 50 110)"
+                  className="splash-click fill-link-strong"
+                  style={{ ...clickFont.style, fontSize: 21 }}
                 >
                   click
                 </text>
