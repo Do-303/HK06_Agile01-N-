@@ -62,13 +62,13 @@ export function BottomTabBar() {
   const member = session?.mode === "member";
   return (
     <>
-      {/* 고정된 탭 바(81px)와 그 위 찢긴 가장자리에 마지막 내용이 가리지 않게 자리를 비운다 */}
-      <div aria-hidden className="h-[calc(112px+env(safe-area-inset-bottom))] shrink-0" />
+      {/* 고정된 탭 바(66px)와 그 위 찢긴 가장자리에 마지막 내용이 가리지 않게 자리를 비운다 */}
+      <div aria-hidden className="h-[calc(92px+env(safe-area-inset-bottom))] shrink-0" />
       <nav
         aria-label="주요 메뉴"
         className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[393px] torn-bottom px-5 pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="relative mx-auto mb-5 grid h-[61px] w-[300px] grid-cols-4">
+        <ul className="relative mx-auto mb-2.5 grid h-14 w-[300px] grid-cols-4">
           {/* 칸 폭 75px, 표식 24px → 칸 가운데는 25.5px. 칸 사이를 미끄러져 옮긴다 */}
           <span
             aria-hidden
@@ -91,13 +91,13 @@ export function BottomTabBar() {
                     setPressed({ id: t.id, from: pathname });
                   }}
                   className={cn(
-                    "flex h-full w-full flex-col items-center gap-2 pt-3 active:text-link",
+                    "flex h-full w-full flex-col items-center gap-1 pt-2.5 active:text-link",
                     "transition-colors duration-300 motion-reduce:transition-none",
                     t.id === shown ? "text-link" : "text-ink-2",
                   )}
                 >
-                  <t.icon aria-hidden size={24} />
-                  <span className="text-[12px] leading-[17px] font-bold">{t.label}</span>
+                  <t.icon aria-hidden size={22} />
+                  <span className="text-[11px] leading-4 font-bold">{t.label}</span>
                 </Link>
               </li>
             );

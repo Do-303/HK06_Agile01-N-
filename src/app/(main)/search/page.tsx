@@ -85,7 +85,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search">, "searchParam
           />
         ) : (
           /* 07-G 검색 결과 없음 */
-          <div className="flex flex-col gap-16">
+          <div className="flex flex-col gap-12">
             <KeywordEmptyTop industryId={industry.id} query={q} scope={scope} industries={chipData.industries} />
             <section aria-live="polite" className="flex flex-col gap-4">
               <Divider />

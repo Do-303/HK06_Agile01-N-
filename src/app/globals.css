@@ -340,7 +340,7 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 84(헤더 아래 60 + 본문 위 24) 띄워 첫 내용이 위에서 172 에 온다.
+ * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 60(헤더 아래 36 + 본문 위 24) 띄워 첫 내용이 위에서 148 에 온다 (오너 요청 2026-12-25: 프레임을 얇게).
  * 아래 경계는 찢어진 종이(torn-top)로 그린다. 찢긴 가장자리는 위에서 약 110px.
  */
 @utility app-header {
@@ -349,7 +349,7 @@ body {
   z-index: 20;
   display: flex;
   min-height: 88px;
-  margin-bottom: 60px;
+  margin-bottom: 36px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -368,7 +368,7 @@ body {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    height: 210px;
+    height: 150px; /* 오너 요청(2026-12-25): 프레임을 얇게. 찢긴 가장자리가 위에서 약 86px (제목 줄 32~64 아래) */
     background: url("/wf/torn-top.png") 50% 50% / cover no-repeat;
     opacity: 0.8;
     pointer-events: none;
@@ -381,7 +381,7 @@ body {
     position: absolute;
     inset: auto 0 env(safe-area-inset-bottom);
     z-index: -1;
-    height: 146px;
+    height: 92px; /* 오너 요청(2026-12-25): 얇게. 찢긴 가장자리가 아래에서 약 75px, 탭 아이콘·글자(아래 10~66px)를 감싼다 */
     background: url("/wf/torn-bottom.png") 0 0 / 100% 100% no-repeat;
     opacity: 0.8;
     transform: rotate(180deg);
@@ -389,9 +389,9 @@ body {
   }
 }
 
-/* 바닥 고정 버튼 영역: 하단 탭 바(81px)와 그 위 찢긴 종이 가장자리(바닥에서 약 112px)보다 위에 붙는다 */
+/* 바닥 고정 버튼 영역: 하단 탭 바(66px)와 그 위 찢긴 종이 가장자리(바닥에서 약 75px)보다 위에 붙는다 */
 @utility above-tabbar {
-  bottom: calc(120px + env(safe-area-inset-bottom));
+  bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 /* 헤더 오른쪽 아이콘 버튼 (24px 아이콘, 누르는 영역 48px) */

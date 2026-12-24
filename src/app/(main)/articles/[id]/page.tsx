@@ -102,7 +102,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
         </div>
       </header>
       {/* Figma 18 내용물 슬롯(직계 간격 64): 기사 제목과 출처 + 구분선 → 사실·맥락·영향 흰 SLOT_Section(간격 36) → 버튼(간격 18) */}
-      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-24">{/* pb-24: 하단 고정 버튼 줄에 마지막 내용이 가리지 않게 */}
+      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-24">{/* pb-24: 하단 고정 버튼 줄에 마지막 내용이 가리지 않게 */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4">
             {/* 연결된 사건이 없으면 산업과 달만 (와이어프레임 '기사 상세 표시 기준') */}
@@ -132,9 +132,9 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           {more}
         </section>
 
-        {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히 44px, 하단 탭 바 찢긴 가장자리보다 위(132px)에 떠 있다.
+        {/* 하단 고정 버튼 줄 (오너 시안): 원문 보기(테두리) · 흐름에서 보기(차콜)를 반반 나란히 44px, 하단 탭 바 찢긴 가장자리보다 위에 떠 있다.
             뒤 글이 비치지 않게 종이색 그라데이션을 깐다 */}
-        <div className="fixed inset-x-0 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-5 pb-8">
+        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full max-w-[393px] gap-3 bg-linear-to-t from-paper from-75% to-transparent px-5 pt-5 pb-8">
           {article.url ? (
             <a href={article.url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "md", "min-w-0 flex-1")}>
               원문 보기 <ArrowUpRight aria-hidden size={18} />

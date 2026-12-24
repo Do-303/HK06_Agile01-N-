@@ -172,7 +172,7 @@ function Home({ data }: { data: IndustryHomeData }) {
         <IndustrySwitcher industries={data.industries} current={industry} />
       </header>
       {/* Figma 04·13~16 관심 산업 홈: 놓친 뉴스 요약 → 월별 주요 뉴스. 내용물 슬롯 위 24, 구역 사이 64 */}
-      <main className="flex flex-1 flex-col gap-16 px-5 pt-6 pb-6">
+      <main className="flex flex-1 flex-col gap-12 px-5 pt-6 pb-6">
         <ScrollRestorer />
         {firstVisit === true && (
           // Figma 08 첫 방문 홈: '놓친 소식 표시' 소제목 + NEWS_Card(흰 바탕·그림자, 안쪽 16, 간격 8) 안내

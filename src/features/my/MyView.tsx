@@ -121,7 +121,7 @@ function MemberSettings({
           )}
         </div>
 
-        <section aria-labelledby="my-about" className="mt-16 flex flex-col gap-4">
+        <section aria-labelledby="my-about" className="mt-12 flex flex-col gap-4">
           <SectionTitle id="my-about" marker={false}>
             서비스 안내
           </SectionTitle>
@@ -141,7 +141,7 @@ function MemberSettings({
             signOut();
             router.replace("/articles");
           }}
-          className={buttonClass("danger", "lg", "mt-16")}
+          className={buttonClass("danger", "lg", "mt-12")}
         >
           로그아웃
         </button>

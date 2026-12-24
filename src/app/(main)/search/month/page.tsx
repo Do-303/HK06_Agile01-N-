@@ -49,7 +49,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search/month">, "searc
       <TopBar back={{ href: back, label: "관련 기사 모아보기" }} />
       <main className="flex flex-1 flex-col">
         {/* Figma 07-F: 검색칸 · (64) · [구분선 · 제목 두 줄 + 최신순 · 기사 카드] (간격 16) */}
-        <div className="flex flex-col gap-16 px-5 pt-6">
+        <div className="flex flex-col gap-12 px-5 pt-6">
           <KeywordForm key={q} industryId={industry.id} initial={q} scope={scope} />
           <section aria-labelledby="month-articles-title" className="flex flex-col gap-4">
             <Divider />

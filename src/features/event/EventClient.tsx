@@ -356,7 +356,7 @@ export function ReopenSummaryButton({ label }: { label: string }) {
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className="mole-fab fixed origin-bottom right-[max(12px,calc(50%-184.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
+      className="mole-fab fixed origin-bottom right-[max(12px,calc(50%-184.5px))] bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- 68×64 고정 크기 꾸밈 그림 */}
       <img src="/figma/mole-mail.webp" alt="" width={68} height={64} className="mole-fab-hop block h-full w-full drop-shadow-[0_4px_6px_#292d3226]" />
