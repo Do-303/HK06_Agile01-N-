@@ -46,7 +46,7 @@ export function IndustryArticles({
   const titleId = `industry-${industry.id}`;
   const ready = articles.length > 0;
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-8">
+    <section aria-labelledby={titleId} className="flex flex-col gap-4">
       <SectionTitle
         as="h3"
         id={titleId}
