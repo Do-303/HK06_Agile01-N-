@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonLink, SectionTitle, TitleText, buttonClass, flowLinkClass } from "@/components/ui";
-import { Check, ChevronDown, ChevronLeft, Pencil, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -115,8 +115,8 @@ export function FolderTile({
       {/* eslint-disable-next-line @next/next/no-img-element -- 87×60 고정 크기 Figma 폴더 그림(SVG) */}
       <img src={src} alt="" width={87} height={60} className="absolute inset-0 block" />
       {tone === "add" ? (
-        <span aria-hidden className="absolute inset-x-0 top-[12px] text-center text-[32px] leading-[42px] font-medium text-link">
-          +
+        <span aria-hidden className="absolute inset-x-0 top-[14px] flex justify-center text-link">
+          <Plus size={30} strokeWidth={2} />
         </span>
       ) : (
         <span

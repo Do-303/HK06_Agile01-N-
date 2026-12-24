@@ -921,3 +921,30 @@ html[data-splash="seen"] .splash {
     animation: none;
   }
 }
+
+/* 사건 상세 AI 요약 두더지 버튼 (features/event/EventClient ReopenSummaryButton): 3초마다 통통 */
+.mole-fab-hop {
+  transform-origin: 50% 100%;
+  animation: mole-fab-hop 3s ease-in-out 1.2s infinite;
+}
+@keyframes mole-fab-hop {
+  0%,
+  82%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  86% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  91% {
+    transform: translateY(-7px) scale(0.97, 1.04);
+  }
+  96% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mole-fab-hop {
+    animation: none;
+  }
+}

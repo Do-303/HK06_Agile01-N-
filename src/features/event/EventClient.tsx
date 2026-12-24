@@ -238,10 +238,29 @@ export function SummarySheet({
 }
 
 /**
- * AI 요약 다시 보기 — 오른쪽 아래 떠 있는 버튼 (오너 요청 2026-12-24: 맨 아래 코발트 버튼 대신).
- * 62×50 코발트 둥근 네모(모서리 10) 안 흰 세리프 굵은 'AI' (오너 시안), 하단 탭 바(찢긴 가장자리 120px) 바로 위, 앱 폭(393) 오른쪽 20px 안쪽.
+ * AI 요약 다시 보기 — 땅(하단 탭 바의 찢긴 종이 가장자리) 속에서 고개를 내미는 두더지 버튼 (오너 요청 2026-12-24).
+ * 그림은 public/figma/mole-hole.webp(흙더미 + 두더지, 오너 제공). 탭 바 뒤(z-20)에 있어 내려가면 종이 밑으로 숨는다.
+ * - 들어오면 잠깐 뒤 땅에서 쑥 올라오고, 가만히 있으면 3초마다 통통 뛰어 누르라고 알린다.
+ * - 글 읽기를 가리지 않게: 스크롤하는 동안은 땅속으로 내려가고, 멈추고 0.7초 뒤 다시 올라온다. 크기 76×59.
+ * - 움직임 줄이기 설정이면 뛰지 않고 늘 올라와 있다.
  */
 export function ReopenSummaryButton({ label }: { label: string }) {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer = window.setTimeout(() => setUp(true), reduce ? 0 : 500);
+    function onScroll() {
+      if (reduce) return;
+      setUp(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setUp(true), 700);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
   return (
     <button
       type="button"
@@ -249,9 +268,13 @@ export function ReopenSummaryButton({ label }: { label: string }) {
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className="fixed right-[max(20px,calc(50%-176.5px))] bottom-[calc(124px+env(safe-area-inset-bottom))] z-30 flex h-[50px] w-[62px] items-center justify-center rounded-[10px] bg-link font-serif text-[22px] leading-none font-bold text-white shadow-[0_4px_12px_0_#3155d94d] active:bg-link-pressed"
+      className={cn(
+        "mole-fab fixed right-[max(16px,calc(50%-180.5px))] bottom-[calc(114px+env(safe-area-inset-bottom))] z-20 block h-[59px] w-[76px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none",
+        up ? "translate-y-0" : "translate-y-[80%]",
+      )}
     >
-      AI
+      {/* eslint-disable-next-line @next/next/no-img-element -- 76×59 고정 크기 꾸밈 그림 */}
+      <img src="/figma/mole-hole.webp" alt="" width={76} height={59} className={cn("block h-full w-full", up && "mole-fab-hop")} />
     </button>
   );
 }

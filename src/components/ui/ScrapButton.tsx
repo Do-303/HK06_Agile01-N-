@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bookmark } from "lucide-react";
+import { DEFAULT_FOLDER, FolderTile } from "@/features/library/LibraryView";
+import { buttonClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
 import {
+  createFolder,
+  moveScrap,
   readLibrary,
   removeScrap,
   toggleScrap,
@@ -16,8 +20,10 @@ import {
 import { openScrapLogin } from "./FlowLogin";
 
 /**
- * 스크랩 버튼. 누르면 바로 저장한다(이동준 MVP '스크랩은 기사에서 즉시 저장하고 보관함에서 확인').
- * - 로그인하지 않았으면 18-A 로그인 안내. 로그인하면 이 화면에 머문 채 바로 저장한다.
+ * 스크랩 버튼. 누르면 북마크 아래로 '어느 폴더에 저장할까요?' 드롭다운이 먼저 열린다 (오너 요청 2026-12-24).
+ *   기본 보관함 + 내 폴더 + 맨 끝 '+'(새 폴더) 그림 줄에서 고르면(고른 폴더는 진한 색) '이 폴더에 저장하기'로 저장한다.
+ * - 이미 저장돼 있으면 누를 때 바로 뺀다.
+ * - 로그인하지 않았으면 18-A 로그인 안내. 로그인하면 이 화면에 머문 채 폴더 드롭다운을 연다.
  * - 저장하면 화면 위에 토스트로 무엇을 저장했는지 보여 주고 '취소'(저장 되돌리기)·'폴더'(21-A 선택 정리)를 준다
  *   (오너 요청 2026-12-24: 21 폴더 선택 시트 대신 상단 토스트).
  * 모양은 루시드 북마크 아이콘(저장하면 코발트로 채움). label('스크랩'·'저장')은 스크린 리더 이름과 툴팁에 쓴다.
@@ -36,26 +42,39 @@ export function ScrapButton({
   const [message, setMessage] = useState("");
   /** 방금 저장한 항목: 화면 위 토스트로 무엇을 저장했는지 보여 주고 취소할 수 있게 한다 */
   const [toast, setToast] = useState<{ id: string; title: string } | null>(null);
+  const [picking, setPicking] = useState(false);
   const saved = library?.scraps.some((s) => s.key === content.key) ?? false;
   const kindText = SCRAP_KIND_TEXT[content.kind];
 
-  function save() {
-    // 이미 담겨 있으면 다시 누를 때 뺀다
-    const added = toggleScrap(content);
-    setMessage(added ? `${kindText}을(를) 보관함에 담았어요` : `${kindText}을(를) 보관함에서 뺐어요`);
-    const id = added ? (readLibrary().scraps.find((s) => s.key === content.key)?.id ?? null) : null;
-    setToast(id ? { id, title: content.title } : null);
+  /** 고른 폴더에 저장 (folderId null = 기본 보관함) 하고 토스트를 띄운다 */
+  function saveTo(folderId: string | null) {
+    setPicking(false);
+    if (readLibrary().scraps.some((s) => s.key === content.key)) return;
+    toggleScrap(content);
+    const id = readLibrary().scraps.find((s) => s.key === content.key)?.id ?? null;
+    if (!id) return;
+    if (folderId) moveScrap(id, folderId);
+    const folderName = folderId ? (readLibrary().folders.find((f) => f.id === folderId)?.name ?? DEFAULT_FOLDER) : DEFAULT_FOLDER;
+    setMessage(`${kindText}을(를) ${folderName}에 저장했어요`);
+    setToast({ id, title: content.title });
   }
 
   function onClick() {
     if (session?.mode !== "member") {
       openScrapLogin(() => {
         // 로그인한 뒤 같은 대상이 이미 보관함에 있으면 그대로 둔다
-        if (!readLibrary().scraps.some((s) => s.key === content.key)) save();
+        if (!readLibrary().scraps.some((s) => s.key === content.key)) setPicking(true);
       });
       return;
     }
-    save();
+    if (saved) {
+      // 이미 담겨 있으면 다시 누를 때 뺀다
+      toggleScrap(content);
+      setToast(null);
+      setMessage(`${kindText}을(를) 보관함에서 뺐어요`);
+      return;
+    }
+    setPicking(true);
   }
 
   // v1.15 아이콘: 루시드 북마크 24px. 저장하면 코발트로 채운 북마크. label 은 스크린 리더 이름에 쓴다
@@ -67,6 +86,7 @@ export function ScrapButton({
         type="button"
         onClick={onClick}
         aria-pressed={saved}
+        aria-haspopup={saved ? undefined : "dialog"}
         aria-label={name}
         title={saved ? "저장됨" : (label ?? "스크랩")}
         className={cn(
@@ -86,6 +106,7 @@ export function ScrapButton({
           {message}
         </span>
       )}
+      {picking && <FolderPicker onSave={saveTo} onCancel={() => setPicking(false)} />}
       {toast && (
         <SavedToast
           key={toast.id}
@@ -159,5 +180,112 @@ function SavedToast({
         폴더
       </Link>
     </div>
+  );
+}
+
+/**
+ * 저장 폴더 드롭다운 (오너 시안): 북마크(헤더 오른쪽) 아래로 내려오는 종이색 상자(모서리 8, 안쪽 20, 간격 16).
+ * '어느 폴더에 저장할까요?'(heading/small) → 흰 폴더 줄(가로 스크롤, FolderTile 87×60, 고른 폴더는 진한 색)
+ * — 기본 보관함 · 내 폴더들 · 맨 끝 '+'(Lucide plus, 누르면 이름 입력 → 새 폴더를 만들고 바로 고름)
+ * → 흰 세컨더리 '이 폴더에 저장하기' → 텍스트 '취소'.
+ * 모달 dialog 라 AI 요약 팝업 안에서도 위에 뜬다. Esc·바깥 누르기·취소로 닫는다(저장하지 않음).
+ */
+function FolderPicker({ onSave, onCancel }: { onSave: (folderId: string | null) => void; onCancel: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const library = useLibrary();
+  const folders = library?.folders ?? [];
+  const [picked, setPicked] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+
+  // 열기만 한다. 닫을 때 close() 를 부르면 onClose → onCancel 이 돌아(개발 모드 이중 실행 포함) 곧바로 사라진다.
+  // 화면에서 빠지면 열린 dialog 도 함께 사라지므로 정리는 필요 없다.
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+
+  function addFolder() {
+    const f = createFolder(name);
+    if (!f) return;
+    setPicked(f.id);
+    setAdding(false);
+    setName("");
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onCancel}
+      onClick={(e) => {
+        if (e.target === ref.current) onCancel();
+      }}
+      aria-labelledby="folder-picker-title"
+      className="toast-drop mx-auto mt-[calc(84px+env(safe-area-inset-top))] mb-auto w-[calc(100%-40px)] max-w-[353px] rounded-md bg-paper p-0 text-ink shadow-[0_8px_24px_0_#292d3226] backdrop:bg-ink/20"
+    >
+      <div className="flex flex-col gap-4 p-5">
+        <h2 id="folder-picker-title" className="t-heading-sm">
+          어느 폴더에 저장할까요?
+        </h2>
+        <div className="rounded-md bg-card py-4 pl-4">
+          <ul aria-label="폴더" className="flex gap-6 overflow-x-auto pr-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <li className="shrink-0">
+              <FolderTile
+                name={DEFAULT_FOLDER}
+                tone={picked === null ? "dark" : "default"}
+                label={DEFAULT_FOLDER}
+                pressed={picked === null}
+                onClick={() => setPicked(null)}
+              />
+            </li>
+            {folders.map((f) => (
+              <li key={f.id} className="shrink-0">
+                <FolderTile
+                  name={f.name}
+                  tone={picked === f.id ? "dark" : "default"}
+                  label={f.name}
+                  pressed={picked === f.id}
+                  onClick={() => setPicked(f.id)}
+                />
+              </li>
+            ))}
+            <li className="shrink-0">
+              <FolderTile name="" tone="add" label="새 폴더 만들기" pressed={adding} onClick={() => setAdding((v) => !v)} />
+            </li>
+          </ul>
+          {adding && (
+            <form
+              className="mt-4 flex gap-2 pr-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addFolder();
+              }}
+            >
+              <label className="sr-only" htmlFor="new-folder-name">
+                새 폴더 이름
+              </label>
+              <input
+                id="new-folder-name"
+                autoFocus
+                value={name}
+                maxLength={30}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="새 폴더 이름"
+                className="h-11 min-w-0 flex-1 rounded-md bg-paper px-3 t-body-sm text-ink placeholder:text-ink-3"
+              />
+              <button type="submit" disabled={!name.trim()} className={buttonClass("primary", "md", "shrink-0")}>
+                만들기
+              </button>
+            </form>
+          )}
+        </div>
+        <button type="button" onClick={() => onSave(picked)} className={buttonClass("secondary")}>
+          이 폴더에 저장하기
+        </button>
+        <button type="button" onClick={onCancel} className={buttonClass("text", "md", "self-center")}>
+          취소
+        </button>
+      </div>
+    </dialog>
   );
 }
