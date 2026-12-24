@@ -89,7 +89,8 @@ function MemberSettings({
             {shown.length === 0 ? (
               <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 고른 산업이 없어요.</p>
             ) : (
-              <ul className="grid grid-cols-3 gap-x-[10px] gap-y-3 rounded-md bg-card p-4 shadow-default" aria-label="구독 산업">
+              <div className="flex flex-col gap-4 rounded-md bg-card p-4 shadow-default">
+                <ul className="grid grid-cols-3 gap-x-[10px] gap-y-3" aria-label="구독 산업">
                 {shown.map((i) => {
                   const on = subscribed(i.id);
                   return (
@@ -105,13 +106,19 @@ function MemberSettings({
                     </li>
                   );
                 })}
-              </ul>
+                </ul>
+                {/* v1.22 19: 수정하기는 구독 산업 패널 안, 칩 아래 */}
+                <Link href="/onboarding" className={buttonClass("outline")}>
+                  수정하기
+                </Link>
+              </div>
             )}
           </section>
-
-          <Link href="/onboarding" className={buttonClass("outline")}>
-            수정하기
-          </Link>
+          {shown.length === 0 && (
+            <Link href="/onboarding" className={buttonClass("outline")}>
+              수정하기
+            </Link>
+          )}
         </div>
 
         <section aria-labelledby="my-about" className="mt-16 flex flex-col gap-4">
@@ -127,14 +134,14 @@ function MemberSettings({
           </ul>
         </section>
 
-        {/* 로그아웃은 맨 아래 (오너 요청 2026-12-24: 계정·로그인 방법 상자 삭제, 로그아웃을 맨 밑으로) */}
+        {/* 로그아웃은 맨 아래 (오너 요청 2026-12-24: 계정·로그인 방법 상자 삭제, 로그아웃을 맨 밑으로). 색은 v1.22 BTN 삭제하기(빨강) */}
         <button
           type="button"
           onClick={() => {
             signOut();
             router.replace("/articles");
           }}
-          className={buttonClass("secondary", "lg", "mt-16")}
+          className={buttonClass("danger", "lg", "mt-16")}
         >
           로그아웃
         </button>

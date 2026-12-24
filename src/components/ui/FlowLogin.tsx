@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { signIn, useSession, type Provider } from "@/store/session";
 import { onboardingHref } from "@/lib/home";
@@ -126,9 +128,15 @@ export function FlowLoginHost() {
           </p>
         </div>
         <div className="flex flex-col gap-3">
-          <LoginButton onClick={() => login("kakao")}>카카오로 시작하기</LoginButton>
-          <LoginButton onClick={() => login("google")}>Google로 시작하기</LoginButton>
-          <LoginButton onClick={() => login("email")}>이메일로 시작하기</LoginButton>
+          <LoginButton tone="kakao" onClick={() => login("kakao")}>
+            카카오로 시작하기
+          </LoginButton>
+          <LoginButton tone="outline" onClick={() => login("google")}>
+            Google로 시작하기
+          </LoginButton>
+          <LoginButton tone="gray" onClick={() => login("email")}>
+            이메일로 시작하기
+          </LoginButton>
           <button
             type="button"
             onClick={() => setNext(null)}
@@ -142,15 +150,24 @@ export function FlowLoginHost() {
   );
 }
 
-/** Figma 02: 평소엔 흰 바탕·차콜 테두리. 누르는 동안만 차콜 바탕·흰 글자 */
-function LoginButton({ onClick, children }: { onClick: () => void; children: string }) {
+/**
+ * v1.22 02 로그인 버튼 (BTN): 카카오 = 형광 노랑 바탕 + 오른쪽 번개(Lucide zap) 아이콘,
+ * Google = 흰 바탕·차콜 2px 테두리(Outline), 이메일 = 종이색 바탕(Gray). 모두 52px·모서리 8·label/large
+ */
+function LoginButton({ tone, onClick, children }: { tone: "kakao" | "outline" | "gray"; onClick: () => void; children: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="h-[52px] w-full rounded-md border-2 border-ink bg-card px-4 t-label-lg text-ink active:bg-action active:text-white"
+      className={cn(
+        "flex h-[52px] w-full items-center justify-center gap-2 rounded-md px-4 t-label-lg text-ink",
+        tone === "kakao" && "bg-highlight active:brightness-95",
+        tone === "outline" && "border-2 border-ink bg-card active:bg-action active:text-white",
+        tone === "gray" && "bg-paper shadow-default active:bg-surface",
+      )}
     >
       {children}
+      {tone === "kakao" && <Zap aria-hidden size={24} strokeWidth={2} />}
     </button>
   );
 }

@@ -4,9 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
-import { Mole } from "@/components/ui/Mole";
 import { SectionTitle, sectionActionClass } from "@/components/ui";
-import { CalendarSearch, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { ScreenView } from "@/components/analytics/Analytics";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { PERIOD_END, PERIOD_START } from "@/lib/flow";
@@ -53,16 +52,8 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
   return (
     <MemberOnly next={here}>
       <ScreenView type="month_articles" industryId={industry.id} flowYear={month.slice(0, 4)} />
-      <TopBar
-        back={{ href: home, label: `${n}월 기사 모아보기` }}
-        deco={<Mole pose="camera" height={51} className="absolute top-[14px] left-[220px]" />}
-        right={
-          /* Figma 17: 오른쪽 calendar-search 아이콘 = 다른 달 선택하기 (홈의 같은 달 선택 위치로) */
-          <Link href={home} aria-label="다른 달 선택하기" className="touch-48 flex size-6 items-center justify-center text-ink active:text-action-pressed">
-            <CalendarSearch aria-hidden size={24} strokeWidth={2} />
-          </Link>
-        }
-      />
+      {/* v1.22 17: 헤더는 '< n월 기사 모아보기' 만 (예전 카메라 두더지·달력 아이콘 없음). 다른 달은 뒤로 가서 고른다 */}
+      <TopBar back={{ href: home, label: `${n}월 기사 모아보기` }} />
       {/* Figma 17: SLOT_Section (제목 26 · 32 · 카드 간격 16) */}
       <main className="flex flex-1 flex-col px-5 pt-6 pb-[84px]">
         <section aria-labelledby="month-articles-title" className="flex flex-col gap-8">

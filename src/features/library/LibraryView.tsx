@@ -114,22 +114,20 @@ export function FolderTile({
   pressed?: boolean;
   onClick: () => void;
 }) {
-  const src = tone === "dark" ? "/figma/E/folder-dark.svg" : tone === "add" ? "/figma/E/folder-add.svg" : "/figma/E/folder-default.svg";
+  // v1.22 FOLDER (1756:23050) 71×49: 기본(연한 코발트)·진함(코발트, 흰 글자)·폴더 추가(+). 이름은 아래쪽 가운데 12 Medium 한 줄
+  const src = tone === "dark" ? "/figma/F/folder-dark.svg" : tone === "add" ? "/figma/F/folder-add.svg" : "/figma/F/folder-default.svg";
   return (
-    <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className="relative block h-[60px] w-[87px] active:opacity-80">
-      {/* eslint-disable-next-line @next/next/no-img-element -- 87×60 고정 크기 Figma 폴더 그림(SVG) */}
-      <img src={src} alt="" width={87} height={60} className="absolute inset-0 block" />
+    <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className="relative block h-[49px] w-[71px] active:opacity-80">
+      {/* eslint-disable-next-line @next/next/no-img-element -- 71×49 고정 크기 Figma 폴더 그림(SVG) */}
+      <img src={src} alt="" width={71} height={49} className="absolute inset-0 block" />
       {tone === "add" ? (
-        <span aria-hidden className="absolute inset-x-0 top-[14px] flex justify-center text-link">
-          <Plus size={30} strokeWidth={2} />
+        <span aria-hidden className="absolute inset-x-0 top-[17px] flex justify-center text-link">
+          <Plus size={20} strokeWidth={2} />
         </span>
       ) : (
         <span
           aria-hidden
-          className={cn(
-            "absolute right-[6px] bottom-[6px] left-[6px] line-clamp-2 text-right t-label-sm break-all",
-            tone === "dark" ? "text-white" : "text-ink",
-          )}
+          className={cn("absolute inset-x-[6px] bottom-[5px] truncate text-center t-label-sm", tone === "dark" ? "text-white" : "text-ink")}
         >
           {name}
         </span>
@@ -474,7 +472,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             <ViewDropdown value={view} onChange={setView} />
           </div>
           <div className="rounded-md bg-card p-4 shadow-default">
-            <ul className="grid grid-cols-[repeat(3,87px)] justify-between gap-y-[30px]" aria-label="폴더">
+            <ul className="grid grid-cols-[repeat(4,71px)] justify-between gap-y-6" aria-label="폴더">
               {!empty && (
                 <li>
                   <FolderTile name="모든 자료" tone="dark" label={`모든 자료 ${scraps.filter(ofKind).length}건`} onClick={() => setOpen("all")} />

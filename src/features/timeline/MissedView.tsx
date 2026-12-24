@@ -160,7 +160,6 @@ export function MissedView({ industry, updates }: { industry: Industry; updates:
                 </ul>
               )}
             </div>
-            <p className="t-label-md text-ink-2">기사가 아니라 사건 단위로 보여줘요</p>
           </div>
         </section>
 

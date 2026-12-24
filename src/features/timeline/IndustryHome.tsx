@@ -233,9 +233,9 @@ function Home({ data }: { data: IndustryHomeData }) {
               {countTitle && (
                 <>
                   <hr className="border-0 border-t border-line" />
-                  {/* Figma 13~15: 구분선과 제목 사이 왼쪽에 갸웃하는 두더지 */}
-                  <Mole pose="question" height={50} className="-mb-3 ml-4" />
-                  <TitleText as="h3" aside={events.length > 0 ? sortLabel : undefined}>
+                  {/* Figma 13~15: 구분선과 제목 사이 왼쪽에 갸웃하는 두더지 (16 뉴스 없는 달은 제목 오른쪽) */}
+                  {events.length > 0 && <Mole pose="question" height={50} className="-mb-3 ml-4" />}
+                  <TitleText as="h3" aside={events.length > 0 ? sortLabel : <Mole pose="question" height={50} />}>
                     {events.length === 0 ? `${n}월에 선정된 주요 뉴스가 없어요!` : `${events.length}건의 뉴스가 발견되었어요`}
                   </TitleText>
                 </>
@@ -287,9 +287,9 @@ function Home({ data }: { data: IndustryHomeData }) {
           )}
         </section>
 
-        {/* Figma 16: 뉴스가 없는 달은 구역 아래 코발트 버튼으로 그 달 기사 모아보기 */}
+        {/* v1.22 16: 뉴스가 없는 달은 구역 아래 차콜 버튼으로 그 달 기사 모아보기 */}
         {!hideList && events.length === 0 && (
-          <ButtonLink variant="cta" href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
+          <ButtonLink href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`}>
             {n}월 기사 모두 보기
           </ButtonLink>
         )}

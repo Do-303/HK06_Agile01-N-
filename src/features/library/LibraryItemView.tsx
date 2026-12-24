@@ -98,6 +98,13 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
           <Rule />
         </div>
 
+        {/* v1.22 23: 제목 묶음 바로 아래 차콜 버튼 (현재 사건 상세 보기 / 기사 다시 보기) */}
+        {scrap.eventId && !eventGone ? (
+          <ButtonLink href={`/events/${scrap.eventId}`}>현재 사건 상세 보기</ButtonLink>
+        ) : scrap.articleId ? (
+          <ButtonLink href={`/articles/${scrap.articleId}?from=${encodeURIComponent(`/library/${scrap.id}`)}`}>기사 다시 보기</ButtonLink>
+        ) : null}
+
         <section aria-labelledby="saved-title" className="flex flex-col gap-8">
           <SectionTitle id="saved-title">저장한 {kind}</SectionTitle>
           {/* NEWS_SummaryCard white: 매체·날짜 + 오른쪽 '원문', 제목 18, 저장 당시 내용 */}
@@ -185,18 +192,6 @@ function Item({ scrap, folders, state }: { scrap: Scrap; folders: Folder[]; stat
           </button>
         </section>
 
-        {(scrap.eventId && !eventGone) || scrap.articleId ? (
-          <div className="flex flex-col gap-4">
-            <Rule />
-            {scrap.eventId && !eventGone ? (
-              <ButtonLink href={`/events/${scrap.eventId}`}>현재 사건 상세 보기</ButtonLink>
-            ) : (
-              <ButtonLink href={`/articles/${scrap.articleId}?from=${encodeURIComponent(`/library/${scrap.id}`)}`}>
-                기사 다시 보기
-              </ButtonLink>
-            )}
-          </div>
-        ) : null}
       </main>
 
       <BottomSheet open={sheet === "folder"} onClose={() => setSheet(null)} title="폴더 이동">

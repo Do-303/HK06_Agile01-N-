@@ -87,7 +87,7 @@ export function KeywordForm({
           maxLength={50}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="사건명 또는 키워드를 입력하세요."
+          placeholder="키워드를 통해 흐름 찾기"
           className="h-full min-w-0 flex-1 bg-transparent t-label-lg text-ink outline-none focus-visible:outline-none placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
