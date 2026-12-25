@@ -7,14 +7,14 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
 import { ButtonLink, Chip, SectionTitle, buttonClass } from "@/components/ui";
 import { Mole } from "@/components/ui/Mole";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { readPrefs, savePrefs, usePrefs, type Prefs } from "@/store/prefs";
 import { signOut, useSession } from "@/store/session";
 import type { Industry } from "@/types/domain";
 
 /**
- * 19 내 설정 (Figma 2063:9531): 구독 산업(선택 칩 패널, 칩을 누르면 구독 해제·다시 구독)
- * → 수정하기(아웃라인, 20 관심 산업 설정) → 서비스 안내 → 맨 아래 로그아웃(오너 요청으로 계정 상자 삭제·로그아웃 이동).
- * 아래 서비스 안내는 Figma 에 없지만 데이터 출처·측정 고지라 남긴다.
+ * 19 내 설정 (Figma 2199:30312, 오너 요청 2026-12-25 로 화면 그대로): 구독 산업(선택 칩 패널 + 수정하기)
+ * → 계정(개인 정보 관리 · 로그아웃). 데이터 출처·측정 고지는 '개인 정보 관리' 시트에 둔다.
  */
 export function MyView({ industries, analytics }: { industries: Industry[]; analytics: boolean }) {
   const session = useSession();
@@ -76,21 +76,22 @@ function MemberSettings({
     }
   }
 
+  const session = useSession();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const providerText = session?.mode === "member" ? PROVIDER_TEXT[session.provider] : "";
+
+  // Figma 2199:30312 19: [구독 산업: 소제목 → 16 → 흰 패널(칩 + 수정하기)] → 32 → [계정: 소제목 → 16 → 개인 정보 관리 · 로그아웃(사이 12)]
   return (
     <>
       <TopBar title="내 설정" />
-      <main className="flex flex-1 flex-col px-5 pt-6 pb-8">
-        <div className="flex flex-col gap-4">
-          {/* SLOT_Section: 소제목 → 32 → 흰 패널(안쪽 16) 안 선택 칩 */}
-          <section aria-labelledby="my-interest" className="relative flex flex-col gap-8">
-            <SectionTitle id="my-interest">구독 산업</SectionTitle>
-            {/* Figma 19: 소제목 오른쪽에서 사과 든 두더지가 패널 위로 고개를 내민다 (좌우 반전, 41×55) */}
-            <Mole pose="apple" height={55} className="absolute top-[19px] right-4 z-[1] -scale-x-100" />
+      <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-8">
+        <section aria-labelledby="my-interest" className="flex flex-col gap-4">
+          <SectionTitle id="my-interest">구독 산업</SectionTitle>
+          <div className="flex flex-col gap-4 rounded-md bg-card p-4 shadow-default">
             {shown.length === 0 ? (
-              <p className="rounded-md bg-card p-4 t-body-sm text-ink-2 shadow-default">아직 고른 산업이 없어요.</p>
+              <p className="t-body-sm text-ink-2">아직 고른 산업이 없어요.</p>
             ) : (
-              <div className="flex flex-col gap-4 rounded-md bg-card p-4 shadow-default">
-                <ul className="grid grid-cols-3 gap-x-[10px] gap-y-3" aria-label="구독 산업">
+              <ul className="grid grid-cols-3 gap-x-[10px] gap-y-3" aria-label="구독 산업">
                 {shown.map((i) => {
                   const on = subscribed(i.id);
                   return (
@@ -106,46 +107,51 @@ function MemberSettings({
                     </li>
                   );
                 })}
-                </ul>
-                {/* v1.22 19: 수정하기는 구독 산업 패널 안, 칩 아래 */}
-                <Link href="/onboarding" className={buttonClass("outline")}>
-                  수정하기
-                </Link>
-              </div>
+              </ul>
             )}
-          </section>
-          {shown.length === 0 && (
             <Link href="/onboarding" className={buttonClass("outline")}>
               수정하기
             </Link>
-          )}
-        </div>
-
-        <section aria-labelledby="my-about" className="mt-8 flex flex-col gap-4">
-          <SectionTitle id="my-about" marker={false}>
-            서비스 안내
-          </SectionTitle>
-          <ul className="flex flex-col gap-2 t-body-sm text-ink-2">
-            <li>기사: 한국경제(한경닷컴) AI·자율주행 기사</li>
-            <li>기간: 2026년 1월 – 12월</li>
-            <li>사건 요약과 기사 요약은 AI가 근거 기사로 만든 초안이에요. 번호로 근거 기사를 확인할 수 있어요.</li>
-            <li>관심 산업과 보관함은 이 기기에 저장돼요.</li>
-            {analytics && <li>이용 통계를 위해 Google 애널리틱스를 사용해요. 검색어·메모·기사 내용은 보내지 않아요.</li>}
-          </ul>
+          </div>
         </section>
 
-        {/* 로그아웃은 맨 아래 (오너 요청 2026-12-24: 계정·로그인 방법 상자 삭제, 로그아웃을 맨 밑으로). 색은 v1.22 BTN 삭제하기(빨강) */}
-        <button
-          type="button"
-          onClick={() => {
-            signOut();
-            router.replace("/articles");
-          }}
-          className={buttonClass("danger", "lg", "mt-8")}
-        >
-          로그아웃
-        </button>
+        <section aria-labelledby="my-account" className="relative flex flex-col gap-4">
+          <SectionTitle id="my-account">계정</SectionTitle>
+          {/* Figma 19 image 103: 계정 소제목 오른쪽 아래, 개인 정보 관리 버튼 위에 걸친 사과 든 두더지 (41×55) */}
+          <Mole pose="apple" height={55} className="pointer-events-none absolute top-[11px] right-1 z-[1] -scale-x-100" />
+          <div className="flex flex-col gap-3">
+            <button type="button" onClick={() => setInfoOpen(true)} aria-haspopup="dialog" className={buttonClass("outline")}>
+              개인 정보 관리
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                signOut();
+                router.replace("/articles");
+              }}
+              className={buttonClass("danger")}
+            >
+              로그아웃
+            </button>
+          </div>
+        </section>
       </main>
+
+      {/* 개인 정보 관리: 로그인 방법과 데이터 저장·측정 안내 (예전 서비스 안내 내용) */}
+      <BottomSheet open={infoOpen} onClose={() => setInfoOpen(false)} title="개인 정보 관리">
+        <ul className="flex flex-col gap-2 t-body-sm text-ink-2">
+          {providerText && <li>로그인: {providerText} (목업 로그인)</li>}
+          <li>관심 산업과 보관함은 이 기기에 저장돼요.</li>
+          {analytics && <li>이용 통계를 위해 Google 애널리틱스를 사용해요. 검색어·메모·기사 내용은 보내지 않아요.</li>}
+          <li>기사: 한국경제(한경닷컴) AI·자율주행 기사, 2026년 1월 – 12월</li>
+          <li>사건 요약과 기사 요약은 AI가 근거 기사로 만든 초안이에요. 번호로 근거 기사를 확인할 수 있어요.</li>
+        </ul>
+        <button type="button" onClick={() => setInfoOpen(false)} className={buttonClass("primary", "lg", "mt-6")}>
+          닫기
+        </button>
+      </BottomSheet>
     </>
   );
 }
+
+const PROVIDER_TEXT: Record<"kakao" | "google" | "email", string> = { kakao: "카카오", google: "Google", email: "이메일" };
