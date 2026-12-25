@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { Newspaper } from "lucide-react";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
@@ -222,19 +223,30 @@ function SummaryBody({
               return (
                 <p key={c.section}>
                   {c.text}
-                  {nums.length > 0 && (
-                    <span className="ml-1" aria-label={`근거 기사 ${nums.join(", ")}번`}>
-                      {nums.map((n) => `[${n}]`).join("")}
-                    </span>
-                  )}
+                  {/* 출처는 번호 대신 기사 아이콘(Lucide newspaper). 누르면 그 근거 기사 상세로 (오너 요청 2026-12-25) */}
+                  {nums.map((n) => {
+                    const source = detail.orderedArticles.find((a) => a.number === n);
+                    if (!source) return null;
+                    return (
+                      <Link
+                        key={n}
+                        href={`/articles/${source.article.id}?from=${encodeURIComponent(`/events/${event.id}`)}`}
+                        aria-label={`근거 기사 ${n}: ${source.article.title}`}
+                        title={source.article.title}
+                        className="relative ml-1 inline-flex size-5 translate-y-1 items-center justify-center rounded-sm text-link after:absolute after:-inset-3 active:bg-link-soft"
+                      >
+                        <Newspaper aria-hidden size={16} strokeWidth={2} />
+                      </Link>
+                    );
+                  })}
                 </p>
               );
             })}
           </div>
           <p className="t-meta text-ink-3">
             {unreviewed
-              ? "AI(Gemini)가 근거 기사로 만든 초안이에요. 검토 전이라 틀릴 수 있으니 번호로 출처 기사를 확인해 주세요."
-              : "AI가 근거 기사로 쓴 요약이에요. 문장 끝 번호로 출처 기사를 확인할 수 있어요."}
+              ? "AI(Gemini)가 근거 기사로 만든 초안이에요. 검토 전이라 틀릴 수 있으니 문장 끝 아이콘을 눌러 출처 기사를 확인해 주세요."
+              : "AI가 근거 기사로 쓴 요약이에요. 문장 끝 아이콘을 누르면 출처 기사로 가요."}
           </p>
         </div>
       )}
