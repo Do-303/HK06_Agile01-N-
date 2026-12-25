@@ -91,7 +91,7 @@ function MemberSettings({
             {shown.length === 0 ? (
               <p className="t-body-sm text-ink-2">아직 고른 산업이 없어요.</p>
             ) : (
-              <ul className="grid grid-cols-3 gap-x-[10px] gap-y-3" aria-label="구독 산업">
+              <ul className="grid grid-cols-3 gap-x-3 gap-y-3" aria-label="구독 산업">
                 {shown.map((i) => {
                   const on = subscribed(i.id);
                   return (

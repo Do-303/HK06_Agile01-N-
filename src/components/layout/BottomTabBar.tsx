@@ -91,7 +91,7 @@ export function BottomTabBar() {
                     setPressed({ id: t.id, from: pathname });
                   }}
                   className={cn(
-                    "flex h-full w-full flex-col items-center gap-0.5 pt-2 active:text-link",
+                    "flex h-full w-full flex-col items-center gap-1 pt-2 active:text-link",
                     "transition-colors duration-300 motion-reduce:transition-none",
                     t.id === shown ? "text-link" : "text-ink-2",
                   )}

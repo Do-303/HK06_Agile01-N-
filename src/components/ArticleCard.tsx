@@ -40,7 +40,7 @@ export function ArticleCard({
   const body = (
     <>
       {hasTags && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {number !== undefined && <span className="t-label-sm text-link">[{number}]</span>}
           {showLabel && article.label && <LabelTag label={article.label} on="surface" />}
         </div>

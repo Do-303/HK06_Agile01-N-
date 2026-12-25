@@ -138,7 +138,7 @@ function Organize({ scrap, folders }: { scrap: Scrap; folders: Folder[] }) {
         </section>
 
         {/* Figma: 빈 소제목 자리(26) → 32 → 버튼(사이 12) */}
-        <div className="flex flex-col gap-3 pt-[58px]">
+        <div className="flex flex-col gap-3 pt-14">
           <button
             type="button"
             onClick={() => {

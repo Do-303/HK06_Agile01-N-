@@ -155,7 +155,7 @@ export function LabelTag({
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-sm px-1.5 py-0.5 t-label-sm text-ink",
+        "inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-sm px-2 t-label-sm text-ink",
         tone,
         className,
       )}
@@ -168,7 +168,7 @@ export function LabelTag({
 /** 'AI 요약' 표시 (PRD 8장) */
 export function AiBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-sm bg-highlight-soft px-1.5 t-label-sm text-ink", className)}>
+    <span className={cn("inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-sm bg-highlight-soft px-2 t-label-sm text-ink", className)}>
       <Sparkles aria-hidden size={12} />
       AI 요약
     </span>
@@ -318,7 +318,7 @@ export function Tag({ children, tone = "default", className }: { children: React
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-start whitespace-nowrap rounded-sm px-1.5 py-0.5 t-label-sm text-ink",
+        "inline-flex shrink-0 h-6 items-center whitespace-nowrap rounded-sm px-2 t-label-sm text-ink",
         tone === "highlight" ? "bg-highlight" : tone === "gray" ? "bg-paper" : "bg-card",
         className,
       )}

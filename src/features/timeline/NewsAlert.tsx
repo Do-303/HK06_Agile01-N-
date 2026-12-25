@@ -47,7 +47,7 @@ export function NewsAlert({ industryId, items }: { industryId: string; items: Ne
           <li key={a.id} className={items.length > 1 ? "w-[254px] shrink-0 snap-start" : "w-full"}>
             <Link
               href={briefingHref(industryId, i > 0 ? a.id : undefined)}
-              className="flex h-[60px] flex-col justify-center gap-2 rounded-md bg-link-soft px-[13px] text-ink active:bg-surface"
+              className="flex h-[60px] flex-col justify-center gap-2 rounded-md bg-link-soft px-3 text-ink active:bg-surface"
             >
               <span className="flex items-center justify-between gap-2 text-xs leading-[normal]">
                 <span className="truncate font-medium">{a.publisher}</span>

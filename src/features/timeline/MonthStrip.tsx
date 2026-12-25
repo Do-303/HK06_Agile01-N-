@@ -148,7 +148,7 @@ export function MonthStrip({
               aria-label={label(m)}
               aria-hidden={Math.abs(i - index) > 2 || undefined} // 띠 밖의 달은 읽지 않는다
               onClick={() => onSelect(m)}
-              className="flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center px-0.5"
+              className="flex w-1/5 shrink-0 cursor-[inherit] items-center justify-center px-1"
             >
               <span
                 className={cn(

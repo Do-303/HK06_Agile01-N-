@@ -54,7 +54,7 @@ export function EventTabs({
         role="tablist"
         onKeyDown={onKeyDown}
         aria-label="사건 보기 방식"
-        className="flex justify-center gap-[30px] px-8"
+        className="flex justify-center gap-8 px-8"
       >
         {tabs.map((t) => {
           const on = tab === t.id;
@@ -294,16 +294,16 @@ export function SummarySheet({
           </section>
         </div>
         <div aria-hidden className="torn-card-bottom shrink-0" />
-        {/* Figma: 왼쪽 위 X 24px (닫기), 오른쪽 위 북마크 */}
+        {/* 왼쪽 위 북마크, 오른쪽 위 X 24px (닫기) — 오너 요청(2026-12-25)으로 Figma 와 좌우를 바꿈 */}
+        {scrap && <div className="absolute top-4 left-4">{scrap}</div>}
         <button
           type="button"
           onClick={requestClose}
           aria-label="AI 요약 닫기"
-          className="touch-48 absolute top-3.5 left-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
+          className="touch-48 absolute top-4 right-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
         >
           <X aria-hidden size={24} strokeWidth={2} />
         </button>
-        {scrap && <div className="absolute top-3.5 right-4">{scrap}</div>}
         {/* 쪽 표시: 고른 쪽은 24×4, 나머지는 4×4 */}
         <div className="absolute right-7 bottom-5 flex items-center gap-2">
           {[0, 1].map((i) => (
@@ -397,10 +397,10 @@ export function EventTimeline({ steps, aside }: { steps: TimelineStepView[]; asi
         <ol className="flex flex-col gap-4 rounded-md bg-card p-4 shadow-default">
           {steps.map((s, i) => (
             <li key={i} className="flex gap-4">
-              <span aria-hidden className="flex w-[18px] shrink-0 flex-col items-center gap-1 self-stretch pl-1.5">
+              <span aria-hidden className="flex w-[18px] shrink-0 flex-col items-center gap-1 self-stretch pl-1">
                 {/* Figma 10 TIMELINE_Line: '현재' 단계는 차콜 네모 대신 노란 체크 */}
                 {s.current ? (
-                  <Check size={20} strokeWidth={3.5} className="-mx-0.5 -mt-1 shrink-0 text-highlight [filter:drop-shadow(0_1px_0_#292d32)_drop-shadow(0_-1px_0_#292d32)]" />
+                  <Check size={20} strokeWidth={3.5} className="-mx-1 -mt-1 shrink-0 text-highlight [filter:drop-shadow(0_1px_0_#292d32)_drop-shadow(0_-1px_0_#292d32)]" />
                 ) : (
                   <span className="aspect-square w-full shrink-0 rounded-sm bg-inverse" />
                 )}

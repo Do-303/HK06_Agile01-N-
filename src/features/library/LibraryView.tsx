@@ -349,7 +349,7 @@ function ScrapCard({ scrap, folder, changed }: { scrap: Scrap; folder: string; c
     <Link href={`/library/${scrap.id}`} className="flex w-full flex-col gap-8 rounded-md bg-card p-4 text-left active:bg-surface">
       <span className="flex w-full items-start justify-between gap-3">
         <span className="flex min-w-0 items-start gap-3">
-          <span aria-hidden className="mt-[11px] block h-1 w-6 shrink-0 bg-link" />
+          <span aria-hidden className="mt-3 block h-1 w-6 shrink-0 bg-link" />
           <span className="min-w-0 t-heading-xs text-ink">{scrap.title}</span>
         </span>
         <span className="shrink-0 pt-1 t-label-sm text-link">
@@ -459,7 +459,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               {q ? (
                 "검색 결과"
               ) : (
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-2">
                   {openTitle}
                   {/* 내가 만든 폴더는 이름 옆 작은 연필(Lucide pencil)로 이름 바꾸기 (오너 요청 2026-12-24: 아래 수정하기 버튼 대신) */}
                   {openFolder && (

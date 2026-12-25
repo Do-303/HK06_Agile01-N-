@@ -195,7 +195,7 @@ function Home({ data }: { data: IndustryHomeData }) {
                 aria-hidden
                 width={31}
                 height={32}
-                className="pointer-events-none absolute -top-[17px] left-1.5 select-none"
+                className="pointer-events-none absolute -top-[17px] left-2 select-none"
               />
             )}
           </div>
@@ -289,7 +289,7 @@ function Home({ data }: { data: IndustryHomeData }) {
         {!hideList && events.length === 0 && (
           <ButtonLink href={`/timeline/month?industry=${encodeURIComponent(industry.id)}&month=${month}`} className="relative">
             {n}월 기사 모두 보기
-            <Mole pose="camera" height={51} className="pointer-events-none absolute top-0.5 right-1.5" />
+            <Mole pose="camera" height={51} className="pointer-events-none absolute top-0 right-2" />
           </ButtonLink>
         )}
       </main>
