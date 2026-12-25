@@ -119,11 +119,11 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
           <Divider />
         </div>
 
-        <section aria-label="기사 요약" className="relative flex flex-col gap-4">
+        <section aria-label="기사 요약" className="relative flex flex-col gap-5">
           {/* Figma 18: 첫 카드('사실') 왼쪽 위에 걸터앉아 받아 적는 두더지 */}
           {parts.length > 0 && <Mole pose="glasses" height={49} className="absolute -top-[24px] left-3 z-[1]" />}
           {parts.map((p) => (
-            <div key={p.key} className="flex flex-col gap-8 rounded-md bg-card p-4">
+            <div key={p.key} className="flex flex-col gap-2 rounded-md bg-card p-4">
               <SectionTitle>{p.title}</SectionTitle>
               <p className="t-body-sm text-ink-2">{article[p.key]}</p>
             </div>
