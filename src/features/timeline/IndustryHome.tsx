@@ -221,7 +221,7 @@ function Home({ data }: { data: IndustryHomeData }) {
             <div className="relative">
               <YearStrip current={latestMonth.slice(0, 4)} />
               {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
-              <Mole pose="peek" height={60} className="absolute -top-[36px] left-[250px]" />
+              <Mole pose="peek" height={60} className="absolute -top-[44px] left-[248px]" />
             </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
             <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
