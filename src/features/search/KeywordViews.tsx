@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WfSheet } from "@/components/WfSheet";
 import { Divider, HighlightNewsCard, SectionTitle, TitleText, buttonClass } from "@/components/ui";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { MonthStrip } from "@/features/timeline/MonthStrip";
 import { newsLink } from "@/features/timeline/newsLink";
@@ -237,14 +237,9 @@ export interface KeywordFlowData {
   summary: KeywordSummaryData | null;
 }
 
-/** '최신순 ⌄' (Figma BTN_MonthlyFlow 모양, 코발트 12 + 24px chevron-down). 정렬은 최신순 고정이라 표시만 한다 */
+/** '최신순' 표시 (label/small 12, text/secondary #656A70, 화살표 없음 — 오너 요청 2026-12-25). 정렬은 최신순 고정이라 표시만 한다 */
 export function LatestFirst() {
-  return (
-    <span className="flex shrink-0 items-center justify-end gap-1 t-label-sm text-link">
-      최신순
-      <ChevronDown aria-hidden size={16} strokeWidth={2} />
-    </span>
-  );
+  return <span className="flex shrink-0 items-center justify-end t-label-sm text-ink-2">최신순</span>;
 }
 
 export function KeywordFlow({ data }: { data: KeywordFlowData }) {

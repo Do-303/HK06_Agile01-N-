@@ -4,8 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
-import { SectionTitle, sectionActionClass } from "@/components/ui";
-import { ChevronDown } from "lucide-react";
+import { SectionTitle } from "@/components/ui";
 import { ScreenView } from "@/components/analytics/Analytics";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { PERIOD_END, PERIOD_START } from "@/lib/flow";
@@ -61,9 +60,13 @@ async function Content({ searchParams }: Pick<PageProps<"/timeline/month">, "sea
             as="h2"
             id="month-articles-title"
             aside={
-              <Link href={sortHref} replace scroll={false} className={sectionActionClass}>
+              <Link
+                href={sortHref}
+                replace
+                scroll={false}
+                className="touch-48 flex shrink-0 items-center t-label-sm text-ink-2 active:text-ink"
+              >
                 {oldFirst ? "오래된순" : "최신순"}
-                <ChevronDown aria-hidden size={16} strokeWidth={2} />
                 <span className="sr-only">, 누르면 {oldFirst ? "최신순" : "오래된순"}으로 바꿔요</span>
               </Link>
             }

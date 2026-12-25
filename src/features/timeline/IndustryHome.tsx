@@ -159,12 +159,8 @@ function Home({ data }: { data: IndustryHomeData }) {
   // Figma 08 첫 방문 홈은 검색창에서 끝난다. 그 모양은 '첫 방문 + 최신 달 첫 화면'일 때만 쓴다.
   // 주소로 다른 달이 열렸거나(사건 상세 '뒤로'·달 모아보기 '뒤로' 등) 달을 고른 뒤에는 목록을 보여 준다 (텅 빈 화면 방지)
   const hideList = firstVisit === true && isLatest && !picked;
-  const sortLabel = (
-    <span className="flex shrink-0 items-center gap-1 t-label-sm text-link">
-      최신순
-      <ChevronDown aria-hidden size={16} strokeWidth={2} />
-    </span>
-  );
+  // '최신순' 표시: 화살표 없이 보조색 #656A70 (오너 요청 2026-12-25)
+  const sortLabel = <span className="flex shrink-0 items-center t-label-sm text-ink-2">최신순</span>;
 
   return (
     <>
