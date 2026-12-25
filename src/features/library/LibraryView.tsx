@@ -119,7 +119,7 @@ export function FolderTile({
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className="relative block h-[49px] w-[71px] active:opacity-80">
       {/* eslint-disable-next-line @next/next/no-img-element -- 71×49 고정 크기 Figma 폴더 그림(SVG) */}
-      <img src={src} alt="" width={71} height={49} className="absolute inset-0 block" />
+      <img src={src} alt="" width={71} height={49} draggable={false} className="absolute inset-0 block" />
       {tone === "add" ? (
         <span aria-hidden className="absolute inset-x-0 top-[17px] flex justify-center text-link">
           <Plus size={20} strokeWidth={2} />
@@ -254,6 +254,45 @@ function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: Vi
       )}
     </div>
   );
+}
+
+/**
+ * 옆으로 밀어 탭 바꾸기: 가로로 48px 넘게, 세로보다 크게 움직이면 왼쪽으로 밀 때 다음 탭, 오른쪽으로 밀 때 이전 탭.
+ * 손가락·마우스 모두. 끝 탭에서는 더 넘어가지 않는다. 밀었으면 바로 뒤의 클릭(폴더 열기)은 막는다.
+ */
+function swipeTabs(tab: Tab, setTab: (t: Tab) => void) {
+  let start: { x: number; y: number } | null = null;
+  let swiped = false;
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      start = { x: e.clientX, y: e.clientY };
+      swiped = false;
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const i = VIEW_TABS.findIndex((t) => t.id === tab);
+      const next = dx < 0 ? i + 1 : i - 1;
+      if (next < 0 || next >= VIEW_TABS.length) return;
+      swiped = true;
+      setTab(VIEW_TABS[next].id);
+    },
+    onPointerCancel: () => {
+      start = null;
+    },
+    // 폴더 그림을 끌면 브라우저 그림 끌기가 시작돼 밀기가 끊기므로 막는다
+    onDragStart: (e: React.DragEvent) => e.preventDefault(),
+    onClickCapture: (e: React.MouseEvent) => {
+      if (swiped) {
+        e.preventDefault();
+        e.stopPropagation();
+        swiped = false;
+      }
+    },
+  };
 }
 
 /** TAB (825:7139): 좌우 32 안쪽에 세 탭, 글자 heading/section 16 + 8 + 48×4 막대. 고른 탭 코발트, 나머지 tertiary */
@@ -471,7 +510,11 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             <ViewTabs tab={tab} onChange={setTab} />
             <ViewDropdown value={view} onChange={setView} />
           </div>
-          <div className="rounded-md bg-card p-4 shadow-default">
+          {/* 폴더 패널을 옆으로 밀면 다음·이전 폴더 탭(모든 폴더 ↔ 기사 폴더 ↔ 흐름 폴더)으로 넘어간다 (오너 요청 2026-12-25) */}
+          <div
+            {...swipeTabs(tab, setTab)}
+            className="touch-pan-y rounded-md bg-card p-4 shadow-default select-none"
+          >
             <ul className="grid grid-cols-[repeat(4,71px)] justify-between gap-y-6" aria-label="폴더">
               {!empty && (
                 <li>
