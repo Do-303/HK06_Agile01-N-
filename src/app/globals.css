@@ -982,24 +982,3 @@ html[data-splash="seen"] .splash {
   }
 }
 
-/* 보관함 폴더 탭 시험안 (2026-12-26): 고른 탭 아래 양옆에 오목한 어깨(반지름 16)를 달아 흰 패널과 이어 보이게 */
-.folder-tab-on::before,
-.folder-tab-on::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-}
-.folder-tab-on::before {
-  left: -16px;
-  background: radial-gradient(circle at 0 0, transparent 15.5px, var(--color-card) 16px);
-}
-.folder-tab-on::after {
-  right: -16px;
-  background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--color-card) 16px);
-}
-.folder-tab-on:first-child::before {
-  display: none;
-}
