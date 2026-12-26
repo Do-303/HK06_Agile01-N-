@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
-import { Check, ChevronDown, ChevronLeft, Ellipsis, Pencil, Plus, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Ellipsis, Folders, Newspaper, Pencil, Plus, RouteArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -34,9 +34,9 @@ export const DEFAULT_FOLDER = "기본 보관함";
  * 폴더를 누르면 그 폴더의 자료 카드 목록, 검색하면 검색 결과 목록을 같은 자리에 보여준다.
  */
 const VIEW_TABS = [
-  { id: "all", label: "모든 폴더" },
-  { id: "article", label: "기사 폴더" },
-  { id: "event", label: "흐름 폴더" },
+  { id: "all", label: "모든 폴더", icon: Folders },
+  { id: "article", label: "기사 폴더", icon: Newspaper },
+  { id: "event", label: "흐름 폴더", icon: RouteArrowRight },
 ] as const;
 
 /** 보기 드롭다운 (DROPDOWN 454:120): 정렬·메모 거르기 */
@@ -284,7 +284,7 @@ function FixedFolderRow({ name }: { name: string }) {
  * 보기 드롭다운 (DROPDOWN 454:120): 353×52 흰 버튼 + 20px chevron. 누르면 바로 아래에 흰 패널(모서리 8·그림자) 목록이 펼쳐진다.
  * 방향키·Home·End 로 옮기고 Enter·Space 로 고른다. Esc·바깥 누르기·Tab 으로 닫힌다.
  */
-function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: ViewOption) => void }) {
+function ViewDropdown({ value, onChange, compact = false }: { value: ViewOption; onChange: (v: ViewOption) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -315,10 +315,11 @@ function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: Vi
   }
 
   return (
-    <div ref={rootRef} className="relative w-full">
+    <div ref={rootRef} className={cn("relative", compact ? "shrink-0" : "w-full")}>
       <button
         ref={buttonRef}
         type="button"
+        aria-label={compact ? `보기: ${current.label}` : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -329,13 +330,27 @@ function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: Vi
             show();
           }
         }}
-        className="flex h-[52px] w-full items-center justify-between gap-3 rounded-md bg-card px-4 t-label-lg text-ink shadow-default active:bg-surface"
+        className={
+          compact
+            ? cn("touch-48 relative flex size-8 items-center justify-center rounded-md text-ink active:bg-surface", value !== "all" && "text-link")
+            : "flex h-[52px] w-full items-center justify-between gap-3 rounded-md bg-card px-4 t-label-lg text-ink shadow-default active:bg-surface"
+        }
       >
-        <span className="min-w-0 truncate">
-          <span className="sr-only">보기: </span>
-          {current.label}
-        </span>
-        <ChevronDown aria-hidden size={20} className={cn("shrink-0 transition-transform", open && "rotate-180")} />
+        {compact ? (
+          <>
+            <SlidersHorizontal aria-hidden size={16} strokeWidth={2} />
+            {/* 거르기가 켜져 있으면 코발트 점 */}
+            {value !== "all" && <span aria-hidden className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-link" />}
+          </>
+        ) : (
+          <>
+            <span className="min-w-0 truncate">
+              <span className="sr-only">보기: </span>
+              {current.label}
+            </span>
+            <ChevronDown aria-hidden size={20} className={cn("shrink-0 transition-transform", open && "rotate-180")} />
+          </>
+        )}
       </button>
       {open && (
         <ul
@@ -361,7 +376,10 @@ function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: Vi
             } else return;
             e.preventDefault();
           }}
-          className="absolute inset-x-0 top-[calc(100%+4px)] z-20 flex flex-col rounded-md bg-card py-1 shadow-default outline-none ring-1 ring-black/5"
+          className={cn(
+            "absolute top-[calc(100%+4px)] z-20 flex flex-col rounded-md bg-card py-1 shadow-default outline-none ring-1 ring-black/5",
+            compact ? "right-0 w-48" : "inset-x-0",
+          )}
         >
           {VIEW_OPTIONS.map((o, i) => {
             const on = o.id === value;
@@ -431,7 +449,11 @@ function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
   };
 }
 
-/** TAB (825:7139): 좌우 32 안쪽에 세 탭, 글자 heading/section 16 + 8 + 48×4 막대. 고른 탭 코발트, 나머지 tertiary */
+/**
+ * 폴더 탭 (시험안 2026-12-26, 오너 참고 이미지 형식): 고른 탭은 아이콘+이름이 든 흰 탭으로 솟아 아래 흰 패널과 이어지고,
+ * 나머지는 종이색 동그란 아이콘 칩. 탭 양옆 아래 모서리는 안쪽으로 둥글게 파서(오목 어깨) 패널에 녹아든다.
+ * 색·글자는 디자인 시스템 그대로 (card·paper·link·ink-3, heading/section).
+ */
 function ViewTabs({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   return (
@@ -452,10 +474,11 @@ function ViewTabs({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
         onChange(VIEW_TABS[next].id);
         tabRefs.current[next]?.focus();
       }}
-      className="flex w-full items-center justify-between px-8"
+      className="flex min-w-0 items-end gap-2"
     >
       {VIEW_TABS.map((t, i) => {
         const on = tab === t.id;
+        const Icon = t.icon;
         return (
           <button
             key={t.id}
@@ -465,12 +488,18 @@ function ViewTabs({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
             type="button"
             role="tab"
             aria-selected={on}
+            aria-label={on ? undefined : t.label}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(t.id)}
-            className={cn("touch-48 flex min-w-[95px] flex-col items-center gap-2 t-heading-section", on ? "text-link" : "text-ink-3")}
+            className={cn(
+              "relative flex shrink-0 items-center justify-center",
+              on
+                ? "folder-tab-on h-12 gap-1.5 rounded-t-[16px] bg-card px-4 t-label-md font-bold text-link"
+                : "mb-2 size-11 rounded-full bg-card/60 text-ink-3 shadow-default active:bg-surface",
+            )}
           >
-            {t.label}
-            <span aria-hidden className={cn("h-1 w-12", on ? "bg-link" : "bg-ink-3")} />
+            <Icon aria-hidden size={on ? 16 : 18} strokeWidth={2} className="shrink-0" />
+            {on && t.label}
           </button>
         );
       })}
@@ -657,21 +686,42 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             <Rule />
             {empty && <TitleText as="p">아직 저장한 자료가 없어요</TitleText>}
           </div>
-          <div className="flex flex-col items-center gap-8">
-            <ViewTabs tab={tab} onChange={setTab} />
-            <ViewDropdown
-              value={view}
-              onChange={(v) => {
-                setView(v);
-                setSort(v === "oldest" ? "saved-asc" : "saved-desc");
-              }}
-            />
-          </div>
+          {/* 시험안 (2026-12-26): 폴더 탭이 흰 패널과 이어지고, 패널 머리에 탭 이름·자료 수·보기 거르기 버튼 */}
+          <div className="flex flex-col">
+            <div className="flex items-end justify-between gap-2">
+              <ViewTabs tab={tab} onChange={setTab} />
+              {/* 폴더 관리(예전 '수정하기' 버튼): 탭 줄 오른쪽 끝 ⋯ (Lucide ellipsis, #73777D) */}
+              {!empty && (
+                <button
+                  type="button"
+                  onClick={() => setSheet("manage")}
+                  aria-label="폴더 관리"
+                  aria-haspopup="dialog"
+                  className="touch-48 mb-3 flex size-8 shrink-0 items-center justify-center rounded-md text-[#73777D] active:bg-surface"
+                >
+                  <Ellipsis aria-hidden size={24} strokeWidth={2} />
+                </button>
+              )}
+            </div>
           {/* 폴더 패널을 옆으로 밀면 다음·이전 폴더 탭(모든 폴더 ↔ 기사 폴더 ↔ 흐름 폴더)으로 넘어간다 (오너 요청 2026-12-25) */}
           <div
             {...swipe}
-            className="touch-pan-y rounded-md bg-card p-4 shadow-default select-none"
+            className={cn("touch-pan-y rounded-md bg-card p-4 pt-5 shadow-default select-none", tab === "all" && "rounded-tl-none")}
           >
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <p className="flex items-baseline gap-1 text-ink-2">
+                <span className="t-heading-md text-ink">{scraps.filter(ofKind).length}</span>
+                <span className="t-meta">개 자료</span>
+              </p>
+              <ViewDropdown
+                value={view}
+                onChange={(v) => {
+                  setView(v);
+                  setSort(v === "oldest" ? "saved-asc" : "saved-desc");
+                }}
+                compact
+              />
+            </div>
             <ul className="grid grid-cols-[repeat(4,71px)] justify-between gap-y-6" aria-label="폴더">
               {!empty && (
                 <li>
@@ -697,6 +747,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               </li>
             </ul>
           </div>
+          </div>
           {empty ? (
             <div className="flex flex-col gap-4">
               <ButtonLink href="/timeline" variant="outline">
@@ -704,11 +755,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               </ButtonLink>
               <ButtonLink href="/articles">전체 기사 보기</ButtonLink>
             </div>
-          ) : (
-            <button type="button" onClick={() => setSheet("manage")} className={buttonClass("primary")}>
-              수정하기
-            </button>
-          )}
+          ) : null}
         </main>
       )}
 
