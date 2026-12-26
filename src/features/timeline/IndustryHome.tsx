@@ -361,13 +361,14 @@ export function IndustrySwitcher({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="industry-menu"
-          className="touch-48 flex max-w-[300px] min-w-0 items-center gap-4 text-ink active:text-action-pressed"
+          // 산업 이름이 헤더 가운데에 오고, 열기 표시(20)는 이름 오른쪽 6px 에 붙는다 (오너 요청 2026-12-26)
+          className="touch-48 relative flex max-w-[260px] min-w-0 items-center text-ink active:text-action-pressed"
         >
           <span className="min-w-0 truncate t-page">{current.id === ALL.id ? "전체" : current.name}</span>
           <span className="sr-only">, 산업 바꾸기</span>
-          <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-inverse text-paper">
+          <span aria-hidden className="absolute top-1/2 left-[calc(100%+6px)] flex size-5 translate-y-[calc(-50%+1px)] items-center justify-center rounded-sm bg-inverse text-paper">
             <ChevronDown
-              size={20}
+              size={16}
               strokeWidth={2.5}
               className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
             />

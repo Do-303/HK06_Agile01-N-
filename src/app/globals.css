@@ -361,20 +361,21 @@ body {
 }
 
 /*
- * 화면 상단 헤더 (Figma TITLE_Page, v1.22): 높이 88 = 위 32 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 48), 본문과는 52(헤더 아래 28 + 본문 위 24) 띄워 첫 내용이 위에서 140 에 온다 (Figma 화면 컴포넌트 2199:30292: 내용물 슬롯 y=116 + 위 24).
- * 아래 경계는 찢어진 종이(torn-top)로 그린다. 찢긴 가장자리는 위에서 약 110px.
+ * 화면 상단 헤더 (Figma TITLE_Page, v1.22 → 오너 요청 2026-12-26 으로 20px 줄임): 높이 72 = 위 16 + 제목 줄 32 + 아래 24 (제목 중심이 위에서 32),
+ * 본문과는 48(헤더 아래 24 + 본문 위 24) 띄워 첫 내용이 위에서 120 에 온다 (예전 140).
+ * 아래 경계는 찢어진 종이(torn-top)로 그린다. 그림을 20px 올려 찢긴 가장자리는 위에서 약 90px (제목과 겹치지 않고, 첫 내용과 약 30px).
  */
 @utility app-header {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  min-height: 88px;
-  margin-bottom: 28px;
+  min-height: 72px;
+  margin-bottom: 24px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 32px 20px 24px;
+  padding: 16px 20px 24px;
 }
 
 /*
@@ -387,9 +388,9 @@ body {
   &::before {
     content: "";
     position: absolute;
-    inset: 0 0 auto;
+    inset: -20px 0 auto; /* 오너 요청(2026-12-26): 프레임을 20px 올려 얇게 — 가장자리 약 85~95px */
     z-index: -1;
-    height: 205px; /* Figma 2199:30292 프레임이미지 393×205: 찢긴 가장자리가 위에서 약 105~115px, 첫 내용(140)과 약 28px */
+    height: 205px; /* Figma 2199:30292 프레임이미지 393×205: 찢긴 가장자리가 그림 위에서 약 105~115px */
     background: url("/wf/torn-top.png") 50% 50% / cover no-repeat;
     opacity: 0.8;
     pointer-events: none;
@@ -980,3 +981,4 @@ html[data-splash="seen"] .splash {
     animation: none;
   }
 }
+

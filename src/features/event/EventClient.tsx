@@ -244,13 +244,7 @@ export function SummarySheet({
           clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
           opacity: 1,
         },
-        // 버티기: 살짝 부풀었다가
-        {
-          transform: "perspective(700px) rotateX(0deg) rotateY(0deg) scale(1.02, 1.02)",
-          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-          opacity: 1,
-          offset: 0.12,
-        },
+        // 부풀지 않고 바로 끌려 들어간다 (오너 요청 2026-12-26)
         // 끌려감: 두더지 쪽(아래·오른쪽) 모서리부터 오므라든다
         {
           transform: "perspective(700px) rotateX(14deg) rotateY(-10deg) scale(0.78, 0.86)",

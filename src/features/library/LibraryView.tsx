@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
-import { Check, ChevronDown, ChevronLeft, Pencil, Plus, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Ellipsis, Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -42,7 +42,7 @@ const VIEW_TABS = [
 /** 보기 드롭다운 (DROPDOWN 454:120): 정렬·메모 거르기 */
 const VIEW_OPTIONS = [
   { id: "all", label: "전체" },
-  { id: "memo", label: "메모 있는 것만" },
+  { id: "latest", label: "최신순" },
   { id: "oldest", label: "오래된 저장순" },
 ] as const;
 type ViewOption = (typeof VIEW_OPTIONS)[number]["id"];
@@ -92,6 +92,140 @@ function itemDate(s: Scrap): string | null {
   if (ym) return `${ym[1]}년 ${Number(ym[2])}월`;
   const md = meta.match(/(?<![.\d])(\d{2})\.(\d{2})(?![.\d])/); // 01.15
   return md ? `${md[1]}.${md[2]}` : null;
+}
+
+/** 사건(기사) 날짜 정렬 키: 사건 기준일, 없으면 보조 정보의 날짜(2026.01.06 / 2026.01), 그것도 없으면 저장일 */
+function eventKey(s: Scrap): string {
+  if (s.basisDate) return s.basisDate;
+  const m = (s.meta ?? "").match(/(\d{4})\.(\d{2})(?:\.(\d{2}))?/);
+  if (m) return m[3] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[1]}-${m[2]}`;
+  return s.savedAt;
+}
+
+/** 폴더 안 정렬 (오너 요청 2026-12-26) */
+const SORT_OPTIONS = [
+  { id: "event-desc", label: "사건 최신순" },
+  { id: "event-asc", label: "사건 오래된순" },
+  { id: "saved-desc", label: "저장 최신순" },
+  { id: "saved-asc", label: "저장 오래된순" },
+] as const;
+type SortOption = (typeof SORT_OPTIONS)[number]["id"];
+
+function compareScraps(a: Scrap, b: Scrap, sort: SortOption) {
+  const key = sort.startsWith("event") ? eventKey : (s: Scrap) => s.savedAt;
+  const c = key(a).localeCompare(key(b));
+  return sort.endsWith("asc") ? c : -c;
+}
+
+/**
+ * 폴더 안 ⋯ 메뉴 (Lucide ellipsis, #73777D): '메모 있는 것만' 켜고 끄기 + 정렬 4가지.
+ * 흰 메뉴 카드(모서리 8·기본 그림자, 줄 48). 바깥 누르기·Esc·Tab 으로 닫고 위아래 방향키로 옮긴다.
+ */
+function FolderListMenu({
+  memoOnly,
+  onMemoOnly,
+  sort,
+  onSort,
+}: {
+  memoOnly: boolean;
+  onMemoOnly: (v: boolean) => void;
+  sort: SortOption;
+  onSort: (v: SortOption) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    menu.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
+    function onDown(e: PointerEvent) {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    button.current?.focus();
+  }
+
+  const itemClass = "flex h-12 w-full items-center justify-between gap-2 px-4 text-left t-label-md text-ink active:bg-surface focus-visible:-outline-offset-2!";
+  return (
+    <div
+      ref={wrap}
+      className="relative shrink-0"
+      onKeyDown={(e) => {
+        if (!open) return;
+        if (e.key === "Tab") return setOpen(false);
+        if (e.key === "Escape") {
+          e.preventDefault();
+          return close();
+        }
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const list = [...(menu.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
+        const i = list.findIndex((el) => el === document.activeElement);
+        list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus();
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-label="자료 거르기·정렬"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="touch-48 relative flex size-8 items-center justify-center rounded-md text-[#73777D] active:bg-surface"
+      >
+        <Ellipsis aria-hidden size={24} strokeWidth={2} />
+        {memoOnly && <span aria-hidden className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-link" />}
+      </button>
+      {open && (
+        <div ref={menu} role="menu" aria-label="자료 거르기·정렬" className="absolute top-full right-0 z-20 mt-2 w-48 overflow-hidden rounded-md bg-card py-1 shadow-default">
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={memoOnly}
+            tabIndex={-1}
+            onClick={() => {
+              onMemoOnly(!memoOnly);
+              close();
+            }}
+            className={itemClass}
+          >
+            메모 있는 것만
+            {memoOnly && <Check aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-link" />}
+          </button>
+          <div role="separator" className="mx-4 my-1 border-t border-line" />
+          <div role="group" aria-label="정렬">
+            {SORT_OPTIONS.map((o) => {
+              const on = o.id === sort;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={on}
+                  tabIndex={-1}
+                  onClick={() => {
+                    onSort(o.id);
+                    close();
+                  }}
+                  className={cn(itemClass, on && "text-link")}
+                >
+                  {o.label}
+                  {on && <Check aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function savedDate(s: Scrap) {
@@ -344,11 +478,14 @@ function ViewTabs({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   );
 }
 
-/** 폴더 결과 카드 (Figma 22 폴더 결과 SLOT_Section): 흰 바탕·안쪽 16, 제목 줄(마커 + 18 제목 · 오른쪽 코발트 종류/날짜) → 32 → 폴더/메모 */
-function ScrapCard({ scrap, folder, changed }: { scrap: Scrap; folder: string; changed: boolean }) {
+/**
+ * 폴더 결과 카드 (Figma 22 폴더 결과 SLOT_Section): 흰 바탕·안쪽 16, 제목 줄(마커 + 18 제목 · 오른쪽 코발트 종류/날짜).
+ * 흐름 저장(사건·요약·단계)은 제목 아래 흐름 설명 (오너 요청 2026-12-26), 메모가 있을 때만 '메모 내용' 한 줄.
+ */
+function ScrapCard({ scrap, changed }: { scrap: Scrap; changed: boolean }) {
   const date = itemDate(scrap) ?? savedDate(scrap);
   return (
-    <Link href={`/library/${scrap.id}`} className="flex w-full flex-col gap-8 rounded-md bg-card p-4 text-left active:bg-surface">
+    <Link href={`/library/${scrap.id}`} className="flex w-full flex-col gap-3 rounded-md bg-card p-4 text-left active:bg-surface">
       <span className="flex w-full items-start justify-between gap-3">
         <span className="flex min-w-0 items-start gap-3">
           <span aria-hidden className="mt-3 block h-1 w-6 shrink-0 bg-link" />
@@ -359,10 +496,18 @@ function ScrapCard({ scrap, folder, changed }: { scrap: Scrap; folder: string; c
           {date && ` / ${date}`}
         </span>
       </span>
-      <span className="line-clamp-1 t-label-md text-ink-2">
-        {folder} / {scrap.memo.trim() || "메모 없음"}
-        {changed && <span className="ml-2 font-bold text-ink">· 바뀜</span>}
-      </span>
+      {scrap.kind !== "article" && scrap.body && <span className="line-clamp-2 t-body-sm text-ink-2">{scrap.body}</span>}
+      {/* 폴더 이름은 빼고, 메모가 있을 때만 '메모 내용' 한 줄 (오너 요청 2026-12-26) */}
+      {(scrap.memo.trim() || changed) && (
+        <span className="line-clamp-1 t-label-md text-ink-2">
+          {scrap.memo.trim() && (
+            <>
+              <span className="font-bold text-ink">메모</span> {scrap.memo.trim()}
+            </>
+          )}
+          {changed && <span className={cn("font-bold text-ink", scrap.memo.trim() && "ml-2")}>{scrap.memo.trim() ? "· " : ""}바뀜</span>}
+        </span>
+      )}
     </Link>
   );
 }
@@ -373,6 +518,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const [tab, setTab] = useState<Tab>("all");
   const swipe = useSwipeTabs(tab, setTab);
   const [view, setView] = useState<ViewOption>("all");
+  // 폴더 안 거르기·정렬. 격자의 보기 드롭다운(최신순·오래된 저장순)도 저장 정렬로 이어진다
+  const [sort, setSort] = useState<SortOption>("saved-desc");
+  const [memoOnly, setMemoOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "manage">(null);
   // 이름 바꾸기·삭제할 폴더
@@ -389,10 +537,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const shown = scraps
     .filter(inOpen)
     .filter(ofKind)
-    .filter((s) => view !== "memo" || s.memo.trim().length > 0)
+    .filter((s) => !memoOnly || s.memo.trim().length > 0)
     .filter((s) => !q || [s.title, s.body, s.meta, s.memo].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => (view === "oldest" ? a.savedAt.localeCompare(b.savedAt) : b.savedAt.localeCompare(a.savedAt)));
-  const folderOf = (s: Scrap) => folders.find((f) => f.id === s.folderId)?.name ?? DEFAULT_FOLDER;
+    .sort((a, b) => compareScraps(a, b, sort));
   const openFolder = folders.find((f) => f.id === open);
   const openTitle = open === "none" ? DEFAULT_FOLDER : openFolder ? `${openFolder.name} 폴더` : "모든 자료";
   const targetFolder = folders.find((f) => f.id === target) ?? null;
@@ -445,22 +592,20 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           </div>
           {/* 제목 → 카드 16 (오너 요청 2026-12-26, 32 에서 줄임) */}
           <div className="flex flex-col gap-4">
-            <TitleText
-              aside={
+            <TitleText aside={!q && <FolderListMenu memoOnly={memoOnly} onMemoOnly={setMemoOnly} sort={sort} onSort={setSort} />}>
+              {/* 폴더 이름 앞 뒤로 가기(Lucide chevron-left 24): 폴더 목록으로 (오너 요청 2026-12-26, 오른쪽 '폴더 목록' 링크 대신) */}
+              <span className="inline-flex items-center gap-0.5">
                 <button
                   type="button"
+                  aria-label="폴더 목록으로"
                   onClick={() => {
                     setOpen(null);
                     setQuery("");
                   }}
-                  // 작은 화살표(14)와 글자 사이 2 (오너 요청 2026-12-26)
-                  className="touch-48 flex shrink-0 items-center justify-end gap-0.5 t-label-sm text-link active:text-link-pressed"
+                  className="touch-48 -ml-1 flex size-6 shrink-0 items-center justify-center rounded-md text-ink active:text-action-pressed"
                 >
-                  <ChevronLeft aria-hidden size={14} strokeWidth={2} />
-                  폴더 목록
+                  <ChevronLeft aria-hidden size={24} strokeWidth={2} />
                 </button>
-              }
-            >
               {q ? (
                 "검색 결과"
               ) : (
@@ -483,10 +628,11 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                   )}
                 </span>
               )}
+              </span>
             </TitleText>
             {shown.length === 0 ? (
               <p className="rounded-md bg-card p-4 t-body-sm text-ink-2">
-                {q ? "결과가 없어요." : view === "memo" ? "메모를 남긴 자료가 없어요." : "여기에 담은 자료가 없어요."}
+                {q ? "결과가 없어요." : memoOnly ? "메모를 남긴 자료가 없어요." : "여기에 담은 자료가 없어요."}
               </p>
             ) : (
               <ul className="flex flex-col gap-4">
@@ -495,7 +641,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                   const changed = s.eventId !== null && (state === undefined || state.status !== "published");
                   return (
                     <li key={s.id}>
-                      <ScrapCard scrap={s} folder={folderOf(s)} changed={changed} />
+                      <ScrapCard scrap={s} changed={changed} />
                     </li>
                   );
                 })}
@@ -513,7 +659,13 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           </div>
           <div className="flex flex-col items-center gap-8">
             <ViewTabs tab={tab} onChange={setTab} />
-            <ViewDropdown value={view} onChange={setView} />
+            <ViewDropdown
+              value={view}
+              onChange={(v) => {
+                setView(v);
+                setSort(v === "oldest" ? "saved-asc" : "saved-desc");
+              }}
+            />
           </div>
           {/* 폴더 패널을 옆으로 밀면 다음·이전 폴더 탭(모든 폴더 ↔ 기사 폴더 ↔ 흐름 폴더)으로 넘어간다 (오너 요청 2026-12-25) */}
           <div

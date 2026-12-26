@@ -64,7 +64,7 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
             <p className="mt-1 t-tiny text-ink-2">기사마다 사실·맥락·영향을 한 문장씩 보여줘요</p>
             <ul className="mt-4 flex flex-col gap-4">
               {items.map((a) => (
-                <li key={a.id} id={`news-${a.id}`} className="scroll-mt-[92px]">
+                <li key={a.id} id={`news-${a.id}`} className="scroll-mt-[76px]">
                   <BriefingCard item={a} from={here} />
                 </li>
               ))}
