@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
-import { Check, ChevronDown, ChevronLeft, Ellipsis, Folders, Newspaper, Pencil, Plus, RouteArrowRight, Search, SlidersHorizontal } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, CircleMinus, Ellipsis, Folders, Newspaper, Pencil, Plus, RouteArrowRight, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -240,6 +240,8 @@ export function FolderTile({
   label,
   pressed,
   onClick,
+  badge,
+  disabled,
 }: {
   name: string;
   tone?: "default" | "dark" | "add";
@@ -247,11 +249,22 @@ export function FolderTile({
   /** 고르기용일 때 선택 여부 (aria-pressed) */
   pressed?: boolean;
   onClick: () => void;
+  /** 폴더 편집 중 왼쪽 위 표시: 삭제(Lucide circle-minus) · 이름 바꾸기(pencil) */
+  badge?: "delete" | "rename";
+  /** 편집 중 바꿀 수 없는 기본 폴더는 흐리게, 누를 수 없게 */
+  disabled?: boolean;
 }) {
   // v1.22 FOLDER (1756:23050) 71×49: 기본(연한 코발트)·진함(코발트, 흰 글자)·폴더 추가(+). 이름은 아래쪽 가운데 12 Medium 한 줄
   const src = tone === "dark" ? "/figma/F/folder-dark.svg" : tone === "add" ? "/figma/F/folder-add.svg" : "/figma/F/folder-default.svg";
   return (
-    <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className="relative block h-[49px] w-[71px] active:opacity-80">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      className="relative block h-[49px] w-[71px] active:opacity-80 disabled:opacity-40"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- 71×49 고정 크기 Figma 폴더 그림(SVG) */}
       <img src={src} alt="" width={71} height={49} draggable={false} className="absolute inset-0 block" />
       {tone === "add" ? (
@@ -266,19 +279,15 @@ export function FolderTile({
           {name}
         </span>
       )}
+      {badge && (
+        <span aria-hidden className="absolute -top-2 -left-2 flex size-6 items-center justify-center rounded-full bg-card text-ink shadow-default">
+          {badge === "delete" ? <CircleMinus size={20} strokeWidth={2} /> : <Pencil size={14} strokeWidth={2} />}
+        </span>
+      )}
     </button>
   );
 }
 
-/** 폴더 관리 시트의 기본 폴더 줄: 이름과 '바꿀 수 없어요' 표시 */
-function FixedFolderRow({ name }: { name: string }) {
-  return (
-    <li className="flex min-h-[52px] items-center justify-between gap-2 border-b border-line py-1">
-      <span className="min-w-0 flex-1 truncate t-label-lg">{name}</span>
-      <span className="shrink-0 px-2 t-label-sm text-ink-3">기본 폴더 · 바꿀 수 없어요</span>
-    </li>
-  );
-}
 
 /**
  * 보기 드롭다운 (DROPDOWN 454:120): 353×52 흰 버튼 + 20px chevron. 누르면 바로 아래에 흰 패널(모서리 8·그림자) 목록이 펼쳐진다.
@@ -551,7 +560,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   const [sort, setSort] = useState<SortOption>("saved-desc");
   const [memoOnly, setMemoOnly] = useState(false);
   const [query, setQuery] = useState("");
-  const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "manage">(null);
+  const [sheet, setSheet] = useState<null | "create" | "rename" | "delete">(null);
+  // 폴더 편집: ⋯ 메뉴에서 고르면 격자에서 바꿀 폴더를 고른다 (이름 바꾸기 → 아래 시트, 삭제하기 → 폴더 왼쪽 위 − 표시)
+  const [editMode, setEditMode] = useState<null | "rename" | "delete">(null);
   // 이름 바꾸기·삭제할 폴더
   const [target, setTarget] = useState<string | null>(null);
   const [folderName, setFolderName] = useState("");
@@ -686,33 +697,36 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             <Rule />
             {empty && <TitleText as="p">아직 저장한 자료가 없어요</TitleText>}
           </div>
-          {/* 시험안 (2026-12-26): 폴더 탭이 흰 패널과 이어지고, 패널 머리에 탭 이름·자료 수·보기 거르기 버튼 */}
+          {/* 시험안 (2026-12-26): 폴더 탭이 흰 패널과 이어지고, 패널 오른쪽 위에 보기 거르기 버튼 */}
           <div className="flex flex-col">
             <div className="flex items-end justify-between gap-2">
               <ViewTabs tab={tab} onChange={setTab} />
               {/* 폴더 관리(예전 '수정하기' 버튼): 탭 줄 오른쪽 끝 ⋯ (Lucide ellipsis, #73777D) */}
-              {!empty && (
-                <button
-                  type="button"
-                  onClick={() => setSheet("manage")}
-                  aria-label="폴더 관리"
-                  aria-haspopup="dialog"
-                  className="touch-48 mb-3 flex size-8 shrink-0 items-center justify-center rounded-md text-[#73777D] active:bg-surface"
-                >
-                  <Ellipsis aria-hidden size={24} strokeWidth={2} />
-                </button>
-              )}
+              {!empty &&
+                (editMode ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditMode(null)}
+                    className="touch-48 mb-3 flex h-8 shrink-0 items-center px-1 t-label-md font-bold text-link active:text-link-pressed"
+                  >
+                    완료
+                  </button>
+                ) : (
+                  <FolderManageMenu onPick={setEditMode} disabled={folders.length === 0} />
+                ))}
             </div>
           {/* 폴더 패널을 옆으로 밀면 다음·이전 폴더 탭(모든 폴더 ↔ 기사 폴더 ↔ 흐름 폴더)으로 넘어간다 (오너 요청 2026-12-25) */}
           <div
             {...swipe}
             className={cn("touch-pan-y rounded-md bg-card p-4 pt-5 shadow-default select-none", tab === "all" && "rounded-tl-none")}
           >
-            <div className="mb-6 flex items-center justify-between gap-3">
-              <p className="flex items-baseline gap-1 text-ink-2">
-                <span className="t-heading-md text-ink">{scraps.filter(ofKind).length}</span>
-                <span className="t-meta">개 자료</span>
-              </p>
+            {/* 자료 수는 빼고(오너 요청 2026-12-26) 거르기 버튼만 오른쪽 위에 */}
+            <div className="-mt-1 mb-3 flex items-center justify-end gap-3">
+              {editMode && (
+                <p role="status" className="mr-auto t-meta text-ink-2">
+                  {editMode === "rename" ? "이름을 바꿀 폴더를 골라 주세요" : "삭제할 폴더를 골라 주세요"}
+                </p>
+              )}
               <ViewDropdown
                 value={view}
                 onChange={(v) => {
@@ -725,25 +739,37 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             <ul className="grid grid-cols-[repeat(4,71px)] justify-between gap-y-6" aria-label="폴더">
               {!empty && (
                 <li>
-                  <FolderTile name="모든 자료" tone="dark" label={`모든 자료 ${scraps.filter(ofKind).length}건`} onClick={() => setOpen("all")} />
+                  <FolderTile name="모든 자료" tone="dark" label={`모든 자료 ${scraps.filter(ofKind).length}건`} onClick={() => setOpen("all")} disabled={!!editMode} />
                 </li>
               )}
               {gridFolders.map((f) => (
                 <li key={f.id}>
                   <FolderTile
                     name={f.name}
-                    label={`${f.name} 폴더 ${scraps.filter((s) => s.folderId === f.id && ofKind(s)).length}건`}
-                    onClick={() => setOpen(f.id)}
+                    label={
+                      editMode === "delete"
+                        ? `${f.name} 폴더 삭제`
+                        : editMode === "rename"
+                          ? `${f.name} 폴더 이름 바꾸기`
+                          : `${f.name} 폴더 ${scraps.filter((s) => s.folderId === f.id && ofKind(s)).length}건`
+                    }
+                    badge={editMode ?? undefined}
+                    onClick={() => {
+                      if (!editMode) return setOpen(f.id);
+                      setTarget(f.id);
+                      if (editMode === "rename") setFolderName(f.name);
+                      setSheet(editMode);
+                    }}
                   />
                 </li>
               ))}
               {!empty && (tab === "all" || defaultCount > 0) && (
                 <li>
-                  <FolderTile name={DEFAULT_FOLDER} label={`${DEFAULT_FOLDER} ${defaultCount}건`} onClick={() => setOpen("none")} />
+                  <FolderTile name={DEFAULT_FOLDER} label={`${DEFAULT_FOLDER} ${defaultCount}건`} onClick={() => setOpen("none")} disabled={!!editMode} />
                 </li>
               )}
               <li>
-                <FolderTile name="" tone="add" label="새 폴더 만들기" onClick={openCreate} />
+                <FolderTile name="" tone="add" label="새 폴더 만들기" onClick={openCreate} disabled={!!editMode} />
               </li>
             </ul>
           </div>
@@ -759,46 +785,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </main>
       )}
 
-      {/* 폴더 관리: 이름 바꾸기·삭제할 폴더 고르기 */}
-      <BottomSheet open={sheet === "manage"} onClose={() => setSheet(null)} title="폴더 관리">
-        {/* 격자에 보이는 폴더 그대로. 모든 자료·기본 보관함은 기본 폴더라 바꿀 수 없다고 그 줄에 적는다 */}
-        <ul className="flex flex-col">
-          <FixedFolderRow name="모든 자료" />
-          {folders.map((f) => (
-            <li key={f.id} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-line py-1">
-              <span className="min-w-0 flex-1 truncate t-label-lg">{f.name}</span>
-              <button
-                type="button"
-                aria-label={`${f.name} 이름 바꾸기`}
-                onClick={() => {
-                  setTarget(f.id);
-                  setFolderName(f.name);
-                  setSheet("rename");
-                }}
-                className="touch-48 h-11 px-2 t-label-sm text-link active:text-link-pressed"
-              >
-                이름 바꾸기
-              </button>
-              <button
-                type="button"
-                aria-label={`${f.name} 삭제`}
-                onClick={() => {
-                  setTarget(f.id);
-                  setSheet("delete");
-                }}
-                className="touch-48 h-11 px-2 t-label-sm text-ink-2 active:text-ink"
-              >
-                삭제
-              </button>
-            </li>
-          ))}
-          <FixedFolderRow name={DEFAULT_FOLDER} />
-        </ul>
-        {folders.length === 0 && <p className="mt-3 t-body-sm text-ink-2">내가 만든 폴더는 이름을 바꾸거나 삭제할 수 있어요.</p>}
-        <button type="button" onClick={openCreate} className={cn(buttonClass("outline"), "mt-4")}>
-          새 폴더 만들기
-        </button>
-      </BottomSheet>
 
       <BottomSheet
         open={sheet === "create" || sheet === "rename"}
@@ -858,11 +844,6 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           <button type="submit" disabled={!folderName.trim()} className={buttonClass("primary")}>
             저장
           </button>
-          {sheet === "rename" && targetFolder && (
-            <button type="button" onClick={() => setSheet("delete")} className={buttonClass("text")}>
-              폴더 삭제
-            </button>
-          )}
         </form>
       </BottomSheet>
 
@@ -922,5 +903,87 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
         </div>
       </BottomSheet>
     </>
+  );
+}
+
+/**
+ * 폴더 관리 ⋯ 메뉴 (Lucide ellipsis, #73777D, 오너 요청 2026-12-26): 이름 바꾸기(pencil) · 삭제하기(trash-2) 드롭다운.
+ * 고르면 격자가 편집 상태가 되고, 바꿀 수 있는 내 폴더에 표시가 붙는다. 바깥 누르기·Esc·Tab 으로 닫는다.
+ */
+function FolderManageMenu({ onPick, disabled }: { onPick: (m: "rename" | "delete") => void; disabled: boolean }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    function onDown(e: PointerEvent) {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+  const items = [
+    { id: "rename" as const, label: "이름 바꾸기", icon: Pencil },
+    { id: "delete" as const, label: "삭제하기", icon: Trash2 },
+  ];
+  return (
+    <div
+      ref={wrap}
+      className="relative mb-3 shrink-0"
+      onKeyDown={(e) => {
+        if (!open) return;
+        if (e.key === "Tab") return setOpen(false);
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(false);
+          button.current?.focus();
+          return;
+        }
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const list = [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+        const i = list.findIndex((el) => el === document.activeElement);
+        list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus();
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-label="폴더 관리"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="touch-48 flex size-8 items-center justify-center rounded-md text-[#73777D] active:bg-surface"
+      >
+        <Ellipsis aria-hidden size={24} strokeWidth={2} />
+      </button>
+      {open && (
+        <div ref={menu} role="menu" aria-label="폴더 관리" className="absolute top-full right-0 z-20 mt-2 w-40 overflow-hidden rounded-md bg-card py-1 shadow-default">
+          {items.map((it) => (
+            <button
+              key={it.id}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={disabled}
+              onClick={() => {
+                setOpen(false);
+                onPick(it.id);
+              }}
+              className={cn(
+                "flex h-12 w-full items-center gap-2 px-4 text-left t-label-md active:bg-surface disabled:text-ink-3 focus-visible:-outline-offset-2!",
+                it.id === "delete" ? "text-negative" : "text-ink",
+              )}
+            >
+              <it.icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />
+              {it.label}
+            </button>
+          ))}
+          {disabled && <p className="px-4 pb-2 t-meta text-ink-2">내가 만든 폴더가 없어요.</p>}
+        </div>
+      )}
+    </div>
   );
 }
