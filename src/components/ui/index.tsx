@@ -23,8 +23,8 @@ const buttonVariant: Record<ButtonVariant, string> = {
   /** 삭제처럼 되돌릴 수 없는 행동: semantic negative(#A73D3A) 바탕 + 흰 글자 (대비 약 6:1) */
   danger: "bg-negative text-white shadow-default active:bg-[#8c3330] disabled:bg-action-disabled disabled:text-ink-3",
   secondary: "bg-card text-ink shadow-default active:bg-surface disabled:text-ink-3",
-  /** Figma BTN Type=Outline (1478:10340): 투명 배경 + 2px 차콜 테두리. 누르면 차콜 */
-  outline: "border-2 border-ink text-ink active:bg-action active:text-white disabled:border-action-disabled disabled:text-action-disabled",
+  /** Figma BTN Type=Outline (1478:10340): 투명 배경 + 1px 차콜 테두리(오너 요청 2026-12-26, 2px 에서). 누르면 차콜 */
+  outline: "border border-ink text-ink active:bg-action active:text-white disabled:border-action-disabled disabled:text-action-disabled",
   /** Figma BTN Type=Gray (1478:15430): 종이색 배경 + 기본 그림자 (흰 패널 위 보조 행동) */
   gray: "bg-paper text-ink shadow-default active:bg-surface disabled:text-ink-3",
   ghost: "text-ink-2 active:bg-surface",

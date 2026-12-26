@@ -163,7 +163,7 @@ function LoginButton({ tone, onClick, children }: { tone: "kakao" | "outline" | 
       className={cn(
         "flex h-[52px] w-full items-center justify-center gap-2 rounded-md px-4 t-label-lg text-ink",
         tone === "kakao" && "bg-highlight active:brightness-95",
-        tone === "outline" && "border-2 border-ink bg-card active:bg-action active:text-white",
+        tone === "outline" && "border border-ink bg-card active:bg-action active:text-white",
         tone === "gray" && "bg-paper shadow-default active:bg-surface",
       )}
     >

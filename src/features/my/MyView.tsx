@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
 import { ButtonLink, Chip, SectionTitle, buttonClass } from "@/components/ui";
-import { Mole } from "@/components/ui/Mole";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { readPrefs, savePrefs, usePrefs, type Prefs } from "@/store/prefs";
 import { signOut, useSession } from "@/store/session";
 import type { Industry } from "@/types/domain";
+import { cn } from "@/lib/utils";
 
 /**
  * 19 내 설정 (Figma 2199:30312, 오너 요청 2026-12-25 로 화면 그대로): 구독 산업(선택 칩 패널 + 수정하기)
@@ -78,6 +78,7 @@ function MemberSettings({
 
   const session = useSession();
   const [infoOpen, setInfoOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const providerText = session?.mode === "member" ? PROVIDER_TEXT[session.provider] : "";
 
   // Figma 2199:30312 19: [구독 산업: 소제목 → 16 → 흰 패널(칩 + 수정하기)] → 32 → [계정: 소제목 → 16 → 개인 정보 관리 · 로그아웃(사이 12)]
@@ -109,33 +110,44 @@ function MemberSettings({
                 })}
               </ul>
             )}
-            <Link href="/onboarding" className={buttonClass("outline")}>
+            <Link href="/onboarding?from=my" className={buttonClass("outline")}>
               수정하기
             </Link>
           </div>
+          {/* 로그아웃: 구독 산업 패널 바로 아래 가운데 글자 버튼, 누르면 밑줄 + 확인 팝업 (오너 요청 2026-12-26) */}
+          <button
+            type="button"
+            onClick={() => setLogoutOpen(true)}
+            aria-haspopup="dialog"
+            className={cn(
+              "flex min-h-11 items-center self-center px-4 t-label-md text-ink underline-offset-4 active:underline",
+              logoutOpen && "underline",
+            )}
+          >
+            로그아웃
+          </button>
         </section>
 
-        <section aria-labelledby="my-account" className="relative flex flex-col gap-4">
-          <SectionTitle id="my-account">계정</SectionTitle>
-          {/* Figma 19 image 103: 계정 소제목 오른쪽 아래, 개인 정보 관리 버튼 위에 걸친 사과 든 두더지 (41×55) */}
-          <Mole pose="apple" height={55} className="pointer-events-none absolute top-[11px] right-1 z-[1] -scale-x-100" />
-          <div className="flex flex-col gap-3">
-            <button type="button" onClick={() => setInfoOpen(true)} aria-haspopup="dialog" className={buttonClass("outline")}>
-              개인 정보 관리
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                signOut();
-                router.replace("/articles");
-              }}
-              className={buttonClass("danger")}
-            >
-              로그아웃
-            </button>
-          </div>
+        {/* 개인 정보 관리: 화면 아래쪽 구분선 밑 가운데 옅은 글자 버튼 (오너 요청 2026-12-26, 두더지 없음) */}
+        <section aria-label="계정" className="mt-auto flex flex-col items-center border-t border-line pt-2">
+          <button type="button" onClick={() => setInfoOpen(true)} aria-haspopup="dialog" className="flex min-h-11 items-center px-4 t-label-sm text-ink-3 underline-offset-4 active:underline">
+            개인 정보 관리
+          </button>
         </section>
       </main>
+
+      <ConfirmDialog
+        open={logoutOpen}
+        title="로그아웃할까요?"
+        description={"관심 산업과 보관함은 이 기기에 그대로 남아 있어요.\n다시 로그인하면 이어서 볼 수 있어요."}
+        confirmText="로그아웃"
+        onCancel={() => setLogoutOpen(false)}
+        onConfirm={() => {
+          setLogoutOpen(false);
+          signOut();
+          router.replace("/articles");
+        }}
+      />
 
       {/* 개인 정보 관리: 로그인 방법과 데이터 저장·측정 안내 (예전 서비스 안내 내용) */}
       <BottomSheet open={infoOpen} onClose={() => setInfoOpen(false)} title="개인 정보 관리">
@@ -155,3 +167,66 @@ function MemberSettings({
 }
 
 const PROVIDER_TEXT: Record<"kakao" | "google" | "email", string> = { kakao: "카카오", google: "Google", email: "이메일" };
+
+/**
+ * 확인 팝업 (오너 요청 2026-12-26, 로그아웃): 차콜 80% 막 위 가운데 흰 카드(폭 353·모서리 8·기본 그림자, 안쪽 좌우 20·위아래 24). 설명은 한 줄에 한 문장(
+).
+ * 가운데 정렬로 제목 heading/xsmall 18 → 8 → 설명 body/small 보조색 → 24 → 취소(종이색 Gray) · 확인(차콜 primary) 반반 (사이 12).
+ * 네이티브 dialog 로 포커스 가두기·Esc 닫기. 바깥을 누르면 취소.
+ */
+function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmText,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  title: string;
+  description: string;
+  confirmText: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  useEffect(() => {
+    const d = ref.current;
+    return () => {
+      if (d?.open) d.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onClose={() => open && onCancel()}
+      onClick={(e) => {
+        if (e.target === ref.current) onCancel();
+      }}
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-desc"
+      className="popup-pop m-auto w-[calc(100%-40px)] max-w-[353px] rounded-md bg-card px-5 py-6 text-ink shadow-default backdrop:bg-ink/80"
+    >
+      <h2 id="confirm-title" className="text-center t-heading-xs">
+        {title}
+      </h2>
+      <p id="confirm-desc" className="mt-2 text-center t-body-sm whitespace-pre-line text-ink-2">
+        {description}
+      </p>
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" autoFocus onClick={onCancel} className={buttonClass("gray", "md")}>
+          취소
+        </button>
+        <button type="button" onClick={onConfirm} className={buttonClass("primary", "md")}>
+          {confirmText}
+        </button>
+      </div>
+    </dialog>
+  );
+}

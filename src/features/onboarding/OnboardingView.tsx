@@ -34,6 +34,8 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
   );
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
+  // 내 설정의 '수정하기'로 들어왔으면 저장만 하고 내 설정으로 돌아간다 (오너 요청 2026-12-26). 폼은 하이드레이션 뒤에 그려져 window 를 읽을 수 있다
+  const [fromMy] = useState(() => new URLSearchParams(window.location.search).get("from") === "my");
 
   const q = query.trim();
   const shown = q ? industries.filter((i) => i.name.includes(q)) : industries;
@@ -55,6 +57,10 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
       subs.find((s) => industries.find((i) => i.id === s.industryId)?.hasFlow)?.industryId ?? subs[0]?.industryId ?? null;
     const current = stillCurrent ? prefs.currentIndustry : first;
     savePrefs({ subscriptions: subs, currentIndustry: current });
+    if (fromMy) {
+      router.push("/my");
+      return;
+    }
     // 저장 후 첫 화면은 '산업 흐름'(월별 주요 사건). 흐름이 없는 산업이면 기본(AI)으로 연다
     const withFlow = subs.map((s) => s.industryId).filter((id) => industries.find((i) => i.id === id)?.hasFlow);
     // 로그인 전에 보려던 달과 펼친 상태가 주소에 있으면 이어서 연다
@@ -173,7 +179,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
 
         <StickyActions>
           <button type="button" onClick={save} disabled={subs.length === 0} className={cn(darkButtonClass, "disabled:opacity-40")}>
-            저장하고 산업흐름 보기
+            {fromMy ? "저장하기" : "저장하고 산업흐름 보기"}
           </button>
         </StickyActions>
       </main>
