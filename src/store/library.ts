@@ -1,6 +1,7 @@
 "use client";
 
 import { readJSON, useStored, writeJSON } from "./storage";
+import type { ScrapPart } from "@/lib/articleParts";
 
 /**
  * 스크랩·보관함 (PRD FR-12).
@@ -34,6 +35,8 @@ export interface ScrapContent {
   aiSummary: boolean;
   /** 근거 번호 */
   sources: number[];
+  /** 기사: 저장 당시의 사실·맥락·영향 (예전 스크랩에는 없다) */
+  parts?: ScrapPart[];
 }
 
 export interface Scrap extends ScrapContent {
@@ -111,6 +114,14 @@ function validate(v: unknown): Library | null {
             basisDate: str(s.basisDate),
             aiSummary: s.aiSummary === true,
             sources: Array.isArray(s.sources) ? s.sources.filter((n: unknown) => typeof n === "number") : [],
+            ...(Array.isArray(s.parts)
+              ? {
+                  parts: s.parts.flatMap((p: unknown): ScrapPart[] => {
+                    const o = p as Record<string, unknown> | null;
+                    return o && str(o.label) && str(o.text) ? [{ label: o.label as string, text: o.text as string }] : [];
+                  }),
+                }
+              : {}),
             savedAt: str(s.savedAt) ?? "",
             folderId: str(s.folderId) && folderIds.has(s.folderId) ? s.folderId : null,
             memo: str(s.memo) ?? "",

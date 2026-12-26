@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { articleParts } from "@/lib/articleParts";
 import { formatDate } from "@/lib/flow";
 import { LabelTag } from "@/components/ui";
 import { ScrapButton } from "@/components/ui/ScrapButton";
@@ -74,6 +75,7 @@ export function ArticleCard({
           url: article.url,
           basisDate: null,
           aiSummary: article.aiSummary,
+          parts: articleParts(article),
           sources: number !== undefined ? [number] : [],
         }}
       />

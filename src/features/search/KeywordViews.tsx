@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { WfSheet } from "@/components/WfSheet";
-import { Divider, HighlightNewsCard, SectionTitle, TitleText, buttonClass } from "@/components/ui";
+import { Divider, HighlightNewsCard, TitleText, buttonClass } from "@/components/ui";
 import { Search, X } from "lucide-react";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { MonthStrip } from "@/features/timeline/MonthStrip";
+import { ReopenSummaryButton, SummarySheet } from "@/features/event/EventClient";
 import { newsLink } from "@/features/timeline/newsLink";
 import { shortDate } from "@/lib/home";
 import { searchHref, type KeywordEvidence } from "@/lib/keyword";
@@ -64,6 +64,8 @@ export function KeywordForm({
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
+  // 숨은 화면(뒤로 가기 캐시)에 같은 폼이 남아도 id 가 겹치지 않게 (Codex QA 2026-12-26)
+  const inputId = useId();
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -74,12 +76,12 @@ export function KeywordForm({
 
   return (
     <form role="search" onSubmit={submit} className="w-full">
-      <div className="flex h-[52px] items-center gap-3 rounded-md bg-card px-4 shadow-default">
-        <label htmlFor="keyword-q" className="sr-only">
+      <div className="flex h-[52px] items-center gap-3 paper-well px-4">
+        <label htmlFor={inputId} className="sr-only">
           키워드
         </label>
         <input
-          id="keyword-q"
+          id={inputId}
           name="q"
           type="search"
           enterKeyHint="search"
@@ -316,13 +318,15 @@ export function KeywordFlow({ data }: { data: KeywordFlowData }) {
 
       {(data.summary || articleCount > 0) && (
         <div className="flex flex-col gap-4">
-          {data.summary && <KeywordSummary data={data.summary} placement="inline" />}
+          {data.summary && <KeywordSummary data={data.summary} autoOpen />}
           {/* Figma 07 에는 없고 07-D(주요 뉴스 없는 달)에만 있다 */}
           {articleCount > 0 && events.length === 0 && (
             <Link href={monthHref} className={buttonClass("primary")}>
               {n}월 관련 기사 모아보기
             </Link>
           )}
+          {/* 떠 있는 두더지 버튼(바닥에서 80~144)이 마지막 내용을 가리지 않게 */}
+          {data.summary && <div aria-hidden className="h-16" />}
         </div>
       )}
     </div>
@@ -352,66 +356,69 @@ export function ArticleRows({ articles, from }: { articles: ArticleLite[]; from:
 
 // ───────────── 07-B 키워드 AI 요약 ─────────────
 
-/** 바닥의 '↑ 키워드 전체 흐름 AI 요약' 버튼과 시트 (07-B). 닫으면 보던 달 그대로 */
-export function KeywordSummary({ data, placement = "bottom" }: { data: KeywordSummaryData; placement?: "inline" | "bottom" }) {
-  const [open, setOpen] = useState(false);
+/**
+ * 키워드 전체 흐름 AI 요약 (07-B): 사건 상세 흐름 요약처럼 가운데 팝업 + 오른쪽 아래 떠 있는 우체부 두더지 버튼
+ * (오너 요청 2026-12-26, 예전 코발트 CTA·아래 시트 대신). 닫으면 카드가 두더지에게 빨려 들어간다.
+ * autoOpen 이면 검색 결과에 들어올 때(검색어·범위가 바뀔 때) 먼저 열린다.
+ */
+export function KeywordSummary({ data, autoOpen = false }: { data: KeywordSummaryData; autoOpen?: boolean }) {
   const router = useRouter();
-  // 근거 기사로 갈 때: 시트를 먼저 닫고, 지금 주소(고른 달 포함)를 돌아올 곳으로 넘긴다
+  // 근거 기사로 갈 때: 지금 주소(고른 달 포함)를 돌아올 곳으로 넘긴다. 화면을 떠나면 팝업은 스스로 닫힌다
   function openArticle(articleId: string) {
-    setOpen(false);
     const from = `${window.location.pathname}${window.location.search}`;
     router.push(`/articles/${articleId}?from=${encodeURIComponent(from)}`);
   }
   return (
     <>
-      {/* Figma 07·07-D·07-F: 코발트 CTA '키워드 전체 흐름 AI 요약'. inline 은 내용 흐름 안, bottom 은 탭 바 위에 붙는다 */}
-      {placement === "inline" ? (
-        <button type="button" onClick={() => setOpen(true)} className={buttonClass("cta")}>
-          키워드 전체 흐름 AI 요약
-        </button>
-      ) : (
-        <div className="sticky above-tabbar z-10 mt-auto bg-paper px-5 pt-2 pb-5">
-          <button type="button" onClick={() => setOpen(true)} className={buttonClass("cta")}>
-            키워드 전체 흐름 AI 요약
-          </button>
-        </div>
-      )}
-      <WfSheet open={open} onClose={() => setOpen(false)} title={`${data.query} 전체 요약`} closeText="닫고 검색 결과로 돌아가기">
-        <p className="mt-3 t-meta text-ink-2">
-          {data.scopeName} · {data.rangeText} · {data.scopeText}
-        </p>
-        <div className="mt-4 flex flex-col gap-1 rounded-md bg-paper p-3 t-body-sm">
-          {data.lines.map((l, i) => (
-            <p key={i}>{l.text}</p>
-          ))}
-        </div>
-        <p className="mt-2 t-tiny text-ink-2">사건마다 정리된 요약을 시간순으로 모았어요. 근거 기사로 확인해 주세요.</p>
-        {data.evidence.length > 0 && (
+      <ReopenSummaryButton label={`${data.query} 키워드 전체 흐름 AI 요약 보기`} />
+      <SummarySheet
+        openKey={`${data.query}|${data.scopeName}`}
+        autoOpen={autoOpen}
+        title={`${data.query} 전체 요약`}
+        evidence={
           <>
-            <SectionTitle as="h3" className="mt-6">
-              근거 기사 {data.evidence.length}건
-            </SectionTitle>
-            <ul className="mt-4 flex flex-col gap-3">
-              {data.evidence.map((e) => (
-                <li key={e.articleId} className="flex flex-col gap-1 rounded-md bg-paper p-3">
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="t-caption text-ink-2">{shortDate(e.date)}</span>
-                    <button
-                      type="button"
-                      onClick={() => openArticle(e.articleId)}
-                      aria-label={`${e.title} 기사 보기`}
-                      className="touch-48 shrink-0 t-caption text-link active:text-link-pressed"
-                    >
-                      기사 보러 가기
-                    </button>
-                  </span>
-                  <span className="line-clamp-2 t-label-md">{e.title}</span>
-                </li>
-              ))}
-            </ul>
+            <h3 className="sr-only">근거 기사 {data.evidence.length}건</h3>
+            {data.evidence.length === 0 ? (
+              <p className="t-body-sm text-ink-2">근거 기사가 아직 없어요.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {data.evidence.map((e) => (
+                  <li key={e.articleId} className="flex flex-col gap-1 rounded-md bg-paper p-3">
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="t-meta text-ink">{shortDate(e.date)}</span>
+                      <button
+                        type="button"
+                        onClick={() => openArticle(e.articleId)}
+                        className="touch-48 shrink-0 t-label-sm text-link active:text-link-pressed"
+                      >
+                        기사 보러 가기<span className="sr-only">: {e.title}</span>
+                      </button>
+                    </span>
+                    <span className="line-clamp-2 t-label-md text-ink">{e.title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
-        )}
-      </WfSheet>
+        }
+      >
+        <div className="flex flex-col gap-6">
+          <p className="t-heading-md">
+            <span className="hl-underline">{data.query} 전체 요약</span>
+          </p>
+          <div className="flex flex-col gap-2">
+            <p className="t-meta text-ink-2">
+              {data.scopeName} · {data.rangeText} · {data.scopeText}
+            </p>
+            <div className="flex flex-col gap-1 t-body-sm text-ink-2">
+              {data.lines.map((l, i) => (
+                <p key={i}>{l.text}</p>
+              ))}
+            </div>
+            <p className="t-meta text-ink-3">사건마다 정리된 요약을 시간순으로 모았어요. 옆으로 넘겨 근거 기사로 확인해 주세요.</p>
+          </div>
+        </div>
+      </SummarySheet>
     </>
   );
 }

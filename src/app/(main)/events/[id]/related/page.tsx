@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { articleParts } from "@/lib/articleParts";
 import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -150,6 +151,7 @@ function Item({ a, eventId, from, step }: { a: NumberedArticle; eventId: string;
             url: article.url,
             basisDate: null,
             aiSummary: article.aiSummary,
+            parts: articleParts(article),
             sources: [a.number],
           }}
         />

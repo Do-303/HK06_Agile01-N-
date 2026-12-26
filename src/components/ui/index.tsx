@@ -445,4 +445,4 @@ export function TitleText({
 }
 
 /** BTN_MonthlyFlow (747:2253): 코발트 label/small 12/500 글자 + 24px 아이콘(기본 chevron-right), 간격 8. 링크·버튼 겉모습 */
-export const flowLinkClass = "touch-48 flex shrink-0 items-center justify-end gap-1 t-label-sm text-link active:text-link-pressed";
+export const flowLinkClass = "touch-48 flex shrink-0 items-center justify-end gap-0.5 t-label-sm text-link active:text-link-pressed";

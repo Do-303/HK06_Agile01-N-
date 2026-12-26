@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { articleParts } from "@/lib/articleParts";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -96,6 +97,7 @@ async function Content({ params, searchParams }: PageProps<"/articles/[id]">) {
               url: article.url,
               basisDate: null,
               aiSummary: article.aiSummary,
+              parts: articleParts(article),
               sources: [],
             }}
           />

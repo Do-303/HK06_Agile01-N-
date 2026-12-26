@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonLink, SectionTitle, TitleText, buttonClass, flowLinkClass } from "@/components/ui";
+import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
 import { Check, ChevronDown, ChevronLeft, Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
@@ -258,38 +258,40 @@ function ViewDropdown({ value, onChange }: { value: ViewOption; onChange: (v: Vi
 
 /**
  * 옆으로 밀어 탭 바꾸기: 가로로 48px 넘게, 세로보다 크게 움직이면 왼쪽으로 밀 때 다음 탭, 오른쪽으로 밀 때 이전 탭.
- * 손가락·마우스 모두. 끝 탭에서는 더 넘어가지 않는다. 밀었으면 바로 뒤의 클릭(폴더 열기)은 막는다.
+ * 손가락·마우스 모두. 양 끝에서는 반대쪽 끝으로 이어진다 (흐름 폴더 → 모든 폴더, 오너 요청 2026-12-26). 밀었으면 바로 뒤의 클릭(폴더 열기)은 막는다.
  */
-function swipeTabs(tab: Tab, setTab: (t: Tab) => void) {
-  let start: { x: number; y: number } | null = null;
-  let swiped = false;
+function useSwipeTabs(tab: Tab, setTab: (t: Tab) => void) {
+  // 탭이 바뀌어 다시 그려져도 밀기 상태가 남도록 ref 에 둔다 (Codex QA 2026-12-26: 지역 변수면 밀고 난 클릭이 폴더를 연다)
+  const startRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
   return {
     onPointerDown: (e: React.PointerEvent) => {
-      start = { x: e.clientX, y: e.clientY };
-      swiped = false;
+      startRef.current = { x: e.clientX, y: e.clientY };
+      swipedRef.current = false;
     },
     onPointerUp: (e: React.PointerEvent) => {
+      const start = startRef.current;
       if (!start) return;
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
-      start = null;
+      startRef.current = null;
       if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const i = VIEW_TABS.findIndex((t) => t.id === tab);
-      const next = dx < 0 ? i + 1 : i - 1;
-      if (next < 0 || next >= VIEW_TABS.length) return;
-      swiped = true;
+      const n = VIEW_TABS.length;
+      const next = (i + (dx < 0 ? 1 : -1) + n) % n;
+      swipedRef.current = true;
       setTab(VIEW_TABS[next].id);
     },
     onPointerCancel: () => {
-      start = null;
+      startRef.current = null;
     },
     // 폴더 그림을 끌면 브라우저 그림 끌기가 시작돼 밀기가 끊기므로 막는다
     onDragStart: (e: React.DragEvent) => e.preventDefault(),
     onClickCapture: (e: React.MouseEvent) => {
-      if (swiped) {
+      if (swipedRef.current) {
         e.preventDefault();
         e.stopPropagation();
-        swiped = false;
+        swipedRef.current = false;
       }
     },
   };
@@ -369,6 +371,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
   // null 이면 폴더 격자, 값이 있으면 그 폴더의 자료 목록
   const [open, setOpen] = useState<FolderFilter | null>(null);
   const [tab, setTab] = useState<Tab>("all");
+  const swipe = useSwipeTabs(tab, setTab);
   const [view, setView] = useState<ViewOption>("all");
   const [query, setQuery] = useState("");
   const [sheet, setSheet] = useState<null | "create" | "rename" | "delete" | "manage">(null);
@@ -440,7 +443,8 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
             {searchBox}
             <Rule />
           </div>
-          <div className="flex flex-col gap-8">
+          {/* 제목 → 카드 16 (오너 요청 2026-12-26, 32 에서 줄임) */}
+          <div className="flex flex-col gap-4">
             <TitleText
               aside={
                 <button
@@ -449,9 +453,10 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                     setOpen(null);
                     setQuery("");
                   }}
-                  className={flowLinkClass}
+                  // 작은 화살표(14)와 글자 사이 2 (오너 요청 2026-12-26)
+                  className="touch-48 flex shrink-0 items-center justify-end gap-0.5 t-label-sm text-link active:text-link-pressed"
                 >
-                  <ChevronLeft aria-hidden size={24} strokeWidth={2} />
+                  <ChevronLeft aria-hidden size={14} strokeWidth={2} />
                   폴더 목록
                 </button>
               }
@@ -459,7 +464,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
               {q ? (
                 "검색 결과"
               ) : (
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1">
                   {openTitle}
                   {/* 내가 만든 폴더는 이름 옆 작은 연필(Lucide pencil)로 이름 바꾸기 (오너 요청 2026-12-24: 아래 수정하기 버튼 대신) */}
                   {openFolder && (
@@ -471,9 +476,9 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
                         setFolderName(openFolder.name);
                         setSheet("rename");
                       }}
-                      className="touch-48 flex size-6 items-center justify-center text-ink-3 active:text-ink"
+                      className="touch-48 flex size-6 shrink-0 items-center justify-center text-ink-3 active:text-ink"
                     >
-                      <Pencil aria-hidden size={18} strokeWidth={2} />
+                      <Pencil aria-hidden size={14} strokeWidth={2} />
                     </button>
                   )}
                 </span>
@@ -512,7 +517,7 @@ function LibraryBody({ scraps, folders, eventStates }: { scraps: Scrap[]; folder
           </div>
           {/* 폴더 패널을 옆으로 밀면 다음·이전 폴더 탭(모든 폴더 ↔ 기사 폴더 ↔ 흐름 폴더)으로 넘어간다 (오너 요청 2026-12-25) */}
           <div
-            {...swipeTabs(tab, setTab)}
+            {...swipe}
             className="touch-pan-y rounded-md bg-card p-4 shadow-default select-none"
           >
             <ul className="grid grid-cols-[repeat(4,71px)] justify-between gap-y-6" aria-label="폴더">

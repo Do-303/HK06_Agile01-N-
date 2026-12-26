@@ -57,7 +57,8 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
           <p className="py-8 t-text text-ink-2">아직 정리할 기사가 없어요.</p>
         ) : (
           <>
-            <h2 className="t-heading-section">
+            {/* 제목 heading/medium 24 (오너 요청 2026-12-26, 16 에서 키움) */}
+            <h2 className="t-heading-md">
               {industry.name} 최신 뉴스 {items.length}건
             </h2>
             <p className="mt-1 t-tiny text-ink-2">기사마다 사실·맥락·영향을 한 문장씩 보여줘요</p>
@@ -104,7 +105,7 @@ function BriefingCard({ item: a, from }: { item: BriefingItem; from: string }) {
       <Link
         href={`/articles/${a.id}?from=${encodeURIComponent(from)}`}
         aria-label={`기사 보기: ${a.title}`}
-        className="touch-48 mt-1 self-start t-tiny font-bold text-link active:text-action-pressed"
+        className="touch-48 mt-1 self-end t-tiny font-bold text-link active:text-action-pressed"
       >
         기사 보기 <span aria-hidden>&nbsp;›</span>
       </Link>

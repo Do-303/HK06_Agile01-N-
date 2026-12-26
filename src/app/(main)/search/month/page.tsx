@@ -66,7 +66,7 @@ async function Content({ searchParams }: Pick<PageProps<"/search/month">, "searc
               <ArticleRows articles={main} from={here} />
             )}
           </section>
-          <div aria-hidden className="h-6" />
+          <div aria-hidden className={r.summary ? "h-24" : "h-6"} />
         </div>
         {r.summary && <KeywordSummary data={r.summary} />}
       </main>

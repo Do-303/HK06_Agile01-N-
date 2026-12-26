@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { headerTitleSlotClass } from "@/components/layout/TopBar";
 import { useMemberOnly } from "@/components/ui/FlowLogin";
-import { KeywordSearchLink, grayButtonClass } from "@/components/wf";
+import { grayButtonClass } from "@/components/wf";
+import { KeywordForm } from "@/features/search/KeywordViews";
 import { ButtonLink, HighlightNewsCard, SectionTitle, TitleText, sectionActionClass } from "@/components/ui";
 import { TrackedLink } from "@/components/analytics/Analytics";
 import { track } from "@/lib/analytics";
@@ -167,7 +168,7 @@ function Home({ data }: { data: IndustryHomeData }) {
       <header className="app-header torn-top">
         <IndustrySwitcher industries={data.industries} current={industry} />
       </header>
-      {/* Figma 04·13~16 관심 산업 홈: 놓친 뉴스 요약 → 월별 주요 뉴스. 내용물 슬롯 위 24, 구역 사이 64 */}
+      {/* Figma 04·13~16 관심 산업 홈: 놓친 소식 요약 → 월별 주요 뉴스. 내용물 슬롯 위 24, 구역 사이 64 */}
       <main className="flex flex-1 flex-col gap-8 px-5 pt-6 pb-6">
         <ScrollRestorer />
         {firstVisit === true && (
@@ -216,11 +217,12 @@ function Home({ data }: { data: IndustryHomeData }) {
           <div className="flex flex-col gap-4">
             <div className="relative">
               <YearStrip current={latestMonth.slice(0, 4)} />
-              {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
-              <Mole pose="peek" height={60} className="absolute -top-[44px] left-[248px]" />
+              {/* 연도 칸 위에 발을 딛고 선 두더지 (Figma 13): 2026 카드(왼쪽 237·위 16) 윗면에 발이 닿게 (오너 요청 2026-12-26). 오너 요청(2026-12-24)으로 최신 달·뉴스 수와 상관없이 늘 보인다 */}
+              <Mole pose="peek" height={60} className="absolute -top-[32px] left-[256px]" />
             </div>
             <MonthStrip months={data.months} selected={month} onSelect={selectMonth} />
-            <KeywordSearchLink href={`/search?industry=${encodeURIComponent(industry.id)}`} label="키워드를 통해 흐름 찾기" />
+            {/* 홈에서 바로 입력해 검색한다 (오너 요청 2026-12-26: 검색 화면을 거치지 않고 결과로) */}
+            <KeywordForm industryId={industry.id} initial="" />
           </div>
 
           {/* Figma 08 첫 방문 홈은 검색창에서 끝난다 (오너 결정 2026-12-24: 전부 Figma 대로) → hideList 참고 */}

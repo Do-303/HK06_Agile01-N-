@@ -240,15 +240,35 @@ body {
   outline-offset: 2px;
 }
 
-/* 검색창 (v1.7): 테두리 없이 흰 배경 + 기본 그림자. 입력 중에는 차콜 링으로 포커스를 보여준다 */
+/* 검색창 (v1.7): 테두리 없이 흰 배경 + 기본 그림자. 입력 중에는 옅은 회색 1px 링만 (오너 요청 2026-12-26: 차콜 2px·파란 상자는 과함) */
 .search-field {
   transition: box-shadow 150ms ease;
 }
 .search-field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-ink);
+  box-shadow: var(--shadow-default), inset 0 0 0 1px #8b9096;
 }
 .search-field input:focus-visible {
   outline: none;
+}
+/* 입력 중 링 #8B9096 1px: 흰 바탕 대비 약 3.2:1 (비텍스트 3:1). 고대비(강제 색상) 모드에서는 그림자가 사라지므로 시스템 강조색 윤곽선 */
+@media (forced-colors: active) {
+  .paper-well:focus-within,
+  .search-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 0;
+  }
+}
+/* 입력칸 안 글자칸의 파란 포커스 상자는 숨긴다 — 바깥 칸의 옅은 링이 포커스를 보여준다 */
+.paper-well input:focus-visible,
+.paper-well textarea:focus-visible {
+  outline: none;
+}
+/* 칸 자체가 입력칸(메모 textarea)이면 고대비 모드에서는 윤곽선을 남긴다 (Codex QA 2026-12-26) */
+@media (forced-colors: none) {
+  textarea.paper-well:focus-visible,
+  input.paper-well:focus-visible {
+    outline: none;
+  }
 }
 
 /* 형광펜 줄: 사건 타임라인의 현재 단계 날짜에만 쓴다 (줄바꿈해도 줄마다 그린다). 글자 뒤 아래쪽 7px, 좌우로 2px 넓게. 인라인 요소에 쓴다 */
@@ -303,13 +323,14 @@ body {
   }
 }
 
-/* 검색창·입력칸 (v1.15 §05): 흰 배경·모서리 8·기본 그림자·테두리 없음. 입력 중에는 차콜 링 */
+/* 검색창·입력칸 (v1.15 §05): 흰 배경·모서리 8·기본 그림자·테두리 없음. 입력 중에는 옅은 회색 1px 링 (오너 요청 2026-12-26) */
 @utility paper-well {
   border-radius: 8px;
   background-color: var(--color-card);
   box-shadow: var(--shadow-default);
+  transition: box-shadow 150ms ease;
   &:focus-within {
-    box-shadow: inset 0 0 0 2px var(--color-ink);
+    box-shadow: var(--shadow-default), inset 0 0 0 1px #8b9096;
   }
 }
 

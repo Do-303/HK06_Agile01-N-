@@ -98,22 +98,64 @@ export function EventTabs({
 const OPEN_EVENT = "trandig:open-summary";
 /** 요약 카드가 두더지에게 빨려 들어가기 시작할 때 (두더지가 꿀꺽 움찔한다) */
 const SUCK_EVENT = "trandig:summary-suck";
+/** 팝업이 열린 동안 떠 있는 두더지를 누르면 팝업을 닫는다 (두더지에게 빨려 들어감) */
+const CLOSE_EVENT = "trandig:close-summary";
+
+/**
+ * 떠 있는 두더지(.mole-fab) 하나를 팝업 위로 올리거나 내린다 (오너 요청 2026-12-26: 팝업 안 두더지 그림과 통합).
+ * 모달 dialog 는 top layer 라 보통 요소는 막 아래로 깔린다. 두더지를 manual popover 로 열면 dialog 보다 나중에
+ * top layer 에 올라가 막·카드 위에 보인다. 내릴 때는 popover 속성을 지워 원래 fixed 버튼으로 돌아간다.
+ */
+function liftMole(on: boolean) {
+  const fab = document.querySelector<HTMLElement>(".mole-fab");
+  if (!fab || typeof fab.showPopover !== "function") return;
+  try {
+    if (fab.hasAttribute("popover") && fab.matches(":popover-open")) fab.hidePopover();
+    if (on) {
+      fab.setAttribute("popover", "manual");
+      fab.showPopover();
+    } else fab.removeAttribute("popover");
+  } catch {
+    // popover 를 못 쓰는 브라우저는 두더지가 막 아래에 남는다
+  }
+}
+
+/** 두더지가 꿀꺽 움찔하는 움직임. 떠 있는 두더지와 팝업 안 두더지가 같은 순간에 같이 움직여 이어 보인다 */
+const GULP: Keyframe[] = [
+  { transform: "scale(1, 1)" },
+  { transform: "scale(1.18, 0.86)", offset: 0.35 },
+  { transform: "scale(0.94, 1.08)", offset: 0.7 },
+  { transform: "scale(1, 1)" },
+];
+const GULP_TIMING: KeyframeAnimationOptions = { duration: 440, delay: 560, easing: "ease-out" };
+
+/** 떠 있는 두더지 버튼 자리 (ReopenSummaryButton 과 팝업 안 두더지가 같은 자리) */
+const MOLE_SPOT = "right-[max(12px,calc(50%-184.5px))] bottom-[calc(80px+env(safe-area-inset-bottom))] h-[64px] w-[68px]";
+const MOLE_SRC = "/figma/mole-mail.webp";
 
 /**
  * AI 요약 팝업 (Figma AI_Summary_cardnews 1839:31600 · 'AI 요약 · 본문형' 2063:10749 / '근거형' 2063:10824).
- * 흐름(사건 상세)에 들어올 때마다 누르지 않아도 먼저 열린다 (오너 요청 2026-12-24). 차콜 80% 막 위 가운데 흰 카드(모서리 8).
- * 카드 위아래는 찢어진 종이 테, 왼쪽 위 X(닫기), 오른쪽 위 북마크(사건 스크랩), 오른쪽 아래 쪽 표시.
- * 1쪽 본문형 요약, 2쪽 근거 기사. 옆으로 밀거나 쪽 표시를 눌러 넘긴다. X·바깥·Esc 로 닫는다.
- * 오른쪽 아래 떠 있는 AI 요약 버튼(ReopenSummaryButton)으로 다시 연다.
+ * 사건 상세 흐름 요약과 키워드 전체 요약이 함께 쓴다 (오너 요청 2026-12-26).
+ * autoOpen 이면 화면에 들어올 때마다 누르지 않아도 먼저 열린다 (오너 요청 2026-12-24). 차콜 80% 막 위 흰 카드(모서리 8).
+ * 카드는 조금 작게 두고 오른쪽 아래 우체부 두더지가 카드 모서리에 걸쳐 앉는다 (오너 요청 2026-12-26).
+ * 카드 위아래는 찢어진 종이 테, 오른쪽 위 X(닫기), 왼쪽 위 북마크(있으면), 오른쪽 아래 쪽 표시.
+ * 1쪽 요약, 2쪽 근거 기사. 옆으로 밀거나 쪽 표시를 눌러 넘긴다. X·바깥·Esc 로 닫으면 두더지에게 빨려 들어간다.
+ * 떠 있는 두더지 버튼(ReopenSummaryButton)으로 다시 연다.
  */
 export function SummarySheet({
-  eventId,
+  openKey,
+  autoOpen = true,
+  title = "사건 AI 요약",
   scrap,
   evidence,
   children,
 }: {
-  eventId: string;
-  /** 오른쪽 위 북마크 (사건 스크랩 버튼) */
+  /** 이 값이 바뀌면(다른 사건·검색어) 다시 먼저 연다 */
+  openKey: string;
+  autoOpen?: boolean;
+  /** 스크린 리더용 팝업 이름 */
+  title?: string;
+  /** 왼쪽 위 북마크 (사건 스크랩 버튼) */
   scrap?: ReactNode;
   /** 2쪽: 근거 기사 목록 */
   evidence: ReactNode;
@@ -128,11 +170,16 @@ export function SummarySheet({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 모달(dialog.showModal)은 하이드레이션 뒤에만 열 수 있다
-    setOpen(true);
+    if (autoOpen) setOpen(true);
     const show = () => setOpen(true);
+    const hide = () => requestCloseRef.current();
     window.addEventListener(OPEN_EVENT, show);
-    return () => window.removeEventListener(OPEN_EVENT, show);
-  }, [eventId]);
+    window.addEventListener(CLOSE_EVENT, hide);
+    return () => {
+      window.removeEventListener(OPEN_EVENT, show);
+      window.removeEventListener(CLOSE_EVENT, hide);
+    };
+  }, [openKey, autoOpen]);
 
   // 화면을 떠날 때(링크로 이동 등) 열린 채 사라지면 보이지 않는 모달이 남아 화면을 막는다. 떠나기 전에 닫는다
   // 정리 때 닫은 것은 사용자가 닫은 게 아니다 (개발 모드 이중 실행·화면 숨김에서 close 이벤트가 늦게 온다)
@@ -144,6 +191,7 @@ export function SummarySheet({
         skipClose.current = true;
         d.close();
       }
+      liftMole(false);
     };
   }, []);
 
@@ -152,17 +200,26 @@ export function SummarySheet({
     if (!d) return;
     if (open && !d.open) {
       d.showModal();
+      liftMole(true);
       // 다시 열면 늘 1쪽부터
       track.current?.scrollTo({ left: 0 });
     }
-    if (!open && d.open) d.close();
+    if (!open) {
+      if (d.open) d.close();
+      liftMole(false);
+    }
   }, [open]);
 
   // 닫을 때 카드 한 장이 오른쪽 아래 우체부 두더지(.mole-fab)의 편지 봉투로 빨려 들어간다 (오너 요청 2026-12-24).
-  // 카드를 쪼개지 않고 통째로: 두더지가 든 편지 봉투를 중심으로 줄어들고(그 점이 화면 안이라 화면 밖으로 나가지 않음),
+  // 지니가 램프로 빨려 들어가듯: 두더지가 든 편지 봉투를 중심으로 줄어들고(그 점이 화면 안이라 화면 밖으로 나가지 않음),
   // 윤곽(clip-path)은 두더지 쪽으로 깔때기처럼 오므라들며, 원근으로 구멍 안쪽으로 기울어 들어간다.
+  // 팝업 안 두더지가 카드 앞에 있어 카드가 두더지 품으로 들어가는 것처럼 보인다.
   // 움직임 줄이기거나 두더지가 없으면 바로 닫는다.
   const closing = useRef(false);
+  const requestCloseRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  });
   function requestClose() {
     const d = ref.current;
     const el = card.current;
@@ -261,72 +318,84 @@ export function SummarySheet({
         requestClose();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) requestClose();
+        // 카드 바깥(막·두더지 자리)을 누르면 닫는다
+        if (!card.current?.contains(e.target as Node)) requestClose();
       }}
       aria-labelledby="summary-title"
-      className="popup-pop m-auto w-[calc(100%-40px)] max-w-[353px] overflow-visible bg-transparent p-0 text-ink backdrop:bg-ink/80"
+      className="popup-pop fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-ink/80"
     >
       <h2 id="summary-title" className="sr-only">
-        사건 AI 요약
+        {title}
       </h2>
-      <div ref={card} className="relative flex flex-col items-center overflow-hidden rounded-md bg-card shadow-default">
-        <div aria-hidden className="torn-card-top shrink-0" />
-        <div
-          ref={track}
-          tabIndex={-1}
-          onScroll={(e) => {
-            const t = e.currentTarget;
-            setPage(Math.round(t.scrollLeft / Math.max(1, t.clientWidth)));
-          }}
-          className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-none! [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <section
-            aria-label="요약 1/2"
-            className="max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start overflow-y-auto px-4 pt-10 pb-10"
+      {/* 카드 자리: 위 64, 아래는 두더지(바닥에서 80~144)가 카드 오른쪽 아래 모서리에 걸치도록 100. 카드는 아래(두더지 쪽)에 붙인다 */}
+      <div className="mx-auto flex h-full w-full max-w-[393px] flex-col items-center justify-end px-7 pt-16 pb-[calc(100px+env(safe-area-inset-bottom))]">
+        <div ref={card} className="relative flex w-full flex-col items-center overflow-hidden rounded-md bg-card shadow-default">
+          <div aria-hidden className="torn-card-top shrink-0" />
+          <div
+            ref={track}
+            tabIndex={-1}
+            onScroll={(e) => {
+              const t = e.currentTarget;
+              setPage(Math.round(t.scrollLeft / Math.max(1, t.clientWidth)));
+            }}
+            className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-none! [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {children}
-          </section>
-          <section
-            aria-label="근거 기사 2/2"
-            className="flex max-h-[calc(100dvh-280px)] w-full shrink-0 snap-start flex-col overflow-y-auto px-4 pt-10 pb-10"
-          >
-            {evidence}
-          </section>
-        </div>
-        <div aria-hidden className="torn-card-bottom shrink-0" />
-        {/* 왼쪽 위 북마크, 오른쪽 위 X 24px (닫기) — 오너 요청(2026-12-25)으로 Figma 와 좌우를 바꿈 */}
-        {scrap && <div className="absolute top-4 left-4">{scrap}</div>}
-        <button
-          type="button"
-          onClick={requestClose}
-          aria-label="AI 요약 닫기"
-          className="touch-48 absolute top-4 right-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
-        >
-          <X aria-hidden size={24} strokeWidth={2} />
-        </button>
-        {/* 쪽 표시: 고른 쪽은 24×4, 나머지는 4×4 */}
-        <div className="absolute right-7 bottom-5 flex items-center gap-2">
-          {[0, 1].map((i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={i === 0 ? "요약 보기" : "근거 기사 보기"}
-              aria-current={page === i ? "true" : undefined}
-              onClick={() => goTo(i)}
-              className="touch-48 flex h-4 items-center"
+            <section
+              aria-label="요약 1/2"
+              className="max-h-[calc(100dvh-320px-env(safe-area-inset-bottom))] w-full shrink-0 snap-start overflow-y-auto px-4 pt-10 pb-10"
             >
-              <span aria-hidden className={cn("block h-1 rounded-full bg-ink transition-[width] duration-200", page === i ? "w-6" : "w-1")} />
-            </button>
-          ))}
+              {children}
+            </section>
+            <section
+              aria-label="근거 기사 2/2"
+              className="flex max-h-[calc(100dvh-320px-env(safe-area-inset-bottom))] w-full shrink-0 snap-start flex-col overflow-y-auto px-4 pt-10 pb-10"
+            >
+              {evidence}
+            </section>
+          </div>
+          <div aria-hidden className="torn-card-bottom shrink-0" />
+          {/* 왼쪽 위 북마크, 오른쪽 위 X 24px (닫기) — 오너 요청(2026-12-25)으로 Figma 와 좌우를 바꿈 */}
+          {scrap && <div className="absolute top-4 left-4">{scrap}</div>}
+          <button
+            type="button"
+            onClick={requestClose}
+            aria-label="AI 요약 닫기"
+            className="touch-48 absolute top-4 right-4 flex size-8 items-center justify-center rounded-md text-ink active:bg-surface"
+          >
+            <X aria-hidden size={24} strokeWidth={2} />
+          </button>
+          {/* 쪽 표시: 고른 쪽은 24×4, 나머지는 4×4. 두더지에 가리지 않게 왼쪽 아래 */}
+          <div className="absolute bottom-5 left-7 flex items-center gap-2">
+            {[0, 1].map((i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={i === 0 ? "요약 보기" : "근거 기사 보기"}
+                aria-current={page === i ? "true" : undefined}
+                onClick={() => goTo(i)}
+                className="touch-48 flex h-4 items-center"
+              >
+                <span aria-hidden className={cn("block h-1 rounded-full bg-ink transition-[width] duration-200", page === i ? "w-6" : "w-1")} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+      {/* 모달이 열린 동안 바깥(떠 있는 두더지 포함)은 누를 수 없어, 두더지 자리에 보이지 않는 닫기 영역을 둔다. 그림은 떠 있는 두더지 하나뿐 */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={requestClose}
+        className={cn("absolute block cursor-pointer bg-transparent", MOLE_SPOT)}
+      />
     </dialog>
   );
 }
 
 /**
  * AI 요약 다시 보기 — 편지·소포를 든 우체부 두더지 버튼 (오너 요청 2026-12-24, 그림 public/figma/mole-mail.webp).
- * 하단 탭 바(찢긴 종이 가장자리 포함) 위에 온전히 보이게 그 위(z-30, 바닥에서 124px)에 늘 떠 있다. 크기 68×64.
+ * 하단 탭 바(찢긴 종이 가장자리 포함) 위에 온전히 보이게 그 위(z-30, 바닥에서 80px)에 늘 떠 있다. 크기 68×64.
  * 움직임만 준다: 3초마다 통통 뛰어 누르라고 알린다 (움직임 줄이기 설정이면 멈춤).
  * 요약 팝업을 닫으면 카드가 이 두더지에게 빨려 들어가고, 두더지가 꿀꺽 움찔한다.
  */
@@ -335,15 +404,7 @@ export function ReopenSummaryButton({ label }: { label: string }) {
   // 요약 카드를 삼키는 순간 꿀꺽: 카드가 거의 다 들어간 0.56초 뒤 몸을 움찔
   useEffect(() => {
     function gulp() {
-      ref.current?.animate(
-        [
-          { transform: "scale(1, 1)" },
-          { transform: "scale(1.18, 0.86)", offset: 0.35 },
-          { transform: "scale(0.94, 1.08)", offset: 0.7 },
-          { transform: "scale(1, 1)" },
-        ],
-        { duration: 440, delay: 560, easing: "ease-out" },
-      );
+      ref.current?.animate(GULP, GULP_TIMING);
     }
     window.addEventListener(SUCK_EVENT, gulp);
     return () => window.removeEventListener(SUCK_EVENT, gulp);
@@ -352,14 +413,16 @@ export function ReopenSummaryButton({ label }: { label: string }) {
     <button
       ref={ref}
       type="button"
-      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+      // 팝업이 열려 있으면(두더지가 팝업 위로 올라와 있으면) 닫고, 아니면 연다
+      onClick={(e) => window.dispatchEvent(new Event(e.currentTarget.hasAttribute("popover") ? CLOSE_EVENT : OPEN_EVENT))}
       aria-haspopup="dialog"
       aria-label={label}
       title={label}
-      className="mole-fab fixed origin-bottom right-[max(12px,calc(50%-184.5px))] bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 block h-[64px] w-[68px]"
+      // popover 로 올라갈 때 브라우저 기본 popover 모양(가운데·테두리·안쪽 여백)을 지운다
+      className={cn("mole-fab fixed top-auto left-auto z-30 m-0 block origin-bottom overflow-visible border-0 bg-transparent p-0", MOLE_SPOT)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- 68×64 고정 크기 꾸밈 그림 */}
-      <img src="/figma/mole-mail.webp" alt="" width={68} height={64} className="mole-fab-hop block h-full w-full drop-shadow-[0_4px_6px_#292d3226]" />
+      <img src={MOLE_SRC} alt="" width={68} height={64} className="mole-fab-hop block h-full w-full drop-shadow-[0_4px_6px_#292d3226]" />
     </button>
   );
 }
@@ -400,7 +463,7 @@ export function EventTimeline({ steps, aside }: { steps: TimelineStepView[]; asi
               <span aria-hidden className="flex w-[18px] shrink-0 flex-col items-center gap-1 self-stretch pl-1">
                 {/* Figma 10 TIMELINE_Line: '현재' 단계는 차콜 네모 대신 노란 체크 */}
                 {s.current ? (
-                  <Check size={20} strokeWidth={3.5} className="-mx-1 -mt-1 shrink-0 text-highlight [filter:drop-shadow(0_1px_0_#292d32)_drop-shadow(0_-1px_0_#292d32)]" />
+                  <Check size={20} strokeWidth={3.5} className="-mx-1 -mt-1 shrink-0 text-highlight" />
                 ) : (
                   <span className="aspect-square w-full shrink-0 rounded-sm bg-inverse" />
                 )}

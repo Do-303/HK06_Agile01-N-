@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { Newspaper } from "lucide-react";
+import { SquareArrowOutUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { BackLink } from "@/components/layout/BackLink";
@@ -10,25 +10,19 @@ import type { ScrapContent } from "@/store/library";
 import { MemberOnly } from "@/components/ui/FlowLogin";
 import { grayButtonClass } from "@/components/wf";
 import { NewsSummaryCard, SectionTitle } from "@/components/ui";
-import { EventTabs, EventTimeline, ReopenSummaryButton, SummarySheet, type TimelineStepView } from "@/features/event/EventClient";
+import { EventTabs, EventTimeline, ReopenSummaryButton, SummarySheet } from "@/features/event/EventClient";
 import { EventOpenTracker, ScreenView, TrackedLink } from "@/components/analytics/Analytics";
-import { monthLabel, shortMonth, sourceNumbers, yearMonthLabel } from "@/lib/flow";
+import { monthLabel, sourceNumbers, yearMonthLabel } from "@/lib/flow";
 import { shortDate } from "@/lib/home";
 import { getEventDetail, type EventDetail } from "@/services/repository";
+import { timelineSteps } from "@/lib/eventSteps";
 import { aiSummaryEnabled, getAiSummary } from "@/services/aiSummary";
-import type { Claim, ClaimLabel, TimelineStepKind } from "@/types/domain";
+import type { Claim, ClaimLabel } from "@/types/domain";
 
 export const metadata: Metadata = { title: "사건 상세" };
 
-/** 와이어프레임 v2 단계 이름 */
-const STEP_LABEL: Record<TimelineStepKind, string> = { start: "발단", selected: "이 사건", change: "전개", now: "현재" };
 /** 와이어프레임 v2 기사 성격 표기 */
 const KIND_TEXT: Record<ClaimLabel, string> = { fact: "사실", analysis: "분석", forecast: "전망" };
-
-/** 단계 날짜: 일까지 있으면 MM.DD, 달까지면 YY.MM */
-function stepDate(period: string) {
-  return period.length > 7 ? shortDate(period) : shortMonth(period);
-}
 
 /**
  * 사건 상세 (Figma 10 2063:7389 · 11 2063:8081, AI 요약 2063:10749·10824).
@@ -51,22 +45,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
   const monthText = monthLabel(month);
   // 로그인 후 돌아올 주소: 고른 탭까지 남긴다
   const here = `/events/${event.id}${sp.tab === "month" ? "?tab=month" : ""}`;
-  const articleById = new Map(articles.map((a) => [a.article.id, a]));
-
-  const steps: TimelineStepView[] = event.timeline.map((s, i) => {
-    const nums = [...new Set(s.articleIds)].flatMap((aid) => articleById.get(aid)?.number ?? []);
-    // 기사 한 건으로 된 단계는 기사 제목을 큰 줄로, 단계 설명을 아래 줄로 (10)
-    const headline = nums.length === 1 ? (articles.find((a) => a.number === nums[0])?.article.title ?? null) : null;
-    return {
-      label: STEP_LABEL[s.kind],
-      date: stepDate(s.period),
-      headline,
-      text: s.text,
-      articleCount: nums.length,
-      href: `/events/${event.id}/related?step=${i}`,
-      current: s.kind === "now",
-    };
-  });
+  const steps = timelineSteps(detail);
 
   // 사건 스크랩 (제목 옆 북마크와 AI 요약 팝업 북마크가 같은 항목)
   const eventScrap: ScrapContent = {
@@ -130,7 +109,7 @@ async function Content({ params, searchParams }: PageProps<"/events/[id]">) {
       </main>
 
       <SummarySheet
-        eventId={event.id}
+        openKey={event.id}
         scrap={<ScrapButton label="스크랩" className="text-link!" content={eventScrap} />}
         evidence={<SummaryEvidence detail={detail} />}
       >
@@ -223,7 +202,7 @@ function SummaryBody({
               return (
                 <p key={c.section}>
                   {c.text}
-                  {/* 출처는 번호 대신 기사 아이콘(Lucide newspaper). 누르면 그 근거 기사 상세로 (오너 요청 2026-12-25) */}
+                  {/* 출처는 번호 대신 Lucide square-arrow-out-up-right 아이콘(#73777D, 오너 요청 2026-12-26). 누르면 그 근거 기사 상세로 (오너 요청 2026-12-25) */}
                   {nums.map((n) => {
                     const source = detail.orderedArticles.find((a) => a.number === n);
                     if (!source) return null;
@@ -233,9 +212,9 @@ function SummaryBody({
                         href={`/articles/${source.article.id}?from=${encodeURIComponent(`/events/${event.id}`)}`}
                         aria-label={`근거 기사 ${n}: ${source.article.title}`}
                         title={source.article.title}
-                        className="relative ml-1 inline-flex size-5 translate-y-1 items-center justify-center rounded-sm text-link after:absolute after:-inset-3 active:bg-link-soft"
+                        className="relative ml-0.5 inline-flex size-4 align-[-1px] items-center justify-center rounded-sm text-[#73777D] after:absolute after:-inset-3 active:bg-link-soft"
                       >
-                        <Newspaper aria-hidden size={16} strokeWidth={2} />
+                        <SquareArrowOutUpRight aria-hidden size={12} strokeWidth={2} />
                       </Link>
                     );
                   })}

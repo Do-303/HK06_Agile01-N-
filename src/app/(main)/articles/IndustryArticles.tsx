@@ -55,7 +55,7 @@ export function IndustryArticles({
             <Link href={`/articles?industry=${encodeURIComponent(industry.id)}`} className={flowLinkClass}>
               기사 전체 보기
               <span className="sr-only"> ({industry.name})</span>
-              <ChevronRight aria-hidden size={16} strokeWidth={2} />
+              <ChevronRight aria-hidden size={14} strokeWidth={2} />
             </Link>
           ) : undefined
         }
