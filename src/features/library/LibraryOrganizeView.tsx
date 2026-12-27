@@ -64,7 +64,7 @@ export function LibraryOrganizeView({ id }: { id: string }) {
               보관함으로
             </ButtonLink>
           ) : (
-            <Button onClick={() => openFlowLogin()} className="mt-8">
+            <Button onClick={() => openFlowLogin("/timeline", "폴더를 정리하려면 로그인하세요")} className="mt-8">
               로그인하기
             </Button>
           )}

@@ -30,7 +30,7 @@ export function MyView({ industries, analytics }: { industries: Industry[]; anal
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">로그인하면 관심 산업을 저장할 수 있어요.</SectionTitle>
           <p className="mt-3 t-body-sm text-ink-2">관심 산업과 보관함을 이어서 볼 수 있어요.</p>
-          <Button onClick={() => openFlowLogin()} className="mt-8">
+          <Button onClick={() => openFlowLogin("/timeline", "관심 산업을 저장하려면 로그인하세요")} className="mt-8">
             로그인하기
           </Button>
         </main>
