@@ -66,7 +66,7 @@ export function LibraryView({ eventStates }: { eventStates: EventStates }) {
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">보관함은 계정에 저장돼요.</SectionTitle>
           <p className="mt-3 t-body-sm text-ink-2">로그인하면 기사·사건·타임라인 단계를 모으고 메모를 남길 수 있어요.</p>
-          <Button onClick={() => openFlowLogin("/timeline", "보관함을 보려면 로그인하세요")} className="mt-8">
+          <Button onClick={() => openFlowLogin("/library", "보관함을 보려면 로그인하세요")} className="mt-8">
             로그인하기
           </Button>
         </main>

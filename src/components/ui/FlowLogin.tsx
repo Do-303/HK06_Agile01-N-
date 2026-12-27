@@ -24,7 +24,9 @@ interface LoginRequest {
 
 /** 로그인하지 않은 사용자가 산업 흐름으로 가려 할 때 02 로그인 안내를 연다. next: 로그인 후 갈 주소, title: 연 화면에 맞는 제목 */
 export function openFlowLogin(next = "/timeline", title = "산업 흐름을 보려면 로그인하세요") {
-  openLogin({ next, title, description: "로그인 후 선택한 산업으로 이어져요." });
+  const description =
+    next === "/library" ? "로그인하고 관심 산업을 고르면 보관함으로 이어져요." : "로그인 후 선택한 산업으로 이어져요.";
+  openLogin({ next, title, description });
 }
 
 /** 18-A 비로그인 스크랩: 로그인하면 이 화면에 머문 채 바로 저장한다(onSave) */
@@ -46,8 +48,10 @@ function openLogin(req: LoginRequest) {
  * 로그인 후 갈 곳: 늘 20 관심 산업 설정 (오너 요청 2026-12-24: 로그인하면 이 화면이 먼저 떠야 한다).
  * 전에 고른 관심 산업은 기기에 남아 있어 미리 골라진 채로 보인다. '저장하고 산업흐름 보기' → 산업흐름.
  * from=flow: 하단바는 '산업흐름'을 켠다 (BottomTabBar activeTab).
+ * 보관함에서 로그인했으면 from=library: 저장한 뒤 보관함으로 돌아간다 (오너 요청 2026-12-27).
  */
 export function afterLoginPath(next: string) {
+  if (next === "/library") return "/onboarding?from=library";
   const href = onboardingHref(next);
   return `${href}${href.includes("?") ? "&" : "?"}from=flow`;
 }

@@ -29,6 +29,8 @@ export function activeTab(pathname: string, from: string | null): TabId | null {
   if (pathname.startsWith("/library")) return "library";
   // 산업흐름 탭에서 관심 산업을 고르러 온 관심 산업 설정은 '산업흐름' (from=flow)
   if (pathname.startsWith("/onboarding") && from === "flow") return "flow";
+  // 보관함에서 로그인하고 온 관심 산업 설정은 '보관함' (from=library)
+  if (pathname.startsWith("/onboarding") && from === "library") return "library";
   if (pathname.startsWith("/my") || pathname.startsWith("/onboarding")) return "my";
   return "flow";
 }

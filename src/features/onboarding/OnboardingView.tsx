@@ -37,7 +37,10 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   // 내 설정의 '수정하기'로 들어왔으면 저장만 하고 내 설정으로 돌아간다 (오너 요청 2026-12-26). 같은 화면에서 주소만 바뀌기도 해(하단 산업흐름 탭) 지금 주소를 읽는다
-  const fromMy = useSearchParams().get("from") === "my";
+  const from = useSearchParams().get("from");
+  const fromMy = from === "my";
+  // 보관함에서 로그인하고 왔으면 저장한 뒤 보관함으로 돌아간다 (오너 요청 2026-12-27)
+  const fromLibrary = from === "library";
 
   const q = query.trim();
   const shown = q ? industries.filter((i) => i.name.includes(q)) : industries;
@@ -60,8 +63,8 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
       subs.find((s) => industries.find((i) => i.id === s.industryId)?.hasFlow)?.industryId ?? subs[0]?.industryId ?? null;
     const current = stillCurrent ? prefs.currentIndustry : first;
     savePrefs({ subscriptions: subs, currentIndustry: current });
-    if (fromMy) {
-      router.push("/my");
+    if (fromMy || fromLibrary) {
+      router.push(fromMy ? "/my" : "/library");
       return;
     }
     // 저장 후 첫 화면은 '산업 흐름'(월별 주요 사건). 흐름이 없는 산업이면 기본(AI)으로 연다
@@ -183,7 +186,7 @@ function OnboardingForm({ industries, guest }: { industries: Industry[]; guest: 
 
         <StickyActions>
           <button type="button" onClick={save} disabled={subs.length === 0} className={cn(darkButtonClass, "disabled:opacity-40")}>
-            {fromMy ? "저장하기" : "저장하고 산업흐름 보기"}
+            {fromMy ? "저장하기" : fromLibrary ? "저장하고 보관함 보기" : "저장하고 산업흐름 보기"}
           </button>
         </StickyActions>
       </main>

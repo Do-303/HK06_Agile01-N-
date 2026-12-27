@@ -42,7 +42,7 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
               보관함으로
             </DarkButtonLink>
           ) : (
-            <Button onClick={() => openFlowLogin("/timeline", "저장한 자료를 보려면 로그인하세요")} className="mt-8">
+            <Button onClick={() => openFlowLogin("/library", "저장한 자료를 보려면 로그인하세요")} className="mt-8">
               로그인하기
             </Button>
           )}
