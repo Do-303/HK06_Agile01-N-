@@ -4,8 +4,9 @@ import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Ellipsis, Folder as Fol
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ButtonLink, NewsSummaryCard, SectionTitle, buttonClass } from "@/components/ui";
+import { Button, ButtonLink, NewsSummaryCard, SectionTitle, buttonClass } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { openFlowLogin } from "@/components/ui/FlowLogin";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { DarkButtonLink, Rule } from "@/components/wf";
 import { formatDate } from "@/lib/flow";
@@ -36,9 +37,15 @@ export function LibraryItemView({ id, eventStates }: { id: string; eventStates: 
           <p className="mt-3 t-body-sm text-ink-2">
             {session?.mode === "member" ? "이미 삭제했거나 다른 기기에서 저장한 자료예요." : "로그인하면 저장한 자료를 다시 볼 수 있어요."}
           </p>
-          <DarkButtonLink href={session?.mode === "member" ? "/library" : "/login"} className="mt-8">
-            {session?.mode === "member" ? "보관함으로" : "로그인하기"}
-          </DarkButtonLink>
+          {session?.mode === "member" ? (
+            <DarkButtonLink href="/library" className="mt-8">
+              보관함으로
+            </DarkButtonLink>
+          ) : (
+            <Button onClick={() => openFlowLogin()} className="mt-8">
+              로그인하기
+            </Button>
+          )}
         </main>
       </>
     );

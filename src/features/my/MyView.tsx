@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { TopBar } from "@/components/layout/TopBar";
-import { ButtonLink, Chip, SectionTitle, buttonClass } from "@/components/ui";
+import { Button, Chip, SectionTitle, buttonClass } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { openFlowLogin } from "@/components/ui/FlowLogin";
 import { readPrefs, savePrefs, usePrefs, type Prefs } from "@/store/prefs";
 import { signOut, useSession } from "@/store/session";
 import type { Industry } from "@/types/domain";
@@ -29,9 +30,9 @@ export function MyView({ industries, analytics }: { industries: Industry[]; anal
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">로그인하면 관심 산업을 저장할 수 있어요.</SectionTitle>
           <p className="mt-3 t-body-sm text-ink-2">관심 산업과 보관함을 이어서 볼 수 있어요.</p>
-          <ButtonLink href="/login" className="mt-8">
+          <Button onClick={() => openFlowLogin()} className="mt-8">
             로그인하기
-          </ButtonLink>
+          </Button>
         </main>
       </>
     );

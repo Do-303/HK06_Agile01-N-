@@ -4,8 +4,9 @@ import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
+import { Button, ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { openFlowLogin } from "@/components/ui/FlowLogin";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { useSession } from "@/store/session";
 import { SCRAP_KIND_TEXT, createFolder, folderAccepts, folderKindOf, moveScrap, useLibrary, type Folder, type Scrap, type ScrapKind } from "@/store/library";
@@ -58,9 +59,15 @@ export function LibraryOrganizeView({ id }: { id: string }) {
         <Header />
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">{session?.mode === "member" ? "이 자료를 찾지 못했어요." : "보관함은 로그인하면 볼 수 있어요."}</SectionTitle>
-          <ButtonLink href={session?.mode === "member" ? "/library" : "/login"} className="mt-8">
-            {session?.mode === "member" ? "보관함으로" : "로그인하기"}
-          </ButtonLink>
+          {session?.mode === "member" ? (
+            <ButtonLink href="/library" className="mt-8">
+              보관함으로
+            </ButtonLink>
+          ) : (
+            <Button onClick={() => openFlowLogin()} className="mt-8">
+              로그인하기
+            </Button>
+          )}
         </main>
       </>
     );

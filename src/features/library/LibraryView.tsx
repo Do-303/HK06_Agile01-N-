@@ -1,13 +1,14 @@
 "use client";
 
-import { ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
+import { Button, ButtonLink, SectionTitle, TitleText, buttonClass } from "@/components/ui";
 import { Check, ChevronDown, ChevronLeft, CircleMinus, Ellipsis, Folders, Newspaper, Pencil, Plus, RouteArrowRight, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { openFlowLogin } from "@/components/ui/FlowLogin";
 import { PageLoading } from "@/components/layout/PageLoading";
-import { DarkButtonLink, Rule } from "@/components/wf";
+import { Rule } from "@/components/wf";
 import { normalizeQuery } from "@/lib/flow";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/store/session";
@@ -65,9 +66,9 @@ export function LibraryView({ eventStates }: { eventStates: EventStates }) {
         <main className="flex flex-1 flex-col px-5 pt-6">
           <SectionTitle as="p">보관함은 계정에 저장돼요.</SectionTitle>
           <p className="mt-3 t-body-sm text-ink-2">로그인하면 기사·사건·타임라인 단계를 모으고 메모를 남길 수 있어요.</p>
-          <DarkButtonLink href="/login" className="mt-8">
+          <Button onClick={() => openFlowLogin()} className="mt-8">
             로그인하기
-          </DarkButtonLink>
+          </Button>
         </main>
       </>
     );
