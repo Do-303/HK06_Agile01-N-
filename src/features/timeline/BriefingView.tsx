@@ -46,7 +46,7 @@ export function BriefingView({ industry, items, aiSummary }: { industry: Industr
           className="touch-48 flex min-w-0 items-center gap-3 t-screen active:text-action-pressed"
         >
           <ChevronLeft aria-hidden size={24} strokeWidth={2} className="shrink-0" />
-          <h1>브리핑</h1>
+          <h1 className="t-page">브리핑</h1>
           {items.some((a) => a.fresh) && <span className="ml-1 rounded-sm bg-inverse px-2 py-px t-tag text-white">NEW</span>}
         </Link>
         <SearchIconLink href={`/search?industry=${encodeURIComponent(industry.id)}`} />

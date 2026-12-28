@@ -68,15 +68,25 @@
  * t-item-md·t-item heading/section 16 · t-text body/small 14 · t-small·t-tiny metadata 12 · t-tag label/small 12
  */
 /*
- * 화면 제목 (Figma TITLE_Page, v1.22 배치: 가운데). 글꼴은 오너 결정(2026-12-25)으로 기존 Noto Sans KR 그대로
- * (비트로 코어는 라이선스상 웹 임베딩 금지). 크기·굵기는 예전 화면 제목(t-screen)과 같다.
+ * 화면 제목 (Figma TITLE_Page, v1.22 배치: 가운데). 글꼴은 오너 결정(2026-12-28)으로 빗썸고딕 Basic.
+ * OFL 1.1 (public/fonts/BithumbGothic-OFL.txt): 형식 변환·글자 줄이기도 '수정'이라 원본 TTF 를 그대로 쓴다.
+ * 크기·굵기는 예전 화면 제목(t-screen)과 같고, 자간은 2px (오너 요청 2026-12-28).
  */
+@font-face {
+  font-family: "Bithumb Gothic";
+  src: url("./fonts/BithumbGothicBasic.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
 @utility t-page {
-  font-family: var(--font-heading);
+  font-family: "Bithumb Gothic", var(--font-heading);
+  /* 이 글꼴은 글자가 위로 떠서 옆 화살표와 가운데를 맞춘다 (Safari 는 ascent-override 미지원) */
+  position: relative;
+  top: 2.5px;
   font-size: 24px;
   font-weight: 700;
   line-height: 32px;
-  letter-spacing: -0.02em;
+  letter-spacing: 2px;
 }
 @utility t-screen {
   font-size: 24px;
